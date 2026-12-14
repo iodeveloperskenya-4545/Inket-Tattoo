@@ -11,17 +11,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>try{if(localStorage.getItem("inket-theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <style>
-/* PRIMITIVES: skin, ink, crimson, jade. SEMANTIC: bg, card, ink, mute, line, acc, ok. Light = ink on skin (default), dark = skin on deep ink. */
-:root{--skin-50:#f8eee3;--skin-200:#efd9c4;--skin-400:#cdb39b;--ink-950:#090c17;--ink-900:#12172b;--ink-800:#141a33;--ink-700:#27304d;--crimson-600:#a3142e;--crimson-400:#f25e74;--jade-700:#1d6b45;--jade-400:#44ba82;--bg:var(--skin-200);--bg-elev:#fbf4eb;--card:var(--skin-50);--card-alt:#f2e2d1;--ink:var(--ink-800);--mute:#5b5463;--line:var(--skin-400);--line-hi:#b39479;--acc:var(--crimson-600);--accink:#fff;--ok:var(--jade-700);--okink:#fff;--nav-bg:rgba(239,217,196,.9);--shadow-card:0 1px 0 rgba(20,26,51,.04);--shadow-pop:0 20px 48px rgba(12,15,29,.24);--img-filter:contrast(1.02) saturate(1.01);--img-filter-hover:contrast(1.06) saturate(1.05);--img-rim:inset 0 0 0 1px rgba(20,26,51,.06);--scrim-deep:rgba(12,15,29,.84);--scrim-mid:rgba(12,15,29,.42);--ink-ch-idle:.08;--focus-ring:rgba(163,20,46,.14);--fd:"Gloock","Bodoni 72",Georgia,serif;--fb:"Karla",system-ui,sans-serif;--r-sm:8px;--r-md:14px;--r-pill:99px;--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:clamp(44px,6vw,72px);--t-xs:13px;--t-sm:15px;--t-md:clamp(16px,1.2vw,17px);--t-lg:20px;--t-xl:clamp(22px,2.4vw,28px);--t-2xl:clamp(30px,4vw,50px);--t-hero:clamp(36px,7.4vw,96px);--pad-x:clamp(16px,4vw,48px);--nav-h:64px;color-scheme:light}
-:root[data-theme="dark"]{--bg:var(--ink-950);--bg-elev:#0f1426;--card:var(--ink-900);--card-alt:#181f38;--ink:#f5e7d9;--mute:#b8b0c4;--line:var(--ink-700);--line-hi:#414e78;--acc:var(--crimson-400);--accink:var(--ink-950);--ok:var(--jade-400);--okink:var(--ink-950);--nav-bg:rgba(9,12,23,.86);--shadow-card:0 12px 30px rgba(0,0,0,.36);--shadow-pop:0 24px 60px rgba(0,0,0,.68),0 0 0 1px rgba(242,94,116,.24);--img-filter:contrast(1.1) saturate(1.07) brightness(.95);--img-filter-hover:contrast(1.14) saturate(1.1) brightness(1.02);--img-rim:inset 0 0 32px rgba(9,12,23,.48),inset 0 0 0 1px rgba(245,231,217,.1);--scrim-deep:rgba(9,12,23,.94);--scrim-mid:rgba(9,12,23,.56);--ink-ch-idle:.14;--focus-ring:rgba(242,94,116,.22);color-scheme:dark;scrollbar-color:var(--line-hi) var(--bg)}
+/* PRIMITIVES: neutral alabaster/obsidian, ink, crimson, jade. Light = ink on crisp studio white/alabaster (default), dark = crisp light ink on deep obsidian. */
+:root{--skin-50:#ffffff;--skin-200:#f6f7f9;--skin-400:#d6dbe5;--ink-950:#0b0d14;--ink-900:#131723;--ink-800:#111524;--ink-700:#283044;--crimson-600:#a3142e;--crimson-400:#ff637b;--jade-700:#196b45;--jade-400:#47c689;--bg:var(--skin-200);--bg-elev:#ffffff;--card:var(--skin-50);--card-alt:#eceff4;--ink:var(--ink-800);--mute:#4e5669;--line:var(--skin-400);--line-hi:#adb5c7;--acc:var(--crimson-600);--accink:#ffffff;--ok:var(--jade-700);--okink:#ffffff;--nav-bg:rgba(246,247,249,.92);--shadow-card:0 1px 2px rgba(17,21,36,.04);--shadow-pop:0 20px 48px rgba(12,15,29,.22);--img-filter:contrast(1.02) saturate(1.01);--img-filter-hover:contrast(1.06) saturate(1.05);--img-rim:inset 0 0 0 1px rgba(17,21,36,.06);--scrim-deep:rgba(11,13,20,.84);--scrim-mid:rgba(11,13,20,.42);--ink-ch-idle:.1;--focus-ring:rgba(163,20,46,.14);--fd:"Gloock","Bodoni 72",Georgia,serif;--fb:"Karla",system-ui,sans-serif;--r-sm:8px;--r-md:14px;--r-pill:99px;--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:24px;--s-6:32px;--s-7:48px;--s-8:clamp(44px,6vw,72px);--t-xs:13px;--t-sm:15px;--t-md:clamp(16px,1.2vw,17px);--t-lg:20px;--t-xl:clamp(22px,2.4vw,28px);--t-2xl:clamp(30px,4vw,50px);--t-hero:clamp(36px,7.4vw,96px);--pad-x:clamp(16px,4vw,48px);--nav-h:64px;color-scheme:light}
+:root[data-theme="dark"]{--bg:#080a10;--bg-elev:#121623;--card:#161b2a;--card-alt:#1f263b;--ink:#f8faff;--mute:#d8e0ef;--line:#34405d;--line-hi:#55668f;--acc:#ff6b82;--accink:#080a10;--ok:#52d699;--okink:#080a10;--nav-bg:rgba(8,10,16,.92);--shadow-card:0 14px 34px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.07);--shadow-pop:0 26px 64px rgba(0,0,0,.78),0 0 0 1px rgba(255,107,130,.36),inset 0 1px 0 rgba(255,255,255,.09);--img-filter:contrast(1.1) saturate(1.07) brightness(.97);--img-filter-hover:contrast(1.14) saturate(1.1) brightness(1.03);--img-rim:inset 0 0 32px rgba(8,10,16,.46),inset 0 0 0 1px rgba(248,250,255,.12);--scrim-deep:rgba(8,10,16,.94);--scrim-mid:rgba(8,10,16,.56);--ink-ch-idle:.26;--focus-ring:rgba(255,107,130,.28);color-scheme:dark;scrollbar-color:var(--line-hi) var(--bg)}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--nav-h) + 12px);scroll-behavior:smooth;overflow-x:clip}
 html.scroll-locked,body.scroll-locked{overflow:hidden!important;overscroll-behavior:none}
 body.scroll-locked{padding-right:var(--sbw,0px)}
-html.theme-switching body,html.theme-switching nav.site,html.theme-switching .nav-drawer,html.theme-switching .sbar,html.theme-switching .card,html.theme-switching .row,html.theme-switching .auth-panel,html.theme-switching .auth-aside,html.theme-switching .sp-card,html.theme-switching .cc,html.theme-switching .btn,html.theme-switching .pill,html.theme-switching .slot,html.theme-switching .tabs button,html.theme-switching .theme-switch,html.theme-switching .theme-thumb,html.theme-switching .pref-row,html.theme-switching input,html.theme-switching select,html.theme-switching textarea,html.theme-switching .hero-media,html.theme-switching .size-shot,html.theme-switching .work figure,html.theme-switching img{transition:background-color .36s cubic-bezier(.16,1,.3,1),color .28s ease,border-color .32s ease,box-shadow .36s ease,filter .36s ease}
+html.theme-switching body,html.theme-switching nav.site,html.theme-switching .nav-drawer,html.theme-switching .sbar,html.theme-switching .card,html.theme-switching .row,html.theme-switching .st-kpi,html.theme-switching .st-row,html.theme-switching .gal-card,html.theme-switching .st-drop,html.theme-switching .st-panel,html.theme-switching .style-row,html.theme-switching .styles-list,html.theme-switching .visit-strip,html.theme-switching .auth-panel,html.theme-switching .auth-aside,html.theme-switching .sp-card,html.theme-switching .cc,html.theme-switching .btn,html.theme-switching .pill,html.theme-switching .slot,html.theme-switching .tabs button,html.theme-switching .theme-switch,html.theme-switching .theme-thumb,html.theme-switching .pref-row,html.theme-switching input,html.theme-switching select,html.theme-switching textarea,html.theme-switching .hero-media,html.theme-switching .size-shot,html.theme-switching .work figure,html.theme-switching img{transition:background-color .36s cubic-bezier(.16,1,.3,1),color .28s ease,border-color .32s ease,box-shadow .36s ease,filter .36s ease}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t-md)/1.6 var(--fb);overflow-x:clip;-webkit-text-size-adjust:100%}
-:root[data-theme="dark"] body{background-image:radial-gradient(ellipse 85% 44% at 50% 0%,rgba(34,44,86,.42) 0%,transparent 72%);letter-spacing:.008em;-webkit-font-smoothing:antialiased}
+:root[data-theme="dark"] body{background-image:radial-gradient(ellipse 85% 44% at 50% 0%,rgba(44,58,98,.24) 0%,transparent 72%);letter-spacing:.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3,:root[data-theme="dark"] b,:root[data-theme="dark"] strong{color:#ffffff}
+:root[data-theme="dark"] .hero-lead,:root[data-theme="dark"] .sec-sub,:root[data-theme="dark"] .styles-copy,:root[data-theme="dark"] .card p,:root[data-theme="dark"] .st-sub,:root[data-theme="dark"] .st-panel-sub,:root[data-theme="dark"] .auth-sub,:root[data-theme="dark"] .pol p,:root[data-theme="dark"] .pol li,:root[data-theme="dark"] .book-steps,:root[data-theme="dark"] .gate ol,:root[data-theme="dark"] #revList .row div div{color:#e6ecf8}
+:root[data-theme="dark"] .card p.size-where,:root[data-theme="dark"] .style-body p,:root[data-theme="dark"] .sp-val,:root[data-theme="dark"] #visit p{color:#f8faff!important}
+:root[data-theme="dark"] .card p.price{color:var(--acc)!important}
+:root[data-theme="dark"] .card p.size-time,:root[data-theme="dark"] .row small,:root[data-theme="dark"] .size-dim,:root[data-theme="dark"] .size-cost-sub,:root[data-theme="dark"] .style-note,:root[data-theme="dark"] .sp-lbl,:root[data-theme="dark"] .sp-sub,:root[data-theme="dark"] .sp-price-note,:root[data-theme="dark"] .sp-policy,:root[data-theme="dark"] .st-contact,:root[data-theme="dark"] .st-note,:root[data-theme="dark"] .st-kpi-lbl,:root[data-theme="dark"] .st-kpi-sub,:root[data-theme="dark"] .gal-hint,:root[data-theme="dark"] footer{color:#cfd8ea}
+:root[data-theme="dark"] label{color:#e6ecf8;font-weight:600}
+:root[data-theme="dark"] input,:root[data-theme="dark"] select,:root[data-theme="dark"] textarea,:root[data-theme="dark"] .auth-form input,:root[data-theme="dark"] .st-search-wrap input,:root[data-theme="dark"] .st-sort,:root[data-theme="dark"] .gal-card input{background:#0c101a;border-color:#3c4969;color:#f8faff}
+:root[data-theme="dark"] input:focus,:root[data-theme="dark"] select:focus,:root[data-theme="dark"] textarea:focus,:root[data-theme="dark"] .auth-form input:focus{background:#111726;border-color:var(--acc)}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#9ca8c2;opacity:1}
+:root[data-theme="dark"] .slot{background:#0c101a;border-color:#3c4969;color:#f8faff}
+:root[data-theme="dark"] .slot:hover:not(:disabled):not(.on){border-color:var(--acc);color:var(--acc)}
+:root[data-theme="dark"] .slot:disabled{color:#8f9bb6;border-color:#263047;opacity:.55}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .row,:root[data-theme="dark"] .st-kpi,:root[data-theme="dark"] .st-row,:root[data-theme="dark"] .gal-card,:root[data-theme="dark"] .st-panel,:root[data-theme="dark"] .auth-panel,:root[data-theme="dark"] .sp-card,:root[data-theme="dark"] #bookForm,:root[data-theme="dark"] #revForm,:root[data-theme="dark"] #acctForm,:root[data-theme="dark"] .cc{border-color:#364260;box-shadow:var(--shadow-card)}
+:root[data-theme="dark"] .st-drop{background:#0c101a;border-color:#49587d}
+:root[data-theme="dark"] .st-empty{border-color:#49587d}
+:root[data-theme="dark"] .sp-card{border-color:var(--acc);box-shadow:var(--shadow-pop)}
+:root[data-theme="dark"] .size-shot,:root[data-theme="dark"] .gal-thumb,:root[data-theme="dark"] .sp-thumb,:root[data-theme="dark"] .st-note,:root[data-theme="dark"] .pref-row,:root[data-theme="dark"] .auth-tabs{background:#0c101a;border-color:#364260}
+:root[data-theme="dark"] .tabs button{border-color:#3c4969;color:#eef2fc}
+:root[data-theme="dark"] .tabs button.on{border-color:transparent}
+:root[data-theme="dark"] .pill{border-color:#3c4969;color:#f8faff}
+:root[data-theme="dark"] .pill:hover{border-color:var(--acc);color:var(--acc)}
+:root[data-theme="dark"] .btn.ghost{border-color:#49587d;color:#f8faff}
+:root[data-theme="dark"] .btn.ghost:hover{border-color:var(--acc);color:var(--acc)}
+:root[data-theme="dark"] .wm small{opacity:.88;color:#d8e0ef}
+:root[data-theme="dark"] .sbar-role{opacity:.9;color:#d8e0ef}
+:root[data-theme="dark"] .tag{border-color:#3c4969;color:#eef2fc}
+:root[data-theme="dark"] .hero-media-cap,:root[data-theme="dark"] .work figcaption{color:#ffffff}
 h1,h2,h3{font-family:var(--fd);font-weight:400;letter-spacing:0;margin:0;line-height:1.05;text-wrap:balance}
+:root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3{letter-spacing:.01em}
 h2{font-size:var(--t-2xl);margin-bottom:var(--s-5)}
 
 /* ---- Navigation & Safe Areas ---- */
@@ -57,7 +85,7 @@ body.studio nav.site,body.studio .nav-drawer{display:none!important}
 .pill{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .16s ease,background-color .16s ease}
 .pill:hover{border-color:var(--ink)}
 .pill.in{background:var(--acc);color:var(--accink)!important;border-color:var(--acc)}
-.sbar-home{border-color:rgba(248,238,227,.38)!important;color:var(--bg)!important;min-height:38px}
+.sbar-home{border-color:rgba(244,246,251,.38)!important;color:var(--bg)!important;min-height:38px}
 .sbar-home:hover{border-color:var(--bg)!important}
 :root[data-theme="dark"] .sbar-home{border-color:var(--line)!important;color:var(--ink)!important}
 :root[data-theme="dark"] .sbar-home:hover{border-color:var(--acc)!important;color:var(--acc)!important}
@@ -100,41 +128,65 @@ section{padding:var(--s-8) 0;border-top:1px solid var(--line)}
 .hero-media:hover img{transform:scale(1.018);filter:var(--img-filter-hover)}
 .hero-media.img-err{place-items:center;padding:var(--s-6);text-align:center}
 .hero-media.img-err img{display:none}
-.hero-media-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 20px 16px;background:linear-gradient(to top,var(--scrim-deep) 0%,var(--scrim-mid) 60%,transparent 100%);color:#f8eee3;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.hero-media-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 20px 16px;background:linear-gradient(to top,var(--scrim-deep) 0%,var(--scrim-mid) 60%,transparent 100%);color:#f4f6fb;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .hero-media-cap b{font-family:var(--fd);font-weight:400;font-size:18px;letter-spacing:.02em;display:block}
-.craft-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);margin-top:clamp(28px,5vh,52px);padding-top:var(--s-5);border-top:1px solid var(--line)}
-.craft-item{min-width:0}
-.craft-num{font-family:var(--fd);font-size:14px;color:var(--acc);margin-bottom:4px;font-variant-numeric:tabular-nums}
-.craft-item h3{font-size:20px;margin-bottom:4px}
-.craft-item p{margin:0;color:var(--mute);font-size:14px;line-height:1.5}
 
-/* ---- Cards & Grids ---- */
+/* ---- Work Lookbook Bento ---- */
+.work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4)}
+.work figure{margin:0;aspect-ratio:4/5;border:1px solid var(--line);border-radius:var(--r-md);display:grid;place-items:center;padding:0;text-align:center;color:var(--mute);font-size:var(--t-sm);overflow:hidden;position:relative;background:var(--card);box-shadow:var(--shadow-card)}
+.work:has(> figure:nth-child(4)){grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,1fr)}
+.work:has(> figure:nth-child(4)) figure:nth-child(1){grid-column:1;grid-row:1 / span 2;aspect-ratio:auto;min-height:420px}
+.work:has(> figure:nth-child(4)) figure:nth-child(2),.work:has(> figure:nth-child(4)) figure:nth-child(3){aspect-ratio:4/4.6}
+.work:has(> figure:nth-child(4)) figure:nth-child(4){grid-column:2 / span 2;grid-row:2;aspect-ratio:16/9}
+.work figure.has-img{cursor:zoom-in;transition:transform .22s cubic-bezier(.16,1,.3,1),border-color .2s ease,box-shadow .24s ease}
+.work figure.has-img:hover{transform:translateY(-3px);border-color:var(--line-hi)}
+:root[data-theme="dark"] .work figure.has-img:hover{border-color:var(--acc);box-shadow:0 16px 38px rgba(0,0,0,.58),0 0 0 1px rgba(255,99,123,.24)}
+.work figure img{width:100%;height:100%;object-fit:cover;display:block;filter:var(--img-filter);transition:transform .34s cubic-bezier(.16,1,.3,1),filter .28s ease}
+.work figure.has-img:hover img{transform:scale(1.035);filter:var(--img-filter-hover)}
+.work figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:34px 16px 14px;background:linear-gradient(to top,var(--scrim-deep) 0%,var(--scrim-mid) 65%,transparent 100%);color:#f4f6fb;font-size:14px;text-align:left;line-height:1.35;pointer-events:none}
+.sub-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 var(--s-5)}
+
+/* ---- Styles Atelier Index (Sticky Split + Hairline Directory) ---- */
+.styles-split{display:grid;grid-template-columns:minmax(250px,.82fr) minmax(0,1.18fr);gap:clamp(28px,5vw,64px);align-items:start}
+.styles-intro{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--nav-h) + 28px);min-width:0}
+.styles-kicker{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.styles-intro h2{margin-bottom:14px}
+.styles-copy{margin:0 0 22px;color:var(--mute);font-size:15px;line-height:1.65;max-width:30em}
+.styles-list{border-top:1px solid var(--line)}
+.style-row{display:grid;grid-template-columns:minmax(150px,.44fr) minmax(0,1fr);gap:12px 24px;align-items:start;padding:22px 0;border-bottom:1px solid var(--line);transition:border-color .2s ease}
+.style-row:hover{border-bottom-color:var(--acc)}
+.style-head{display:flex;align-items:center;gap:12px;min-width:0}
+.style-ico{width:22px;height:22px;color:var(--acc);flex:none;transition:transform .22s cubic-bezier(.16,1,.3,1)}
+.style-row:hover .style-ico{transform:scale(1.12) rotate(-4deg)}
+.style-head h3{font-size:clamp(21px,2.1vw,26px);margin:0;line-height:1.1}
+.style-body{min-width:0}
+.style-body p{margin:0 0 6px;color:var(--ink);font-size:15px;line-height:1.55}
+.style-note{display:block;font-size:13px;color:var(--mute);line-height:1.45}
+
+/* ---- Sizes Horizontal Editorial Cards ---- */
 .grid{display:grid;gap:var(--s-4)}
-#styles .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-#sizes .grid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+#sizes .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);align-items:stretch}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-5);min-width:0;box-shadow:var(--shadow-card)}
 .card h3{font-size:var(--t-xl);margin-bottom:6px}
 .card p{margin:0;color:var(--mute);font-size:14px;line-height:1.55}
-.style-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:var(--ink)}
-.style-num{font-family:var(--fd);font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
-.style-ico{width:26px;height:26px;color:var(--acc);flex:none}
-.size-card{display:flex;flex-direction:column;position:relative;cursor:pointer;transition:border-color .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1),box-shadow .22s ease}
+.size-card{display:grid;grid-template-columns:minmax(150px,.43fr) minmax(0,.57fr);gap:var(--s-4);align-items:stretch;padding:var(--s-4);position:relative;cursor:pointer;transition:border-color .18s cubic-bezier(.16,1,.3,1),transform .18s cubic-bezier(.16,1,.3,1),box-shadow .22s ease}
 .size-card:hover,.size-card:focus-visible,.size-card.is-open{border-color:var(--acc);transform:translateY(-2px)}
 :root[data-theme="dark"] .size-card:hover,:root[data-theme="dark"] .size-card:focus-visible,:root[data-theme="dark"] .size-card.is-open{box-shadow:0 14px 36px rgba(0,0,0,.55),0 0 0 1px rgba(242,94,116,.28)}
-.size-stage{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.size-meta{font-family:var(--fd);font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
-.size-dim{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.size-shot{position:relative;width:100%;aspect-ratio:4/3;border-radius:var(--r-sm);border:1px solid var(--line);overflow:hidden;background:var(--bg);margin-bottom:16px;display:grid;place-items:center}
+.size-shot{position:relative;width:100%;height:100%;min-height:190px;border-radius:var(--r-sm);border:1px solid var(--line);overflow:hidden;background:var(--bg);margin:0;display:grid;place-items:center}
 .size-shot img{width:100%;height:100%;object-fit:cover;display:block;filter:var(--img-filter);transition:transform .28s cubic-bezier(.16,1,.3,1),filter .26s ease}
 .size-card:hover .size-shot img,.size-card.is-open .size-shot img{transform:scale(1.035);filter:var(--img-filter-hover)}
 .size-shot.img-err img{display:none}
 .size-shot.img-err::after{content:"Tattoo preview";font-size:12px;color:var(--mute)}
-.size-time{margin:0 0 10px!important;color:var(--mute);font-size:14px}
-.size-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.size-info{display:flex;flex-direction:column;min-width:0;padding:4px 4px 2px}
+.size-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:4px}
+.size-top h3{margin:0;font-size:clamp(22px,2vw,26px)}
+.size-dim{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.size-time{margin:0 0 10px!important;color:var(--mute);font-size:13px}
+.size-price-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;margin-bottom:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .size-cost{font-family:var(--fd);font-size:clamp(22px,2vw,26px);line-height:1.1;color:var(--acc);font-variant-numeric:tabular-nums}
 .size-cost-sub{font-size:12px;color:var(--mute)}
-.size-where{margin:0 0 16px!important;font-size:14px;color:var(--ink)!important;line-height:1.5;flex:1}
-.size-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.size-where{margin:0 0 14px!important;font-size:14px;color:var(--ink)!important;line-height:1.5;flex:1}
+.size-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
 .size-hc{font-weight:600;color:var(--ink)}
 .size-hc.yes{color:var(--ok)}
 .size-cue{color:var(--acc);font-weight:600;white-space:nowrap}
@@ -169,35 +221,31 @@ section{padding:var(--s-8) 0;border-top:1px solid var(--line)}
 .sp-foot{padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .sp-policy{font-size:12px;color:var(--mute);line-height:1.4;flex:1 1 180px}
 
-/* ---- Work Gallery ---- */
-.work{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4)}
-.work figure{margin:0;aspect-ratio:4/5;border:1px solid var(--line);border-radius:var(--r-md);display:grid;place-items:center;padding:0;text-align:center;color:var(--mute);font-size:var(--t-sm);overflow:hidden;position:relative;background:var(--card);box-shadow:var(--shadow-card)}
-.work figure.has-img{cursor:zoom-in;transition:transform .22s cubic-bezier(.16,1,.3,1),border-color .2s ease,box-shadow .24s ease}
-.work figure.has-img:hover{transform:translateY(-3px);border-color:var(--line-hi)}
-:root[data-theme="dark"] .work figure.has-img:hover{border-color:var(--acc);box-shadow:0 16px 38px rgba(0,0,0,.58),0 0 0 1px rgba(242,94,116,.24)}
-.work figure img{width:100%;height:100%;object-fit:cover;display:block;filter:var(--img-filter);transition:transform .34s cubic-bezier(.16,1,.3,1),filter .28s ease}
-.work figure.has-img:hover img{transform:scale(1.035);filter:var(--img-filter-hover)}
-.work figcaption{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:34px 14px 12px;background:linear-gradient(to top,var(--scrim-deep) 0%,var(--scrim-mid) 65%,transparent 100%);color:#f8eee3;font-size:13px;text-align:left;line-height:1.35;pointer-events:none}
-.sub-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 var(--s-5)}
-
-/* ---- Reviews ---- */
-#revList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:var(--s-4);margin-bottom:var(--s-5)}
+/* ---- Reviews Split Wall ---- */
+.reviews-layout{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(0,1.22fr);gap:clamp(24px,4.5vw,56px);align-items:start}
+.reviews-side,.reviews-main{min-width:0}
+.reviews-side h2{margin-bottom:10px}
+#revAvg{font-family:var(--fd);font-size:clamp(20px,2vw,24px)!important;margin:0 0 var(--s-4);color:var(--ink);font-variant-numeric:tabular-nums}
+#revList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--s-4);margin:0}
 #revList .row{flex-direction:column;align-items:flex-start;justify-content:space-between;padding:var(--s-5);margin:0;height:100%}
 #revList .row>div:first-child{width:100%;min-width:0;overflow-wrap:anywhere}
-#revList .row div div{font-family:var(--fd);font-size:var(--t-lg);line-height:1.45;margin-top:8px;max-width:34em}
-#revAvg{font-family:var(--fd);font-size:var(--t-xl)!important;margin:0 0 var(--s-4);color:var(--ink)}
+#revList .row div div{font-family:var(--fd);font-size:var(--t-lg);line-height:1.45;margin-top:10px;max-width:34em}
 .stars{color:var(--acc);letter-spacing:.1em}
 
-/* ---- Visit & Hours ---- */
-#visit .card{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--s-3) var(--s-5)}
-#visit p{margin:0;color:var(--ink);font-size:15px}#visit p:empty{display:none}
+/* ---- Visit & Hours Architectural Band ---- */
+.visit-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--s-3) var(--s-6);padding:var(--s-5) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#visit p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}#visit p:empty{display:none}
 
 /* ---- Booking Section Layout ---- */
-.book-layout{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:var(--s-6);align-items:start}
-.book-side{min-width:0}
+.book-layout{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:clamp(24px,4.5vw,56px);align-items:start}
+.book-side{min-width:0;display:grid;gap:var(--s-4)}
 .book-main{min-width:0}
 .dep{max-width:100%;margin-bottom:0}.dep h3{font-size:24px;margin-bottom:8px}.dep p{margin:0;color:var(--mute)}
-#altContact{margin:0 0 var(--s-4);color:var(--mute)}#altContact a{color:var(--acc);font-weight:600}
+.book-steps{margin:0;padding:16px 0 0;border-top:1px solid var(--line);list-style:none;display:grid;gap:10px;font-size:14px;color:var(--mute)}
+.book-steps li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:baseline}
+.book-steps li::before{content:"◆";font-size:10px;color:var(--acc);line-height:1}
+.book-steps b{color:var(--ink)}
+#altContact{margin:0;color:var(--mute)}#altContact a{color:var(--acc);font-weight:600}
 
 /* ---- Interactive Controls & Forms ---- */
 .btn{background:var(--acc);color:var(--accink);border:0;border-radius:var(--r-pill);padding:12px 26px;min-height:44px;font:600 15px var(--fb);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:opacity .16s ease,transform .14s cubic-bezier(.16,1,.3,1)}
@@ -239,33 +287,108 @@ textarea{min-height:92px;resize:vertical}
 .tabs button.on{border-color:transparent}
 .hide{display:none!important}
 .price{color:var(--acc);font-weight:600;margin:8px 0 0!important;font-variant-numeric:tabular-nums}
-.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px;margin-top:16px}
-.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r-sm);display:block;filter:var(--img-filter);border:1px solid var(--line)}
-.gal input{width:100%;margin:8px 0}
-.stmain{margin-bottom:var(--s-5)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:var(--s-4)}
+.gal-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow-card);min-width:0}
+.gal-thumb{position:relative;border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--line);background:var(--bg);aspect-ratio:4/5;cursor:zoom-in}
+.gal-thumb img{width:100%;height:100%;object-fit:cover;display:block;filter:var(--img-filter);transition:transform .28s cubic-bezier(.16,1,.3,1),filter .24s ease}
+.gal-thumb:hover img{transform:scale(1.03);filter:var(--img-filter-hover)}
+.gal-card input{width:100%;margin:0;min-height:40px;font-size:14px;padding:8px 10px;background:var(--bg)}
+.gal-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.gal-hint{font-size:12px;color:var(--mute)}
+.stmain{margin-bottom:0}
+
+/* ---- Studio Admin Dashboard ---- */
+.st-wrap{padding-top:clamp(24px,4vw,40px);padding-bottom:var(--s-8)}
+.st-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;margin-bottom:var(--s-5)}
+.st-kicker{margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600}
+.st-head h1{font-size:clamp(28px,3.6vw,42px);line-height:1.05;margin:0}
+.st-sub{margin:6px 0 0;color:var(--mute);font-size:15px;max-width:44em}
+.st-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-3);margin-bottom:var(--s-5)}
+.st-kpi{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;cursor:pointer;display:grid;gap:4px;color:var(--ink);font-family:var(--fb);box-shadow:var(--shadow-card);transition:border-color .18s ease,transform .18s cubic-bezier(.16,1,.3,1)}
+.st-kpi:hover,.st-kpi:focus-visible{border-color:var(--acc);transform:translateY(-2px)}
+.st-kpi-lbl{font-size:13px;color:var(--mute);font-weight:600}
+.st-kpi-val{font-family:var(--fd);font-size:clamp(26px,2.8vw,34px);line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.st-kpi.is-alert .st-kpi-val{color:var(--acc)}
+.st-kpi.is-ok .st-kpi-val{color:var(--ok)}
+.st-kpi-sub{font-size:12px;color:var(--mute)}
+.st-nav-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);flex-wrap:wrap;padding-bottom:var(--s-4);margin-bottom:var(--s-5);border-bottom:1px solid var(--line)}
+.st-toolbar{display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);flex-wrap:wrap;margin-bottom:var(--s-4)}
+.st-toolbar .tabs{margin-bottom:0}
+.st-filters{display:flex;align-items:center;gap:10px;flex:1 1 280px;justify-content:flex-end;min-width:0}
+.st-search-wrap{position:relative;flex:1 1 220px;max-width:340px;min-width:0}
+.st-search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--mute);pointer-events:none}
+.st-search-wrap input{padding-left:36px;min-height:40px;font-size:14px;background:var(--card)}
+.st-sort{width:auto;min-width:148px;min-height:40px;font-size:14px;padding:8px 12px;background:var(--card)}
+.st-list{display:grid;gap:12px}
+.st-row{display:grid;grid-template-columns:minmax(145px,175px) minmax(0,1fr) auto;gap:16px 24px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px;box-shadow:var(--shadow-card);transition:border-color .18s ease}
+.st-row:hover{border-color:var(--line-hi)}
+.st-when{padding-right:20px;border-right:1px solid var(--line);min-width:0}
+.st-date{font-weight:600;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;display:block}
+.st-time{font-family:var(--fd);font-size:24px;line-height:1.15;color:var(--acc);font-variant-numeric:tabular-nums;display:block;margin-top:2px}
+.st-meta{min-width:0;display:grid;gap:5px}
+.st-client{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15px}
+.st-client b{font-size:16px;color:var(--ink)}
+.st-contact{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.st-contact a{color:var(--mute);text-decoration:none}
+.st-contact a:hover{color:var(--acc);text-decoration:underline}
+.st-spec{font-size:14px;color:var(--ink);line-height:1.45}
+.st-note{margin:2px 0 0;padding:8px 12px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--line);font-size:13px;color:var(--mute);line-height:1.45}
+.st-act{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.st-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;text-transform:capitalize;color:var(--ink);padding:4px 10px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--bg);white-space:nowrap}
+.st-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-status.pending{color:var(--acc);border-color:rgba(163,20,46,.3)}
+:root[data-theme="dark"] .st-status.pending{border-color:rgba(242,94,116,.36)}
+.st-status.confirmed{color:var(--ok);border-color:rgba(29,107,69,.32)}
+:root[data-theme="dark"] .st-status.confirmed{border-color:rgba(68,186,130,.36)}
+.st-status.declined{color:var(--mute)}
+.st-empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--r-md);padding:var(--s-6) var(--s-5);text-align:center;display:grid;gap:10px;justify-items:center}
+.st-empty p{margin:0;color:var(--mute);font-size:15px;max-width:34em}
+.st-gal-layout{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:var(--s-5);align-items:start}
+.st-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s-5);box-shadow:var(--shadow-card)}
+.st-panel h2{font-size:clamp(22px,2.2vw,28px);margin-bottom:6px}
+.st-panel-sub{margin:0 0 var(--s-4);color:var(--mute);font-size:14px;line-height:1.5}
+.st-drop{position:relative;display:grid;gap:6px;place-items:center;text-align:center;padding:22px 16px;border:1.5px dashed var(--line-hi);border-radius:var(--r-md);background:var(--bg);cursor:pointer;transition:border-color .18s ease,background-color .18s ease}
+.st-drop:hover,.st-drop:focus-within{border-color:var(--acc);background:var(--card-alt)}
+.st-drop svg{width:24px;height:24px;color:var(--acc)}
+.st-drop b{font-size:14px;color:var(--ink)}
+.st-drop span{font-size:12px;color:var(--mute)}
+.st-drop input[type="file"]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-height:0}
+.st-site-form{max-width:100%!important;gap:var(--s-5)}
+.st-fieldset{display:grid;gap:var(--s-3)}
+.st-fieldset+.st-fieldset{padding-top:var(--s-5);border-top:1px solid var(--line)}
+.st-fieldset-head h3{font-size:20px;margin:0 0 2px}
+.st-fieldset-head p{margin:0;font-size:13px;color:var(--mute)}
+.st-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-3) var(--s-4)}
+.st-form-foot{display:flex;align-items:center;gap:var(--s-4);flex-wrap:wrap;padding-top:var(--s-4);border-top:1px solid var(--line)}
+.sbar-btn{border:1px solid rgba(244,246,251,.38);background:transparent;color:var(--bg);border-radius:var(--r-pill);padding:7px 14px;min-height:38px;font:600 13px var(--fb);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:border-color .16s ease,color .16s ease,opacity .16s ease}
+.sbar-btn:hover:not(:disabled){border-color:var(--bg)}
+.sbar-btn:disabled{opacity:.45;cursor:not-allowed}
+.sbar-btn svg{width:14px;height:14px;flex:none}
+:root[data-theme="dark"] .sbar-btn{border-color:var(--line);color:var(--ink)}
+:root[data-theme="dark"] .sbar-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
 .pol{max-width:760px}.pol h3{font-size:24px;margin:0 0 10px}.pol p,.pol li{color:var(--mute);margin:0 0 8px}
 .pol .card p:last-child,.pol .card ul{margin-bottom:0}
 #accountView .gate:not(.auth-panel) h2{text-transform:uppercase;letter-spacing:.02em;margin-bottom:16px}
 .auth-shell{display:grid;grid-template-columns:minmax(300px,.95fr) minmax(340px,1.05fr);gap:var(--s-5);align-items:stretch;max-width:1020px;margin:0 auto}
 .auth-single{max-width:580px;margin:0 auto}
-.auth-aside{position:relative;border-radius:var(--r-md);border:1px solid var(--line);overflow:hidden;background:radial-gradient(circle at 50% 38%,#1b2142 0%,#0c0f1d 76%);color:#f8eee3;display:flex;flex-direction:column;justify-content:space-between;min-height:500px;padding:var(--s-5);animation:authSlideIn .55s cubic-bezier(.16,1,.3,1) both;transition:border-color .24s ease,box-shadow .24s ease}
-:root[data-theme="dark"] .auth-aside{background:radial-gradient(circle at 50% 34%,#202850 0%,#10152a 66%,#090c17 100%);box-shadow:var(--shadow-card)}
-.auth-aside.is-focused{border-color:var(--crimson-400);box-shadow:0 0 0 1px rgba(242,94,116,.32)}
-.auth-aside::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(248,238,227,.08) 1px,transparent 1px);background-size:18px 18px;opacity:.55;pointer-events:none}
+.auth-aside{position:relative;border-radius:var(--r-md);border:1px solid var(--line);overflow:hidden;background:radial-gradient(circle at 50% 38%,#1b2142 0%,#0b0d14 76%);color:#f4f6fb;display:flex;flex-direction:column;justify-content:space-between;min-height:500px;padding:var(--s-5);animation:authSlideIn .55s cubic-bezier(.16,1,.3,1) both;transition:border-color .24s ease,box-shadow .24s ease}
+:root[data-theme="dark"] .auth-aside{background:radial-gradient(circle at 50% 34%,#202850 0%,#10152a 66%,#0b0d14 100%);box-shadow:var(--shadow-card)}
+.auth-aside.is-focused{border-color:var(--crimson-400);box-shadow:0 0 0 1px rgba(255,99,123,.32)}
+.auth-aside::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(244,246,251,.08) 1px,transparent 1px);background-size:18px 18px;opacity:.55;pointer-events:none}
 .auth-stage{position:relative;z-index:1;flex:1;display:grid;place-items:center;min-height:250px;padding:8px 0}
 .auth-canvas{width:min(100%,360px);height:auto;display:block;overflow:visible}
-.auth-stencil path,.auth-stencil circle{fill:none;stroke:rgba(169,162,180,.24);stroke-width:1.1;stroke-dasharray:3 4}
-.auth-ink{fill:none;stroke:#f8eee3;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.auth-stencil path,.auth-stencil circle{fill:none;stroke:rgba(182,190,210,.26);stroke-width:1.1;stroke-dasharray:3 4}
+.auth-ink{fill:none;stroke:#f4f6fb;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .auth-ink.acc{stroke:var(--crimson-400);stroke-width:2.1}
 .auth-dot{fill:var(--crimson-400);opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2);transition:opacity .35s ease,transform .4s cubic-bezier(.16,1,.3,1)}
 .auth-dot.on{opacity:1;transform:scale(1)}
-.auth-aside-in{position:relative;z-index:1;display:grid;gap:var(--s-3);padding-top:14px;border-top:1px solid rgba(248,238,227,.14)}
+.auth-aside-in{position:relative;z-index:1;display:grid;gap:var(--s-3);padding-top:14px;border-top:1px solid rgba(244,246,251,.14)}
 .auth-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--crimson-400);margin:0}
-.auth-aside h3{font-size:clamp(22px,2.4vw,28px);line-height:1.12;color:#f8eee3;margin:0}
+.auth-aside h3{font-size:clamp(22px,2.4vw,28px);line-height:1.12;color:#ffffff;margin:0}
 .auth-points{display:grid;gap:8px}
-.auth-pt{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:baseline;font-size:13px;line-height:1.45;color:rgba(248,238,227,.8)}
-.auth-pt-num{font-family:var(--fd);color:var(--crimson-400);font-variant-numeric:tabular-nums}
-.auth-pt b{color:#f8eee3;font-weight:600}
+.auth-pt{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:baseline;font-size:13px;line-height:1.45;color:rgba(244,246,251,.88)}
+.auth-pt-mark{width:7px;height:7px;border-radius:1px;transform:rotate(45deg);background:var(--crimson-400);display:inline-block}
+.auth-pt b{color:#ffffff;font-weight:600}
 .auth-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:clamp(22px,3.2vw,36px);display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow-card);animation:authSlideIn .55s cubic-bezier(.16,1,.3,1) .08s both}
 .auth-crest{position:relative;width:58px;height:58px;display:grid;place-items:center;margin-bottom:14px;color:var(--ink)}
 .auth-crest .mk{width:46px;height:46px;position:relative;z-index:1}
@@ -293,7 +416,31 @@ textarea{min-height:92px;resize:vertical}
 .auth-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .auth-link{background:none;border:0;padding:4px 0;color:var(--acc);font:600 14px var(--fb);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .auth-submit{width:100%;min-height:48px;font-size:15px}
-.auth-submit.busy{animation:authPulse 1.2s ease-in-out infinite}
+.auth-submit.busy,.btn.busy,.btn.busy:disabled{opacity:1;cursor:progress;pointer-events:none}
+.btn-busy-in{display:inline-flex;align-items:center;justify-content:center;gap:10px;line-height:1.2}
+.nc-cradle{position:relative;width:44px;height:24px;display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;flex:none}
+.nc-bar{width:28px;height:2px;border-radius:99px;background:currentColor;opacity:.72}
+.nc-balls{display:flex;align-items:flex-start;justify-content:center}
+.nc-p{position:relative;width:5px;height:20px;transform-origin:50% 0%;display:flex;flex-direction:column;align-items:center}
+.nc-p::before{content:"";width:1px;height:14px;background:currentColor;opacity:.65;display:block}
+.nc-p i{display:block;width:5px;height:5px;border-radius:50%;background:currentColor}
+.nc-p.nc-l{animation:ncLeft 1.05s infinite}
+.nc-p.nc-r{animation:ncRight 1.05s infinite}
+@keyframes ncLeft{0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.2,0,.35,1)}25%{transform:rotate(24deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}50%,100%{transform:rotate(0deg)}}
+@keyframes ncRight{0%,50%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.2,0,.35,1)}75%{transform:rotate(-24deg);animation-timing-function:cubic-bezier(.55,0,.85,.35)}100%{transform:rotate(0deg)}}
+.pr-svg{width:22px;height:22px;display:block;flex:none;animation:prSpin 1.5s linear infinite}
+.pr-track{fill:none;stroke:currentColor;stroke-width:2.5;opacity:.26}
+.pr-arc{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:10 58;animation:prArc 1.25s ease-in-out infinite}
+@keyframes prSpin{to{transform:rotate(360deg)}}
+@keyframes prArc{0%{stroke-dasharray:6 58;stroke-dashoffset:0}50%{stroke-dasharray:40 58;stroke-dashoffset:-12}100%{stroke-dasharray:6 58;stroke-dashoffset:-56}}
+.hb-wrap{position:relative;width:24px;height:24px;display:inline-grid;place-items:center;flex:none}
+.hb-halo{position:absolute;inset:1px;border-radius:50%;border:1.5px solid currentColor;opacity:0;animation:hbHalo 1.1s cubic-bezier(.16,1,.3,1) infinite}
+.hb-heart{width:22px;height:22px;display:block;transform-origin:50% 54%;animation:hbBeat 1.1s cubic-bezier(.22,1,.36,1) infinite}
+.hb-fill{fill:currentColor}
+.hb-ecg{fill:none;stroke:var(--acc);stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:28;stroke-dashoffset:28;animation:hbEcg 1.1s ease-in-out infinite}
+@keyframes hbBeat{0%{transform:scale(1)}14%{transform:scale(1.24)}28%{transform:scale(1.03)}42%{transform:scale(1.16)}68%,100%{transform:scale(1)}}
+@keyframes hbHalo{0%{transform:scale(.78);opacity:0}16%{transform:scale(.95);opacity:.6}58%{transform:scale(1.42);opacity:0}100%{transform:scale(1.42);opacity:0}}
+@keyframes hbEcg{0%{stroke-dashoffset:28;opacity:.4}40%{stroke-dashoffset:0;opacity:1}78%,100%{stroke-dashoffset:-28;opacity:.35}}
 .auth-foot{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .auth-foot a.txt{color:var(--acc);font-weight:600;text-decoration:none}
 .auth-foot a.txt:hover{text-decoration:underline}
@@ -334,18 +481,21 @@ textarea{min-height:92px;resize:vertical}
 .cc-act{display:flex;gap:8px;flex-wrap:wrap}
 .lb{position:fixed;inset:0;z-index:50;background:rgba(9,12,23,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px))}
 .lb-card{position:relative;max-width:min(92vw,720px);max-height:88vh;display:grid;gap:10px;justify-items:center}
-.lb-card img{max-width:100%;max-height:calc(88vh - 64px);object-fit:contain;border-radius:var(--r-md);display:block;background:var(--ink-900);filter:var(--img-filter);border:1px solid rgba(245,231,217,.14);box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.lb-card img{max-width:100%;max-height:calc(88vh - 64px);object-fit:contain;border-radius:var(--r-md);display:block;background:var(--ink-900);filter:var(--img-filter);border:1px solid rgba(244,246,251,.14);box-shadow:0 24px 60px rgba(0,0,0,.7)}
 .lb-cap{color:var(--skin-50);font-size:14px;text-align:center;margin:0}
 .lb-close{position:fixed;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:var(--r-pill);border:1px solid rgba(255,255,255,.35);background:rgba(9,12,23,.82);color:#fff;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
 
 footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:13px;border-top:1px solid var(--line);line-height:1.8}
 footer a{display:inline-block;padding:4px 2px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.needle path,.auth-wave path,.auth-ink{stroke-dashoffset:0!important;animation:none!important}.ink-ch{opacity:1!important;transition:none}.tattoo-pen,#authPen,#authSpark{display:none!important}.auth-dot{opacity:1!important;transform:none!important}.work figure.has-img:hover,.size-card:hover,.size-card:focus-visible,.size-card.is-open,.size-card:hover .size-shot img,.size-card.is-open .size-shot img,.hero-media:hover img,.work figure.has-img:hover img,.theme-switch button[aria-pressed="true"] svg,.theme-switch .goo-clone.is-on svg{transform:none}.sp-card,.size-shot img,.hero-media img,.work figure img,.theme-switch svg{transition:none}.view:not(.hide),.auth-aside,.auth-panel,.auth-ring,.auth-swap,.auth-submit.busy,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.needle path,.auth-wave path,.auth-ink,.hb-ecg{stroke-dashoffset:0!important;animation:none!important}.hb-ecg{opacity:1!important}.pr-arc{stroke-dasharray:28 58!important}.ink-ch{opacity:1!important;transition:none}.tattoo-pen,#authPen,#authSpark{display:none!important}.auth-dot{opacity:1!important;transform:none!important}.work figure.has-img:hover,.size-card:hover,.size-card:focus-visible,.size-card.is-open,.size-card:hover .size-shot img,.size-card.is-open .size-shot img,.hero-media:hover img,.work figure.has-img:hover img,.style-row:hover .style-ico,.st-kpi:hover,.st-kpi:focus-visible,.gal-thumb:hover img,.theme-switch button[aria-pressed="true"] svg,.theme-switch .goo-clone.is-on svg{transform:none}.sp-card,.size-shot img,.hero-media img,.work figure img,.style-ico,.st-kpi,.gal-thumb img,.theme-switch svg{transition:none}.view:not(.hide),.auth-aside,.auth-panel,.auth-ring,.auth-swap,.auth-submit.busy,.btn.busy,.nc-p.nc-l,.nc-p.nc-r,.pr-svg,.pr-arc,.hb-halo,.hb-heart,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4{animation:none!important}}
 
 /* ---- Tablet & Small Desktop (900px – 1199px) ---- */
-@media (max-width:1040px){
+@media (max-width:1080px){
+  #sizes .grid{grid-template-columns:1fr}
+  .size-card{grid-template-columns:minmax(200px,.36fr) minmax(0,.64fr)}
   .book-layout{grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:var(--s-5)}
+  .reviews-layout{grid-template-columns:minmax(240px,.82fr) minmax(0,1.18fr);gap:var(--s-5)}
 }
 
 /* ---- Tablet Portrait & Large Mobile (< 900px) ---- */
@@ -354,11 +504,23 @@ footer a{display:inline-block;padding:4px 2px}
   .nav-toggle{display:inline-flex}
   .hero-split{grid-template-columns:1fr;gap:var(--s-5)}
   .hero-media{min-height:0;aspect-ratio:16/10}
-  .craft-strip{grid-template-columns:1fr;gap:var(--s-4)}
-  .work{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #styles .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #sizes .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .work,.work:has(> figure:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .work:has(> figure:nth-child(4)) figure:nth-child(1){grid-column:span 2;grid-row:auto;min-height:0;aspect-ratio:16/10}
+  .work:has(> figure:nth-child(4)) figure:nth-child(2),.work:has(> figure:nth-child(4)) figure:nth-child(3){aspect-ratio:4/5}
+  .work:has(> figure:nth-child(4)) figure:nth-child(4){grid-column:auto;grid-row:auto;aspect-ratio:4/5}
+  .styles-split{grid-template-columns:1fr;gap:var(--s-5)}
+  .styles-intro{position:static}
+  .style-row{grid-template-columns:1fr;gap:8px;padding:18px 0}
+  #sizes .grid{grid-template-columns:1fr}
+  .size-card{grid-template-columns:minmax(180px,.4fr) minmax(0,.6fr)}
+  .reviews-layout{grid-template-columns:1fr;gap:var(--s-5)}
   .book-layout{grid-template-columns:1fr;gap:var(--s-5)}
+  .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st-row{grid-template-columns:1fr;gap:12px}
+  .st-when{padding-right:0;padding-bottom:10px;border-right:0;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .st-act{justify-content:flex-start}
+  .st-gal-layout{grid-template-columns:1fr}
+  .st-fields{grid-template-columns:1fr}
   .auth-shell{grid-template-columns:1fr;gap:var(--s-4)}
   .auth-aside{min-height:0;padding:var(--s-4)}
   .auth-stage{min-height:200px}
@@ -377,14 +539,18 @@ footer a{display:inline-block;padding:4px 2px}
   .hero-actions .btn{flex:1 1 160px}
   .two{grid-template-columns:1fr}
   .slots{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #styles .grid{grid-template-columns:1fr}
-  #sizes .grid{grid-template-columns:1fr}
-  .size-stage{margin-bottom:10px}
+  .size-card{grid-template-columns:1fr;gap:var(--s-3)}
+  .size-shot{min-height:0;aspect-ratio:4/3}
   .sp-head{flex-wrap:wrap}
   .sp-price-box{text-align:left}
   .cue-hover{display:none}.cue-tap{display:inline}
-  .work{gap:var(--s-3)}
-  .card,#bookForm,#revForm,#acctForm,.card.gate,.auth-panel,.auth-aside{padding:var(--s-4)}
+  .work,.work:has(> figure:nth-child(4)){gap:var(--s-3)}
+  .card,#bookForm,#revForm,#acctForm,.card.gate,.auth-panel,.auth-aside,.st-panel{padding:var(--s-4)}
+  .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .st-kpi{padding:12px 14px}
+  .st-filters{width:100%;flex-direction:column;align-items:stretch}
+  .st-search-wrap,.st-sort{max-width:100%;width:100%}
+  .st-row{padding:14px 16px}
   .auth-stage{min-height:170px}
   .auth-canvas{width:min(100%,240px)}
   .auth-points{display:none}
@@ -393,7 +559,7 @@ footer a{display:inline-block;padding:4px 2px}
   .auth-foot-right{width:100%;justify-content:space-between}
   .row{padding:var(--s-4)}
   .row .act{width:100%;justify-content:flex-start}
-  .gal{grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+  .gal{grid-template-columns:repeat(auto-fill,minmax(144px,1fr));gap:12px}
   .sbar-role{display:none}
   .cc{padding:12px 14px;gap:var(--s-3)}
   .cc-act{width:100%}
@@ -405,6 +571,7 @@ footer a{display:inline-block;padding:4px 2px}
   .hero-actions .btn{width:100%}
   .nav-act{gap:6px}
   .pill{padding:6px 10px}
+  .st-kpis{grid-template-columns:1fr}
 }
 
 /* ---- Mobile Landscape (short viewport height <= 500px) ---- */
@@ -417,12 +584,14 @@ footer a{display:inline-block;padding:4px 2px}
   .hero h1{font-size:clamp(28px,5.2vw,46px)}
   .hero-media{aspect-ratio:4/3;min-height:200px}
   .needle{margin:10px 0;height:18px}
-  .craft-strip{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;padding-top:16px}
-  .work{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-  .work figure{aspect-ratio:1/1}
-  #styles .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #sizes .grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-  .size-shot{aspect-ratio:16/10;margin-bottom:12px}
+  .work,.work:has(> figure:nth-child(4)){grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .work:has(> figure:nth-child(4)) figure:nth-child(1),.work:has(> figure:nth-child(4)) figure:nth-child(4){grid-column:auto;grid-row:auto;min-height:0}
+  .work figure,.work:has(> figure:nth-child(4)) figure{aspect-ratio:1/1}
+  .styles-split{grid-template-columns:1fr;gap:16px}
+  .styles-intro{position:static}
+  #sizes .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .size-card{grid-template-columns:1fr}
+  .size-shot{min-height:0;aspect-ratio:16/10}
   .auth-shell{grid-template-columns:minmax(220px,.85fr) minmax(0,1.15fr);gap:16px}
   .auth-panel{order:0;padding:18px}
   .auth-aside{min-height:0;padding:18px}
@@ -514,11 +683,6 @@ footer a{display:inline-block;padding:4px 2px}
     </div>
   </div>
 </div>
-<div class="craft-strip" aria-label="Studio standards">
-  <div class="craft-item"><div class="craft-num">01.</div><h3>Bespoke stencils</h3><p>Original artwork tailored to your placement, flow, and skin tone.</p></div>
-  <div class="craft-item"><div class="craft-num">02.</div><h3>Hospital-grade sterility</h3><p>Single-use sealed needle cartridges and strict studio hygiene.</p></div>
-  <div class="craft-item"><div class="craft-num">03.</div><h3>Personal confirmation</h3><p>Every request is reviewed directly by our studio before your deposit.</p></div>
-</div>
 </header>
 <section id="work">
 <div class="sec-head"><h2>Our work</h2><p class="sec-sub">Recent healed and studio pieces across fine line, blackwork, realism, and classic colour.</p></div>
@@ -530,72 +694,121 @@ footer a{display:inline-block;padding:4px 2px}
 </div>
 </section>
 <section id="styles">
-<div class="sec-head"><h2>Styles</h2><p class="sec-sub">Six core disciplines inked with patience and clean healing in mind.</p></div>
-<div class="grid">
-<div class="card"><div class="style-top"><span class="style-num">01</span><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 2v14m-2 0 2 6 2-6zM9 6h6"/></svg></div><h3>Fine line</h3><p>Delicate single-needle work, florals, scripts and minimal symbols.</p></div>
-<div class="card"><div class="style-top"><span class="style-num">02</span><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 21 12 12 22 3 12"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Blackwork</h3><p>Bold solid shapes, dotwork and geometric patterns.</p></div>
-<div class="card"><div class="style-top"><span class="style-num">03</span><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" fill-opacity=".18"/><path d="M7 12h10"/></svg></div><h3>Realism</h3><p>Portraits and nature in black and grey or full colour.</p></div>
-<div class="card"><div class="style-top"><span class="style-num">04</span><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3c2.5 3.5 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2.5-6.5 5-10z"/><path d="M12 9v8"/></svg></div><h3>Traditional</h3><p>Thick outlines, classic motifs, a saturated palette.</p></div>
-<div class="card"><div class="style-top"><span class="style-num">05</span><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M17 3l4 4-11 11-5 1 1-5z"/><path d="M14 6l4 4"/></svg></div><h3>Lettering</h3><p>Names, dates and quotes in script, gothic or serif.</p></div>
-<div class="card"><div class="style-top"><span class="style-num">06</span><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="6" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/></svg></div><h3>Cover-up</h3><p>Rework or hide an older tattoo. Bring a photo.</p></div>
-</div></section>
+<div class="styles-split">
+  <div class="styles-intro">
+    <p class="styles-kicker">Atelier disciplines</p>
+    <h2>Styles</h2>
+    <p class="styles-copy">Six core disciplines drawn directly for your anatomy, skin tone, and clean long-term healing. Single-use sealed needle cartridges on every sitting.</p>
+    <a class="btn ghost sm" href="#book">Discuss a custom piece</a>
+  </div>
+  <div class="styles-list">
+    <article class="style-row">
+      <div class="style-head"><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 2v14m-2 0 2 6 2-6zM9 6h6"/></svg><h3>Fine line</h3></div>
+      <div class="style-body"><p>Delicate single-needle work, florals, scripts and minimal symbols.</p><span class="style-note">Crisp hairline flow · Micro-botanicals &amp; minimal marks</span></div>
+    </article>
+    <article class="style-row">
+      <div class="style-head"><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 21 12 12 22 3 12"/><circle cx="12" cy="12" r="3"/></svg><h3>Blackwork</h3></div>
+      <div class="style-body"><p>Bold solid shapes, dotwork and geometric patterns.</p><span class="style-note">High-contrast saturation · Sacred geometry &amp; stippled shading</span></div>
+    </article>
+    <article class="style-row">
+      <div class="style-head"><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" fill-opacity=".18"/><path d="M7 12h10"/></svg><h3>Realism</h3></div>
+      <div class="style-body"><p>Portraits and nature in black and grey or full colour.</p><span class="style-note">Soft tonal gradients · Detailed wildlife, portraits &amp; depth</span></div>
+    </article>
+    <article class="style-row">
+      <div class="style-head"><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M12 3c2.5 3.5 5 6.5 5 10a5 5 0 0 1-10 0c0-3.5 2.5-6.5 5-10z"/><path d="M12 9v8"/></svg><h3>Traditional</h3></div>
+      <div class="style-body"><p>Thick outlines, classic motifs, a saturated palette.</p><span class="style-note">Timeless heavy linework · Built to stay bold for decades</span></div>
+    </article>
+    <article class="style-row">
+      <div class="style-head"><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M17 3l4 4-11 11-5 1 1-5z"/><path d="M14 6l4 4"/></svg><h3>Lettering</h3></div>
+      <div class="style-body"><p>Names, dates and quotes in script, gothic or serif.</p><span class="style-note">Custom hand-balanced spacing · Bespoke typographic curves</span></div>
+    </article>
+    <article class="style-row">
+      <div class="style-head"><svg class="style-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="4" y="6" width="12" height="12" rx="2"/><path d="M8 20h10a2 2 0 0 0 2-2V8"/></svg><h3>Cover-up</h3></div>
+      <div class="style-body"><p>Rework or hide an older tattoo. Bring a photo.</p><span class="style-note">Strategic contrast layering · Fresh composition over healed ink</span></div>
+    </article>
+  </div>
+</div>
+</section>
 <section id="sizes">
-<div class="sec-head"><h2>Sizes &amp; session length</h2><p class="sec-sub">Hover or tap any card to view exact pricing, placement suitability, house-call eligibility, and session preparation.</p></div>
+<div class="sec-head"><h2>Sizes &amp; session length</h2><p class="sec-sub">Hover or tap any piece to view exact pricing, placement suitability, house-call eligibility, and session preparation.</p></div>
 <div class="grid">
   <article class="card size-card" data-size="small" tabindex="0" aria-label="Small tattoo size details">
-    <div class="size-stage"><span class="size-meta">01</span><span class="size-dim">Up to 5 cm</span></div>
     <div class="size-shot"><img src="/src/assets/images/size_small_wrist_tattoo_1797238873562.jpg" alt="Small 4 cm fine-line botanical sprig tattoo on inner wrist" width="800" height="600" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('img-err')"></div>
-    <h3>Small</h3>
-    <p class="size-time">45–60 min · Single session</p>
-    <div class="size-price-row"><span class="size-cost">$200</span><span class="size-cost-sub">Flat starting rate</span></div>
-    <p class="price hide" id="pr_small"></p>
-    <p class="size-where">Inner wrist, ankle, behind the ear, collarbone, or forearm accent.</p>
-    <div class="size-foot"><span class="size-hc">Studio only</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    <div class="size-info">
+      <div class="size-top"><h3>Small</h3><span class="size-dim">Up to 5 cm</span></div>
+      <p class="size-time">45–60 min · Single session</p>
+      <div class="size-price-row"><span class="size-cost">$200</span><span class="size-cost-sub">Flat starting rate</span></div>
+      <p class="price hide" id="pr_small"></p>
+      <p class="size-where">Inner wrist, ankle, behind the ear, collarbone, or forearm accent.</p>
+      <div class="size-foot"><span class="size-hc">Studio only</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    </div>
   </article>
   <article class="card size-card" data-size="medium" tabindex="0" aria-label="Medium tattoo size details">
-    <div class="size-stage"><span class="size-meta">02</span><span class="size-dim">5–12 cm</span></div>
     <div class="size-shot"><img src="/src/assets/images/size_medium_forearm_tattoo_1797238874294.jpg" alt="Medium 10 cm rose and geometric linework tattoo on outer forearm" width="800" height="600" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('img-err')"></div>
-    <h3>Medium</h3>
-    <p class="size-time">2–3 hours · Single session</p>
-    <div class="size-price-row"><span class="size-cost">$350</span><span class="size-cost-sub">Standard session</span></div>
-    <p class="price hide" id="pr_medium"></p>
-    <p class="size-where">Outer or inner forearm, bicep, calf, shoulder blade, or ribcage.</p>
-    <div class="size-foot"><span class="size-hc">Studio only</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    <div class="size-info">
+      <div class="size-top"><h3>Medium</h3><span class="size-dim">5–12 cm</span></div>
+      <p class="size-time">2–3 hours · Single session</p>
+      <div class="size-price-row"><span class="size-cost">$350</span><span class="size-cost-sub">Standard session</span></div>
+      <p class="price hide" id="pr_medium"></p>
+      <p class="size-where">Outer or inner forearm, bicep, calf, shoulder blade, or ribcage.</p>
+      <div class="size-foot"><span class="size-hc">Studio only</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    </div>
   </article>
   <article class="card size-card" data-size="large" tabindex="0" aria-label="Large tattoo size details">
-    <div class="size-stage"><span class="size-meta">03</span><span class="size-dim">12–25 cm</span></div>
     <div class="size-shot"><img src="/src/assets/images/size_large_halfsleeve_tattoo_1797238875069.jpg" alt="Large 20 cm black-and-grey realism raven and floral half-sleeve tattoo on upper arm" width="800" height="600" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('img-err')"></div>
-    <h3>Large</h3>
-    <p class="size-time">4–6 hours · Full session</p>
-    <div class="size-price-row"><span class="size-cost">$500</span><span class="size-cost-sub">Full-day sitting</span></div>
-    <p class="price hide" id="pr_large"></p>
-    <p class="size-where">Full forearm, upper arm half-sleeve, thigh, chest panel, or upper back.</p>
-    <div class="size-foot"><span class="size-hc yes">Studio &amp; house calls</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    <div class="size-info">
+      <div class="size-top"><h3>Large</h3><span class="size-dim">12–25 cm</span></div>
+      <p class="size-time">4–6 hours · Full session</p>
+      <div class="size-price-row"><span class="size-cost">$500</span><span class="size-cost-sub">Full-day sitting</span></div>
+      <p class="price hide" id="pr_large"></p>
+      <p class="size-where">Full forearm, upper arm half-sleeve, thigh, chest panel, or upper back.</p>
+      <div class="size-foot"><span class="size-hc yes">Studio &amp; house calls</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    </div>
   </article>
   <article class="card size-card" data-size="xl" tabindex="0" aria-label="Extra large tattoo size details">
-    <div class="size-stage"><span class="size-meta">04</span><span class="size-dim">25+ cm</span></div>
     <div class="size-shot"><img src="/src/assets/images/size_xl_fullsleeve_tattoo_1797238874933.jpg" alt="Extra large full arm sleeve and shoulder blackwork botanical tattoo" width="800" height="600" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('img-err')"></div>
-    <h3>Extra large</h3>
-    <p class="size-time">Sleeves, back pieces · Multiple sessions</p>
-    <div class="size-price-row"><span class="size-cost">$800–$1,000</span><span class="size-cost-sub">By body location</span></div>
-    <p class="price hide" id="pr_xl"></p>
-    <p class="size-where">Full arm or leg sleeves, full back pieces, chest wraps, and torso work.</p>
-    <div class="size-foot"><span class="size-hc yes">Studio &amp; house calls</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    <div class="size-info">
+      <div class="size-top"><h3>Extra large</h3><span class="size-dim">25+ cm</span></div>
+      <p class="size-time">Sleeves, back pieces · Multiple sessions</p>
+      <div class="size-price-row"><span class="size-cost">$800–$1,000</span><span class="size-cost-sub">By body location</span></div>
+      <p class="price hide" id="pr_xl"></p>
+      <p class="size-where">Full arm or leg sleeves, full back pieces, chest wraps, and torso work.</p>
+      <div class="size-foot"><span class="size-hc yes">Studio &amp; house calls</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
+    </div>
   </article>
 </div>
 </section>
-<section id="reviews"><h2>Reviews</h2>
-<p id="revAvg" class="msg hide" style="font-size:18px"></p>
-<div id="revList"></div>
-<div id="revGate"></div>
-<form id="revForm" class="hide"><label>Your rating<select id="rvStars"><option value="5">★★★★★ Excellent</option><option value="4">★★★★☆ Good</option><option value="3">★★★☆☆ Okay</option><option value="2">★★☆☆☆ Poor</option><option value="1">★☆☆☆☆ Bad</option></select></label><label>Your review<textarea id="rvText" rows="3" required maxlength="300"></textarea></label><button class="btn" type="submit" id="rvGo">Post review</button><div id="rvMsg" class="msg"></div></form>
+<section id="reviews">
+<div class="reviews-layout">
+  <div class="reviews-side">
+    <h2>Reviews</h2>
+    <p id="revAvg" class="msg hide"></p>
+    <div id="revGate"></div>
+    <form id="revForm" class="hide"><label>Your rating<select id="rvStars"><option value="5">★★★★★ Excellent</option><option value="4">★★★★☆ Good</option><option value="3">★★★☆☆ Okay</option><option value="2">★★☆☆☆ Poor</option><option value="1">★☆☆☆☆ Bad</option></select></label><label>Your review<textarea id="rvText" rows="3" required maxlength="300"></textarea></label><button class="btn" type="submit" id="rvGo">Post review</button><div id="rvMsg" class="msg"></div></form>
+  </div>
+  <div class="reviews-main">
+    <div id="revList"></div>
+  </div>
+</div>
 </section>
-<section id="visit" class="hide"><h2>Visit &amp; hours</h2><div class="card"><p id="vAddr"></p><p id="vHours"></p><p id="vPhone"></p><p id="vNote"></p></div></section>
-<section id="book"><h2>Book a session</h2>
+<section id="visit" class="hide">
+<div class="sec-head"><h2>Visit &amp; hours</h2><p class="sec-sub">Private studio appointments and verified details.</p></div>
+<div class="visit-strip"><p id="vAddr"></p><p id="vHours"></p><p id="vPhone"></p><p id="vNote"></p></div>
+</section>
+<section id="book">
+<div class="sec-head"><h2>Book a session</h2><p class="sec-sub">Choose your style, size, and preferred day — every request is confirmed personally.</p></div>
 <div class="book-layout">
 <div class="book-side">
 <p id="altContact" class="hide">Prefer to talk first? <a id="waLink" href="#book">Message us on WhatsApp</a></p>
-<div class="card dep"><h3>Deposit</h3><p>Booking needs a deposit of at least 60% of the price of your tattoo design. After you send a request, the studio will contact you by the email or phone number on your account to arrange the deposit.</p></div>
+<div class="card dep">
+  <h3>Deposit</h3>
+  <p>Booking needs a deposit of at least 60% of the price of your tattoo design. After you send a request, the studio will contact you by the email or phone number on your account to arrange the deposit.</p>
+  <ul class="book-steps">
+    <li><span><b>Bespoke stencils</b> tailored to your placement and skin tone.</span></li>
+    <li><span><b>Single-use cartridges</b> and hospital-grade barrier setup.</span></li>
+    <li><span><b>Personal review</b> before confirming your slot or house call.</span></li>
+  </ul>
+</div>
 </div>
 <div class="book-main">
 <div id="bookGate"></div>
@@ -679,44 +892,138 @@ const SB_URL="https://hjfuekljjgpzdpincioj.supabase.co",SB_KEY="sb_publishable_x
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TIMES=["10:00","12:00","14:00","16:00"];
-let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",poll=null,authArtRaf=0,recovering=/type=recovery/.test(location.hash),notice=/otp_expired|access_denied/.test(location.hash)?"That link has expired or was already used. Request a new one.":"";
+const _urlP=new URLSearchParams(location.search),_hashP=new URLSearchParams((location.hash||"").replace(/^#/,""));
+const _authType=_hashP.get("type")||_urlP.get("type")||"",_authErr=_hashP.get("error_code")||_urlP.get("error_code")||_hashP.get("error")||_urlP.get("error")||"",_authErrDesc=_hashP.get("error_description")||_urlP.get("error_description")||"";
+let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",poll=null,authArtRaf=0,loadSeq=0,skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
 const SITE=location.origin+location.pathname;
 try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+const isEmailVerified=u=>Boolean(u&&u.email_confirmed_at);
+async function silentSignOut(){
+  if(!sb)return;
+  skipNextSignOut++;
+  try{await sb.auth.signOut({scope:"local"})}catch(e){}
+  finally{setTimeout(()=>{if(skipNextSignOut>0)skipNextSignOut=0},1000)}
+}
+function clearAuthState(nextNotice,pendingEmail){
+  user=null;profile=null;staff=false;state="guest";all=[];studioBuilt=false;
+  const sv=$("#studioView");if(sv)sv.remove();
+  const navSt=document.querySelector('nav.site a[href="#studio"]');if(navSt)navSt.remove();
+  if($("#drawerStudio"))$("#drawerStudio").classList.add("hide");
+  if($("#mineList"))$("#mineList").innerHTML="";
+  if(nextNotice)notice=nextNotice;
+  if(pendingEmail!==undefined)unverifiedEmail=pendingEmail;
+}
 const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const msg=(id,t,err)=>{const e=$(id);if(e){e.textContent=t;e.className="msg"+(err?" err":"")}};
+const setBtnLoader=(b,kind,label)=>{
+  if(!b)return;
+  if(!b.dataset.idleTxt)b.dataset.idleTxt=b.textContent;
+  b.disabled=true;
+  b.classList.add("busy");
+  b.setAttribute("aria-busy","true");
+  let vis="";
+  if(kind==="cradle"){
+    vis='<span class="nc-cradle" aria-hidden="true"><span class="nc-bar"></span><span class="nc-balls"><span class="nc-p nc-l"><i></i></span><span class="nc-p"><i></i></span><span class="nc-p"><i></i></span><span class="nc-p"><i></i></span><span class="nc-p nc-r"><i></i></span></span></span>';
+  }else if(kind==="ring"){
+    vis='<svg class="pr-svg" viewBox="0 0 24 24" aria-hidden="true"><circle class="pr-track" cx="12" cy="12" r="9"/><circle class="pr-arc" cx="12" cy="12" r="9"/></svg>';
+  }else{
+    vis='<span class="hb-wrap" aria-hidden="true"><span class="hb-halo"></span><svg class="hb-heart" viewBox="0 0 24 24"><path class="hb-fill" d="M12 20.4S4 15.2 4 9.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.2c0 6-8 11.2-8 11.2Z"/><path class="hb-ecg" d="M6.8 11.4h2.3l1.1-2.7 1.6 5.1 1.4-3.6.9 1.2h3.1"/></svg></span>';
+  }
+  b.innerHTML='<span class="btn-busy-in" role="status" aria-live="polite">'+vis+'<span>'+esc(label)+'</span></span>';
+};
+const clearBtnLoader=(b,txt)=>{
+  if(!b)return;
+  b.disabled=false;
+  b.classList.remove("busy");
+  b.removeAttribute("aria-busy");
+  b.textContent=txt!==undefined?txt:(b.dataset.idleTxt||"");
+  delete b.dataset.idleTxt;
+};
 function twoStep(b,label,fn){let armed=0;b.onclick=()=>{if(!armed){armed=1;const o=b.textContent;b.textContent=label;setTimeout(()=>{armed=0;b.textContent=o},3000)}else fn()}}
 
 async function load(){
+  const seq=++loadSeq;
   try{
-    const s=await sb.auth.getSession();user=s.data.session?s.data.session.user:null;
-    if(!user){profile=null;staff=false;state="guest"}
-    else{
-      const [p,a]=await Promise.all([sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),sb.rpc("is_admin")]);
-      if(p.error)throw p.error;
-      profile=p.data;staff=a.data===true;state=profile?"client":"noprofile";
+    if(!sb){clearAuthState();refresh();return}
+    const s=await sb.auth.getSession();
+    if(seq!==loadSeq)return;
+    if(s.error)throw s.error;
+    const sess=s.data&&s.data.session;
+    if(!sess||!sess.user){
+      clearAuthState();
+      if(_authErr&&location.search)history.replaceState(null,"",SITE+"#account");
+      refresh();
+      return;
     }
-  }catch(e){user=null;profile=null;staff=false;state="guest"}
+    let authUser=sess.user;
+    const uRes=await sb.auth.getUser();
+    if(seq!==loadSeq)return;
+    if(uRes.error){
+      const em=(uRes.error.message||"").toLowerCase();
+      if(/jwt|session|token|user from sub claim|invalid|expired|refresh/i.test(em)||uRes.error.status===401||uRes.error.status===403){
+        await silentSignOut();
+        if(seq!==loadSeq)return;
+        clearAuthState("Your session has expired. Please sign in again.");
+        refresh();
+        return;
+      }
+      if(!authUser.email_confirmed_at){
+        const addr=authUser.email||"";
+        await silentSignOut();
+        if(seq!==loadSeq)return;
+        clearAuthState("Please verify your email address before signing in. Check your inbox and spam folder for the confirmation link.",addr);
+        refresh();
+        return;
+      }
+    }else if(uRes.data&&uRes.data.user){
+      authUser=uRes.data.user;
+    }
+    if(!authUser.email_confirmed_at){
+      const addr=authUser.email||"";
+      await silentSignOut();
+      if(seq!==loadSeq)return;
+      clearAuthState("Please verify your email address before accessing your account. Check your inbox and spam folder for the confirmation link.",addr);
+      refresh();
+      return;
+    }
+    user=authUser;
+    unverifiedEmail="";
+    const [p,a]=await Promise.all([sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),sb.rpc("is_admin")]);
+    if(seq!==loadSeq)return;
+    if(p.error)throw p.error;
+    profile=p.data;staff=a.error?false:(a.data===true);state=profile?"client":"noprofile";
+    if(justConfirmed&&!recovering){
+      justConfirmed=false;
+      notice="";
+      if(location.search||/access_token=|type=signup|type=email/.test(location.hash))history.replaceState(null,"",SITE+"#account");
+      if(state==="noprofile")notice="Email confirmed! Finish setting up your account below.";
+    }
+  }catch(e){
+    if(seq!==loadSeq)return;
+    const em=(e&&e.message?e.message:"").toLowerCase();
+    clearAuthState(/network|fetch|timeout/i.test(em)?"Could not verify your sign-in right now due to a network error. Please check your connection and try again.":"");
+  }
   refresh();
 }
-if(sb){load();sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY")recovering=true;if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="PASSWORD_RECOVERY")setTimeout(load,0)})}else state="guest";
+if(sb){load();sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&skipNextSignOut>0){skipNextSignOut--;return}if(ev==="PASSWORD_RECOVERY")recovering=true;if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="PASSWORD_RECOVERY"||ev==="USER_UPDATED"||ev==="TOKEN_REFRESHED")setTimeout(load,0)})}else state="guest";
 window.addEventListener("hashchange",route);
 
 function gate(text){return '<div class="card gate"><h3>'+(state==="guest"?"Sign in to continue":"Finish your account")+'</h3><p>'+text+'</p><p style="margin-top:14px"><a class="btn" href="#account">'+(state==="guest"?"Sign in / create account":"Create account")+'</a></p></div>'}
 
 function refresh(){
+  const verifiedClient=state==="client"&&isEmailVerified(user);
   const a=$("#acctBtn");
-  if(state==="client"){a.textContent=profile.full_name.split(" ")[0];a.className="pill in"}
+  if(verifiedClient){a.textContent=profile.full_name.split(" ")[0];a.className="pill in"}
   else{a.textContent=state==="loading"?"…":state==="guest"?"Sign in":"Finish signup";a.className="pill"}
-  $("#navMine").classList.toggle("hide",state!=="client");
-  if($("#navMineWrap"))$("#navMineWrap").classList.toggle("hide",state!=="client");
+  $("#navMine").classList.toggle("hide",!verifiedClient);
+  if($("#navMineWrap"))$("#navMineWrap").classList.toggle("hide",!verifiedClient);
   if(window.rebuildNavGoo)window.rebuildNavGoo();
-  if($("#drawerMine"))$("#drawerMine").classList.toggle("hide",state!=="client");
-  if($("#drawerStudio"))$("#drawerStudio").classList.toggle("hide",!staff);
-  const ok=state==="client";
-  $("#bookForm").classList.toggle("hide",!ok);
-  $("#bookGate").innerHTML=ok||state==="loading"?"":gate("You need a client account to request a session. It takes under a minute.");
-  if(ok){$("#hiName").textContent=profile.full_name;const t=new Date();t.setDate(t.getDate()+1);$("#bDate").min=t.toISOString().slice(0,10)}
-  if(staff&&!studioBuilt){studioBuilt=true;buildStudio()}
+  if($("#drawerMine"))$("#drawerMine").classList.toggle("hide",!verifiedClient);
+  if($("#drawerStudio"))$("#drawerStudio").classList.toggle("hide",!(staff&&isEmailVerified(user)));
+  $("#bookForm").classList.toggle("hide",!verifiedClient);
+  $("#bookGate").innerHTML=verifiedClient||state==="loading"?"":gate("You need a verified client account to request a session. It takes under a minute.");
+  if(verifiedClient){$("#hiName").textContent=profile.full_name;const t=new Date();t.setDate(t.getDate()+1);$("#bDate").min=t.toISOString().slice(0,10)}
+  if(staff&&isEmailVerified(user)&&!studioBuilt){studioBuilt=true;buildStudio()}
   if(sb&&!revLoaded){revLoaded=true;loadReviews()}
   if(sb&&!pubLoaded){pubLoaded=true;loadGallery();loadSettings()}
   drawReviewUI();route();
@@ -728,8 +1035,13 @@ function route(){
   closeDrawer();
   const h=(recovering||notice)?"account":(location.hash.slice(1)||"home");
   const view=["account","mine","studio","privacy"].includes(h)?h:"home";
-  if(view==="studio"&&!staff){if(state!=="loading")location.hash="home";return}
-  document.body.classList.toggle("studio",view==="studio"&&staff);
+  const canStudio=staff&&isEmailVerified(user);
+  if(view==="studio"&&!canStudio){
+    document.body.classList.remove("studio");
+    if(state!=="loading")location.hash="home";
+    return;
+  }
+  document.body.classList.toggle("studio",view==="studio"&&canStudio);
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hide",v.dataset.v!==view));
   const ah=(view==="home"||view==="mine"||view==="studio")?("#"+(["work","styles","sizes","reviews","book","mine","studio","home"].includes(h)?h:"home")):"";
   document.querySelectorAll("#list a,.nav-drawer a").forEach(a=>{const on=Boolean(ah)&&a.getAttribute("href")===ah;a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
@@ -738,7 +1050,12 @@ function route(){
   cancelAnimationFrame(authArtRaf);
   if(view==="studio"){loadStudio();poll=setInterval(loadStudio,30000)}
   if(view==="account")renderAccount();
-  if(view==="mine"){$("#mineGate").innerHTML=state==="client"?"":(state==="loading"?"":gate("Sign in to see your bookings."));$("#mineList").classList.toggle("hide",state!=="client");if(state==="client")loadMine()}
+  if(view==="mine"){
+    const ok=state==="client"&&isEmailVerified(user);
+    $("#mineGate").innerHTML=ok?"":(state==="loading"?"":gate("Sign in with a verified email to see your bookings."));
+    $("#mineList").classList.toggle("hide",!ok);
+    if(ok)loadMine();else $("#mineList").innerHTML="";
+  }
   if(["work","styles","sizes","reviews","book"].includes(h)){const e=document.getElementById(h);e&&e.scrollIntoView()}else window.scrollTo(0,0);
 }
 
@@ -753,7 +1070,7 @@ function syncThemeControls(){
     if(st&&st.__gooSync)st.__gooSync(true);
   });
   const hint=$("#themeHint");
-  if(hint)hint.textContent=dk?"Dark obsidian ink · High contrast":"Warm studio skin · Default";
+  if(hint)hint.textContent=dk?"Dark obsidian ink · High contrast":"Crisp studio light · Default";
 }
 function setTheme(next){
   const t=next==="dark"?"dark":"light";
@@ -792,9 +1109,22 @@ function renderAccount(){
   const v=$("#accountView");
   if(state==="loading"){v.innerHTML='<div class="auth-single"><div class="card gate"><div class="msg">Checking your sign-in…</div></div></div>';return}
   if(recovering&&user){
-    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><svg class="mk"><use href="#mk"/></svg></div><h2>Choose a new password</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">Enter a fresh password with at least 8 characters to secure your Inket client account.</p><form id="pwForm" class="auth-form"><label>New password<input id="nPass" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label><button class="btn auth-submit" type="submit">Save password</button><div id="pMsg" class="msg"></div></form><div class="auth-foot"><a class="btn ghost sm" href="#home">Home</a><div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
+    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><svg class="mk"><use href="#mk"/></svg></div><h2>Choose a new password</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">Enter a fresh password with at least 8 characters to secure your Inket client account.</p><form id="pwForm" class="auth-form"><label>New password<input id="nPass" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label><button class="btn auth-submit" type="submit" id="pwGo">Save password</button><div id="pMsg" class="msg"></div></form><div class="auth-foot"><a class="btn ghost sm" href="#home">Home</a><div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
     wireThemeSwitches(v);
-    $("#pwForm").onsubmit=async e=>{e.preventDefault();const r=await sb.auth.updateUser({password:$("#nPass").value});if(r.error)return msg("#pMsg",r.error.message,1);recovering=false;history.replaceState(null,"",SITE+"#account");await load();location.hash="account";msg("#dMsg","Password updated.")};
+    $("#pwForm").onsubmit=async e=>{
+      e.preventDefault();
+      if(!sb)return msg("#pMsg","The sign-in service could not load. Check your connection and reload.",1);
+      const pwBtn=$("#pwGo");
+      setBtnLoader(pwBtn,"ring","Updating password…");
+      try{
+        const r=await sb.auth.updateUser({password:$("#nPass").value});
+        if(r.error){clearBtnLoader(pwBtn,"Save password");return msg("#pMsg",r.error.message,1)}
+        recovering=false;history.replaceState(null,"",SITE+"#account");await load();location.hash="account";msg("#dMsg","Password updated.");
+      }catch(err){
+        clearBtnLoader(pwBtn,"Save password");
+        msg("#pMsg","Network error while updating password. Please try again.",1);
+      }
+    };
     return;
   }
   if(state==="guest"){
@@ -827,24 +1157,24 @@ function renderAccount(){
       +'<circle id="authSpark" cx="190" cy="22" r="6" fill="none" stroke="#ee5a70" stroke-width="1.5" opacity="0"/>'
       +'<g id="authPen" opacity="0">'
       +'<path d="M39.4 -60.0 Q47 -71 54 -75" fill="none" stroke="#a9a2b4" stroke-width="1.4" stroke-linecap="round"/>'
-      +'<polygon points="21.0,-42.2 29.5,-37.0 42.1,-57.4 33.6,-62.6" fill="#f8eee3"/>'
-      +'<polygon points="24.8,-48.3 33.3,-43.1 31.9,-40.9 23.4,-46.1" fill="#ee5a70"/>'
-      +'<polygon points="6.7,-19.7 16.5,-13.7 30.1,-35.8 20.3,-41.8" fill="#141830" stroke="#f8eee3" stroke-width="1.4" stroke-linejoin="round"/>'
-      +'<line x1="17.2" y1="-36.8" x2="27.0" y2="-30.8" stroke="#f8eee3" stroke-width="1.1" stroke-linecap="round"/>'
-      +'<line x1="14.4" y1="-32.2" x2="24.2" y2="-26.2" stroke="#f8eee3" stroke-width="1.1" stroke-linecap="round"/>'
-      +'<line x1="11.6" y1="-27.7" x2="21.4" y2="-21.7" stroke="#f8eee3" stroke-width="1.1" stroke-linecap="round"/>'
-      +'<line x1="8.9" y1="-23.3" x2="18.7" y2="-17.3" stroke="#ee5a70" stroke-width="1.6" stroke-linecap="round"/>'
-      +'<polygon points="7.8,-18.7 13.2,-15.3 5.4,-5.8 3.0,-7.3" fill="#141830" stroke="#f8eee3" stroke-width="1.3" stroke-linejoin="round"/>'
-      +'<line x1="4.2" y1="-6.8" x2="0" y2="0" stroke="#f8eee3" stroke-width="1.5" stroke-linecap="round"/>'
-      +'<circle cx="0" cy="0" r="2.2" fill="#ee5a70"/>'
+      +'<polygon points="21.0,-42.2 29.5,-37.0 42.1,-57.4 33.6,-62.6" fill="#f4f6fb"/>'
+      +'<polygon points="24.8,-48.3 33.3,-43.1 31.9,-40.9 23.4,-46.1" fill="#ff637b"/>'
+      +'<polygon points="6.7,-19.7 16.5,-13.7 30.1,-35.8 20.3,-41.8" fill="#141830" stroke="#f4f6fb" stroke-width="1.4" stroke-linejoin="round"/>'
+      +'<line x1="17.2" y1="-36.8" x2="27.0" y2="-30.8" stroke="#f4f6fb" stroke-width="1.1" stroke-linecap="round"/>'
+      +'<line x1="14.4" y1="-32.2" x2="24.2" y2="-26.2" stroke="#f4f6fb" stroke-width="1.1" stroke-linecap="round"/>'
+      +'<line x1="11.6" y1="-27.7" x2="21.4" y2="-21.7" stroke="#f4f6fb" stroke-width="1.1" stroke-linecap="round"/>'
+      +'<line x1="8.9" y1="-23.3" x2="18.7" y2="-17.3" stroke="#ff637b" stroke-width="1.6" stroke-linecap="round"/>'
+      +'<polygon points="7.8,-18.7 13.2,-15.3 5.4,-5.8 3.0,-7.3" fill="#141830" stroke="#f4f6fb" stroke-width="1.3" stroke-linejoin="round"/>'
+      +'<line x1="4.2" y1="-6.8" x2="0" y2="0" stroke="#f4f6fb" stroke-width="1.5" stroke-linecap="round"/>'
+      +'<circle cx="0" cy="0" r="2.2" fill="#ff637b"/>'
       +'</g>'
       +'</svg></div>'
       +'<div class="auth-aside-in">'
       +'<p class="auth-kicker auth-stagger-1">Client Portal · By Appointment</p>'
       +'<h3 class="auth-stagger-2">Step into a calm, personal ink session.</h3>'
       +'<div class="auth-points auth-stagger-3">'
-      +'<div class="auth-pt"><span class="auth-pt-num">01</span><span><b>Direct review</b> — Every booking request is confirmed personally by the studio.</span></div>'
-      +'<div class="auth-pt"><span class="auth-pt-num">02</span><span><b>Track sessions</b> — View upcoming dates, arrange your deposit, or cancel anytime.</span></div>'
+      +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Direct review</b> — Every booking request is confirmed personally by the studio.</span></div>'
+      +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Track sessions</b> — View upcoming dates, arrange your deposit, or cancel anytime.</span></div>'
       +'</div></div></aside>'
       +'<div class="auth-panel">'
       +'<div class="auth-crest auth-stagger-1" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><svg class="mk"><use href="#mk"/></svg></div>'
@@ -953,6 +1283,22 @@ function renderAccount(){
       }
       authArtRaf=requestAnimationFrame(tick);
     };
+    const emailIn=$("#uEmail"),authForm=$("#authForm");
+    const EYE_OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const EYE_HIDE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.7 10.7 0 0 1 12 18.5C5.8 18.5 2 12 2 12a19.7 19.7 0 0 1 5.1-5.6"/><path d="M9.9 5.7A9.6 9.6 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a19.8 19.8 0 0 1-3.2 4.1"/><path d="M3 3l18 18"/></svg>';
+    const resetEye=()=>{
+      pwIn.type="password";
+      eye.setAttribute("aria-pressed","false");
+      eye.setAttribute("aria-label","Show password");
+      eye.innerHTML=EYE_OPEN;
+    };
+    const clearCreds=()=>{
+      if(authForm)authForm.reset();
+      if(emailIn)emailIn.value="";
+      if(pwIn)pwIn.value="";
+      resetEye();
+      msg("#uMsg","");
+    };
     const paint=()=>{
       document.querySelectorAll("#mTabs button").forEach(b=>b.classList.toggle("on",mode!=="reset"&&b.dataset.m===mode));
       tabsEl.classList.toggle("is-up",mode==="up");
@@ -964,9 +1310,11 @@ function renderAccount(){
       pwIn.required=mode!=="reset";
       $("#fgt").classList.toggle("hide",mode!=="in");
       backIn.classList.toggle("hide",mode!=="reset");
+      if(authForm)authForm.setAttribute("autocomplete",mode==="up"?"off":"on");
+      if(emailIn)emailIn.autocomplete=mode==="up"?"off":"email";
       pwIn.autocomplete=mode==="up"?"new-password":"current-password";
       pwIn.placeholder=mode==="up"?"At least 8 characters":"Enter your password";
-      const f=$("#authForm");f.classList.remove("auth-swap");void f.offsetWidth;f.classList.add("auth-swap");
+      authForm.classList.remove("auth-swap");void authForm.offsetWidth;authForm.classList.add("auth-swap");
     };
     ["#uEmail","#uPass"].forEach(id=>{
       const el=$(id);
@@ -979,48 +1327,142 @@ function renderAccount(){
       pwIn.type=show?"text":"password";
       eye.setAttribute("aria-pressed",String(show));
       eye.setAttribute("aria-label",show?"Hide password":"Show password");
-      eye.innerHTML=show
-        ?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.7 10.7 0 0 1 12 18.5C5.8 18.5 2 12 2 12a19.7 19.7 0 0 1 5.1-5.6"/><path d="M9.9 5.7A9.6 9.6 0 0 1 12 5.5c6.2 0 10 6.5 10 6.5a19.8 19.8 0 0 1-3.2 4.1"/><path d="M3 3l18 18"/></svg>'
-        :'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      eye.innerHTML=show?EYE_HIDE:EYE_OPEN;
     };
-    document.querySelectorAll("#mTabs button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;paint();msg("#uMsg","")});
+    document.querySelectorAll("#mTabs button").forEach(b=>b.onclick=()=>{
+      if(b.dataset.m===mode)return;
+      mode=b.dataset.m;
+      clearCreds();
+      paint();
+      if(emailIn)emailIn.focus();
+    });
     paint();
     runAuthArt();
-    $("#fgt").onclick=()=>{mode="reset";paint();msg("#uMsg","")};
-    backIn.onclick=()=>{mode="in";paint();msg("#uMsg","")};
-    if(notice){msg("#uMsg",notice,1);notice=""}
-    $("#authForm").onsubmit=async e=>{
-      e.preventDefault();if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
-      const c={email:$("#uEmail").value.trim(),password:pwIn.value};$("#uGo").disabled=true;$("#uGo").classList.add("busy");msg("#uMsg","Please wait…");
-      if(mode==="reset"){const x=await sb.auth.resetPasswordForEmail(c.email,{redirectTo:SITE});$("#uGo").disabled=false;$("#uGo").classList.remove("busy");return x.error?msg("#uMsg",x.error.message,1):msg("#uMsg","If that email has an account, we have sent a link to reset the password.")}
-      const r=mode==="up"?await sb.auth.signUp({...c,options:{emailRedirectTo:SITE}}):await sb.auth.signInWithPassword(c);
-      $("#uGo").disabled=false;$("#uGo").classList.remove("busy");
-      if(r.error){
-        if(/not confirmed/i.test(r.error.message)){msg("#uMsg","Please confirm your email first. ");const b=document.createElement("button");b.type="button";b.textContent="Send the link again";b.style.cssText="background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit";b.onclick=async()=>{const x=await sb.auth.resend({type:"signup",email:c.email,options:{emailRedirectTo:SITE}});msg("#uMsg",x.error?x.error.message:"We sent the confirmation link again. Check your inbox and spam folder.",!!x.error)};$("#uMsg").appendChild(b);return}
-        return msg("#uMsg",r.error.message,1);
-      }
-      if(mode==="up"&&!r.data.session)return msg("#uMsg","Almost done. We sent a confirmation link to "+c.email+". Open it, then sign in. Check your spam folder if you can't see it.");
-      await load();
+    $("#fgt").onclick=()=>{mode="reset";clearCreds();paint();if(emailIn)emailIn.focus()};
+    backIn.onclick=()=>{mode="in";clearCreds();paint();if(emailIn)emailIn.focus()};
+    const showVerifyMsg=(text,targetEmail,isErr)=>{
+      msg("#uMsg",text+" ",isErr);
+      if(!targetEmail)return;
+      const b=document.createElement("button");
+      b.type="button";
+      b.textContent="Send the link again";
+      b.style.cssText="background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;font-weight:600";
+      b.onclick=async()=>{
+        if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
+        b.disabled=true;b.textContent="Sending…";
+        try{
+          const x=await sb.auth.resend({type:"signup",email:targetEmail,options:{emailRedirectTo:SITE}});
+          msg("#uMsg",x.error?x.error.message:("We sent the confirmation link to "+targetEmail+". Check your inbox and spam folder."),!!x.error);
+        }catch(err){
+          msg("#uMsg","Could not send the confirmation link right now. Please check your connection and try again.",1);
+        }
+      };
+      $("#uMsg").appendChild(b);
     };
+    if(notice){
+      if(unverifiedEmail){showVerifyMsg(notice,unverifiedEmail,1);unverifiedEmail=""}
+      else msg("#uMsg",notice,1);
+      notice="";
+    }
+    authForm.onsubmit=async e=>{
+      e.preventDefault();if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
+      const c={email:emailIn.value.trim(),password:pwIn.value};
+      const uBtn=$("#uGo"),idleTxt=mode==="up"?"Create account":mode==="reset"?"Send reset link":"Sign in";
+      msg("#uMsg","");
+      setBtnLoader(uBtn,mode==="up"?"cradle":"ring",mode==="up"?"Creating account…":mode==="reset"?"Sending link…":"Signing in…");
+      try{
+        if(mode==="reset"){
+          const x=await sb.auth.resetPasswordForEmail(c.email,{redirectTo:SITE});
+          clearBtnLoader(uBtn,idleTxt);
+          if(x.error)return msg("#uMsg",x.error.message,1);
+          clearCreds();
+          return msg("#uMsg","If that email has an account, we have sent a link to reset the password.");
+        }
+        if(mode==="up"){
+          const r=await sb.auth.signUp({...c,options:{emailRedirectTo:SITE}});
+          if(r.error){
+            clearBtnLoader(uBtn,idleTxt);
+            return msg("#uMsg",r.error.message,1);
+          }
+          if(r.data&&r.data.session){
+            await silentSignOut();
+          }
+          clearBtnLoader(uBtn,idleTxt);
+          clearCreds();
+          showVerifyMsg("Account created! We sent a confirmation link to "+c.email+". Open it to verify your email before signing in. Check your spam folder if you don't see it.",c.email,0);
+          return;
+        }
+        const r=await sb.auth.signInWithPassword(c);
+        if(r.error){
+          clearBtnLoader(uBtn,idleTxt);
+          if(/not confirmed/i.test(r.error.message)){
+            if(pwIn)pwIn.value="";
+            resetEye();
+            showVerifyMsg("Please verify your email address before signing in.",c.email,1);
+            return;
+          }
+          return msg("#uMsg",r.error.message,1);
+        }
+        const signedUser=r.data&&(r.data.user||(r.data.session&&r.data.session.user));
+        if(!signedUser||!isEmailVerified(signedUser)){
+          await silentSignOut();
+          clearBtnLoader(uBtn,idleTxt);
+          if(pwIn)pwIn.value="";
+          resetEye();
+          showVerifyMsg("Please verify your email address before signing in. Check your inbox and spam folder for the confirmation link.",c.email,1);
+          return;
+        }
+        if(authForm)authForm.reset();
+        if(emailIn)emailIn.value="";
+        if(pwIn)pwIn.value="";
+        resetEye();
+        await load();
+        if(document.body.contains(uBtn))clearBtnLoader(uBtn,idleTxt);
+      }catch(err){
+        clearBtnLoader(uBtn,idleTxt);
+        msg("#uMsg","A network error occurred. Please check your connection and try again.",1);
+      }
+    };
+    return;
+  }
+  if(!user||!isEmailVerified(user)){
+    clearAuthState("Please verify your email address before accessing your account.");
+    renderAccount();
     return;
   }
   if(profile&&!editing){
     v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><svg class="mk"><use href="#mk"/></svg></div><h2>My account</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="profile-meta"><b>'+esc(profile.full_name)+'</b><br>'+esc(profile.phone)+(profile.email?'<br>'+esc(profile.email):'')+'</p><div class="pref-row"><div class="pref-copy"><span class="pref-title">Appearance</span><span class="pref-sub" id="themeHint"></span></div>'+themeSwitchHtml()+'</div><div class="sub-nav" style="margin:0"><a class="btn ghost sm" href="#home">Home</a><button class="btn ghost sm" id="ed">Edit details</button><a class="btn sm" href="#book">Book a session</a><button class="btn ghost sm" id="out">Sign out</button></div><p style="margin-top:18px">'+(staff?'':'<button class="btn ghost sm" id="del">Delete my account &amp; data</button>')+'</p><p id="dMsg" class="msg"></p><div class="auth-foot"><span>Signed in at Inket</span><a class="txt" href="#privacy">Privacy policy</a></div></div></div>';
     wireThemeSwitches(v);
     syncThemeControls();
+    if(notice){msg("#dMsg",notice);notice=""}
     $("#ed").onclick=()=>{editing=true;renderAccount()};
-    $("#out").onclick=async()=>{await sb.auth.signOut();location.hash="home";await load()};
-    if($("#del"))twoStep($("#del"),"Tap again to delete everything",async()=>{const r=await sb.rpc("delete_my_account");if(r.error)return msg("#dMsg","Could not delete your account. Please try again.",1);await sb.auth.signOut({scope:"local"});location.hash="home";await load()});return;
+    $("#out").onclick=async()=>{await sb.auth.signOut().catch(()=>{});clearAuthState();location.hash="home";await load()};
+    if($("#del"))twoStep($("#del"),"Tap again to delete everything",async()=>{const r=await sb.rpc("delete_my_account");if(r.error)return msg("#dMsg","Could not delete your account. Please try again.",1);await sb.auth.signOut({scope:"local"});clearAuthState();location.hash="home";await load()});return;
   }
   v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><svg class="mk"><use href="#mk"/></svg></div><h2>'+(profile?"Edit account":"Create your account")+'</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><form id="acctForm" class="auth-form" style="padding:0;border:0;background:transparent"><label>Full name<input id="aName" required maxlength="80" autocomplete="name"></label><label>Phone / WhatsApp<input id="aPhone" required minlength="5" maxlength="30" autocomplete="tel" inputmode="tel"></label><label>Contact email (optional)<input id="aEmail" type="email" maxlength="80" autocomplete="email"></label><label class="chk"><input type="checkbox" id="aAge" required><span>I am 18 or older and will bring valid ID to my appointment.</span></label><button class="btn auth-submit" type="submit">Save account</button><div id="aMsg" class="msg"></div></form><div class="auth-foot"><a class="btn ghost sm" href="#home">Home</a><div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
   wireThemeSwitches(v);
+  if(notice){msg("#aMsg",notice);notice=""}
   $("#aName").value=profile?profile.full_name:"";$("#aPhone").value=profile?profile.phone:"";$("#aEmail").value=profile?(profile.email||""):(user.email||"");if(profile)$("#aAge").checked=true;
   $("#acctForm").onsubmit=async e=>{
-    e.preventDefault();const first=!profile;
-    const p={id:user.id,full_name:$("#aName").value.trim(),phone:$("#aPhone").value.trim(),email:$("#aEmail").value.trim()||null,is_adult:true};
-    const r=await sb.from("profiles").upsert(p);
-    if(r.error)return msg("#aMsg","Could not save your account. Please try again.",1);
-    editing=false;await load();location.hash=first?"book":"account";
+    e.preventDefault();
+    if(!user||!isEmailVerified(user))return msg("#aMsg","Please verify your email address before saving your account.",1);
+    const first=!profile;
+    const subBtn=$("#acctForm button[type='submit']");
+    const origTxt=subBtn?subBtn.textContent:"Save account";
+    msg("#aMsg","");
+    setBtnLoader(subBtn,first?"cradle":"ring",first?"Creating account…":"Saving…");
+    try{
+      const p={id:user.id,full_name:$("#aName").value.trim(),phone:$("#aPhone").value.trim(),email:$("#aEmail").value.trim()||null,is_adult:true};
+      const r=await sb.from("profiles").upsert(p);
+      if(r.error){
+        clearBtnLoader(subBtn,origTxt);
+        return msg("#aMsg","Could not save your account. Please try again.",1);
+      }
+      editing=false;await load();location.hash=first?"book":"account";
+    }catch(err){
+      clearBtnLoader(subBtn,origTxt);
+      msg("#aMsg","Network error while saving your account. Please try again.",1);
+    }
   };
 }
 
@@ -1040,22 +1482,31 @@ async function loadSlots(){
 
 $("#bookForm").onsubmit=async e=>{
   e.preventDefault();
+  if(!user||!isEmailVerified(user)||state!=="client")return msg("#bMsg","Please sign in with a verified email and complete your account before booking.",1);
   const d=$("#bDate").value;
   if(!chosen)return msg("#bMsg","Please choose a time slot.",1);
-  $("#bGo").disabled=true;msg("#bMsg","Booking…");
-  const r=await sb.from("bookings").insert({client_id:user.id,tattoo_type:$("#bType").value,size:$("#bSize").value,placement:$("#bPlace").value.trim(),town:$("#bTown").value.trim(),booking_date:d,booking_time:chosen,notes:$("#bNotes").value.trim()||null});
-  $("#bGo").disabled=false;
-  if(r.error){
-    if(r.error.code==="23505"){msg("#bMsg","That slot was just taken. Choose another.",1);loadSlots()}
-    else msg("#bMsg","Something went wrong. Please try again.",1);
-    return;
+  const bBtn=$("#bGo"),origTxt=bBtn.textContent;
+  msg("#bMsg","");
+  setBtnLoader(bBtn,"heart","Recording booking…");
+  try{
+    const r=await sb.from("bookings").insert({client_id:user.id,tattoo_type:$("#bType").value,size:$("#bSize").value,placement:$("#bPlace").value.trim(),town:$("#bTown").value.trim(),booking_date:d,booking_time:chosen,notes:$("#bNotes").value.trim()||null});
+    clearBtnLoader(bBtn,origTxt);
+    if(r.error){
+      if(r.error.code==="23505"){msg("#bMsg","That slot was just taken. Choose another.",1);loadSlots()}
+      else msg("#bMsg","Something went wrong. Please try again.",1);
+      return;
+    }
+    $("#bookForm").reset();$("#slots").innerHTML='<span class="msg">Pick a date first.</span>';chosen=null;msg("#bMsg","");
+    location.hash="mine";
+  }catch(err){
+    clearBtnLoader(bBtn,origTxt);
+    msg("#bMsg","Network error while recording your booking. Please try again.",1);
   }
-  $("#bookForm").reset();$("#slots").innerHTML='<span class="msg">Pick a date first.</span>';chosen=null;msg("#bMsg","");
-  location.hash="mine";
 };
 
 async function loadMine(){
   const box=$("#mineList");
+  if(!user||!isEmailVerified(user)||state!=="client"){box.innerHTML="";return}
   const r=await sb.from("bookings").select("*").neq("status","cancelled").order("booking_date");
   if(r.error){box.innerHTML='<div class="msg err">Could not load your bookings.</div>';return}
   box.innerHTML="";
@@ -1063,21 +1514,67 @@ async function loadMine(){
   r.data.forEach(it=>{
     const row=document.createElement("div");row.className="row";
     row.innerHTML='<div><b>'+esc(it.tattoo_type)+' · '+esc(it.size)+'</b><small>'+esc(fmt(it.booking_date))+' at '+esc(it.booking_time)+' · '+esc(it.placement)+' · '+esc(it.town)+'</small></div><div class="act"><span class="tag '+esc(it.status)+'">'+esc(it.status)+'</span></div>';
-    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel";twoStep(c,"Tap to confirm",async()=>{await sb.from("bookings").update({status:"cancelled"}).eq("id",it.id);loadMine()});row.lastChild.appendChild(c)}
+    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel";twoStep(c,"Tap to confirm",async()=>{if(!user||!isEmailVerified(user))return;const u=await sb.from("bookings").update({status:"cancelled"}).eq("id",it.id);if(!u.error)loadMine()});row.lastChild.appendChild(c)}
     box.appendChild(row);
   });
 }
 
 /* ---- Staff dashboard (DOM exists only for the owner) ---- */
+let stQuery="",stSort="asc";
+function switchStTab(k){
+  stView=k;
+  drawStMain();
+  $("#stBookings").classList.toggle("hide",k!=="bookings");
+  $("#stGallery").classList.toggle("hide",k!=="gallery");
+  $("#stSite").classList.toggle("hide",k!=="site");
+}
+function updateStudioStats(){
+  if(!$("#studioView"))return;
+  const p=all.filter(x=>x.it.status==="pending").length;
+  const c=all.filter(x=>x.it.status==="confirmed").length;
+  if($("#kpiPending"))$("#kpiPending").textContent=String(p);
+  if($("#kpiConfirmed"))$("#kpiConfirmed").textContent=String(c);
+  if($("#kpiTotal"))$("#kpiTotal").textContent=String(all.length);
+  if($("#kpiPhotos"))$("#kpiPhotos").textContent=String(gal.length);
+  const pCard=$("#kpiPendingCard");
+  if(pCard)pCard.classList.toggle("is-alert",p>0);
+}
 function buildStudio(){
   const nl=document.createElement("a");nl.href="#studio";nl.textContent="Studio";$("#acctBtn").before(nl);
   if($("#drawerStudio"))$("#drawerStudio").classList.remove("hide");
   const sv=document.createElement("div");sv.className="view hide";sv.dataset.v="studio";sv.id="studioView";document.body.insertBefore(sv,$("#cc"));
-  sv.innerHTML='<div class="sbar"><div class="sbar-in"><span class="logo"><svg class="mk"><use href="#mk"/></svg><span class="wm"><b>INKET</b><small>Studio admin</small></span></span><div class="sbar-act"><span class="sbar-role">Owner access</span><a class="btn ghost sm sbar-home" href="#home">Home</a></div></div></div><div class="wrap"><section style="border:0"><div class="tabs stmain" id="stMain"></div><div id="stBookings"><h2>Booking requests</h2><div class="tabs" id="tabs"></div><div id="studioList"></div></div><div id="stGallery" class="hide"></div><div id="stSite" class="hide"></div></section></div>';
-  drawStMain();buildGalleryAdmin();buildSiteAdmin();drawGalAdmin();drawSiteAdmin();
+  sv.innerHTML='<div class="sbar"><div class="sbar-in"><span class="logo"><svg class="mk"><use href="#mk"/></svg><span class="wm"><b>INKET</b><small>Studio admin</small></span></span><div class="sbar-act"><span class="sbar-role">Owner access</span><button type="button" class="sbar-btn" id="stRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button><a class="btn ghost sm sbar-home" href="#home">Home</a></div></div></div>'
+    +'<div class="wrap st-wrap"><section style="border:0;padding:0">'
+    +'<div class="st-head"><div><p class="st-kicker">Owner workspace</p><h1>Studio console</h1><p class="st-sub">Review client requests, update your public tattoo showcase, and manage contact &amp; pricing details.</p></div></div>'
+    +'<div class="st-kpis" aria-label="Studio summary">'
+    +'<button type="button" class="st-kpi" id="kpiPendingCard"><span class="st-kpi-lbl">Pending review</span><span class="st-kpi-val" id="kpiPending">0</span><span class="st-kpi-sub">Awaiting confirmation</span></button>'
+    +'<button type="button" class="st-kpi is-ok" id="kpiConfirmedCard"><span class="st-kpi-lbl">Confirmed</span><span class="st-kpi-val" id="kpiConfirmed">0</span><span class="st-kpi-sub">Upcoming &amp; locked</span></button>'
+    +'<button type="button" class="st-kpi" id="kpiTotalCard"><span class="st-kpi-lbl">All bookings</span><span class="st-kpi-val" id="kpiTotal">0</span><span class="st-kpi-sub">Total studio records</span></button>'
+    +'<button type="button" class="st-kpi" id="kpiPhotosCard"><span class="st-kpi-lbl">Gallery pieces</span><span class="st-kpi-val" id="kpiPhotos">0</span><span class="st-kpi-sub">Live on home page</span></button>'
+    +'</div>'
+    +'<div class="st-nav-bar"><div class="tabs stmain" id="stMain"></div></div>'
+    +'<div id="stBookings">'
+    +'<div class="st-toolbar"><div class="tabs" id="tabs"></div><div class="st-filters"><div class="st-search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="stSearch" type="search" placeholder="Search client, style, placement, town…" aria-label="Search bookings"></div><select id="stSort" class="st-sort" aria-label="Sort bookings"><option value="asc">Soonest date</option><option value="desc">Latest date</option></select></div></div>'
+    +'<div id="studioList" class="st-list"></div>'
+    +'</div>'
+    +'<div id="stGallery" class="hide"></div>'
+    +'<div id="stSite" class="hide"></div>'
+    +'</section></div>';
+  $("#kpiPendingCard").onclick=()=>{tab="pending";switchStTab("bookings");drawStudio()};
+  $("#kpiConfirmedCard").onclick=()=>{tab="confirmed";switchStTab("bookings");drawStudio()};
+  $("#kpiTotalCard").onclick=()=>{tab="all";switchStTab("bookings");drawStudio()};
+  $("#kpiPhotosCard").onclick=()=>switchStTab("gallery");
+  $("#stRefresh").onclick=async()=>{
+    const b=$("#stRefresh");b.disabled=true;
+    await Promise.all([loadStudio(),loadGallery(),loadSettings()]);
+    b.disabled=false;
+  };
+  $("#stSearch").oninput=e=>{stQuery=e.target.value.trim().toLowerCase();drawStudioList()};
+  $("#stSort").onchange=e=>{stSort=e.target.value;drawStudioList()};
+  drawStMain();buildGalleryAdmin();buildSiteAdmin();drawGalAdmin();drawSiteAdmin();updateStudioStats();
 }
 async function loadStudio(){
-  if(!staff)return;
+  if(!staff||!user||!isEmailVerified(user))return;
   const r=await sb.from("bookings").select("*, profiles(full_name,phone,email)").order("booking_date").order("booking_time");
   if(r.error){$("#studioList").innerHTML='<div class="msg err">Could not load bookings.</div>';return}
   all=r.data.map(x=>({id:x.id,name:(x.profiles&&x.profiles.full_name)||"Client",phone:(x.profiles&&x.profiles.phone)||"",email:(x.profiles&&x.profiles.email)||"",it:{type:x.tattoo_type,size:x.size,place:x.placement,town:x.town,date:x.booking_date,time:x.booking_time,notes:x.notes,status:x.status}}));
@@ -1092,19 +1589,52 @@ function drawStudio(){
     const b=document.createElement("button");b.type="button";b.textContent=l+" ("+n+")";b.className=tab===k?"on":"";b.onclick=()=>{tab=k;drawStudio()};row.appendChild(b);
   });
   if(window.attachGooTabs)window.attachGooTabs(st,{key:"stTabs"});
-  const box=$("#studioList");box.innerHTML="";
-  const list=all.filter(x=>tab==="all"||x.it.status===tab);
-  if(!list.length)box.innerHTML='<div class="msg">Nothing here.</div>';
+  updateStudioStats();
+  drawStudioList();
+}
+function drawStudioList(){
+  const box=$("#studioList");if(!box)return;
+  box.innerHTML="";
+  let list=all.filter(x=>tab==="all"||x.it.status===tab);
+  if(stQuery){
+    list=list.filter(({name,phone,email,it})=>{
+      const hay=[name,phone,email,it.type,it.size,it.place,it.town,it.notes||"",it.date,it.time].join(" ").toLowerCase();
+      return hay.includes(stQuery);
+    });
+  }
+  if(stSort==="desc")list=[...list].reverse();
+  if(!list.length){
+    const emp=document.createElement("div");emp.className="st-empty";
+    emp.innerHTML='<p>'+(stQuery?"No bookings match “"+esc(stQuery)+"” in this filter.":("No "+(tab==="all"?"bookings":tab+" bookings")+" right now."))+'</p>';
+    if(stQuery||tab!=="all"){
+      const clr=document.createElement("button");clr.type="button";clr.className="btn ghost sm";
+      clr.textContent=stQuery?"Clear search":"View all bookings";
+      clr.onclick=()=>{if(stQuery){stQuery="";$("#stSearch").value="";drawStudioList()}else{tab="all";drawStudio()}};
+      emp.appendChild(clr);
+    }
+    box.appendChild(emp);
+    return;
+  }
   list.forEach(({id,name,phone,email,it})=>{
-    const r=document.createElement("div");r.className="row";
-    r.innerHTML='<div><b>'+esc(name)+'</b> · '+esc(phone)+(email?' · '+esc(email):'')+'<small>'+esc(it.type)+' · '+esc(it.size)+' · '+esc(it.place)+' · from '+esc(it.town)+'</small><small>'+esc(fmt(it.date))+' at '+esc(it.time)+(it.notes?' · “'+esc(it.notes)+'”':'')+'</small></div><div class="act"><span class="tag '+esc(it.status)+'">'+esc(it.status)+'</span></div>';
-    const act=(label,st,ghost)=>{const b=document.createElement("button");b.className="btn sm"+(ghost?" ghost":"");b.textContent=label;b.onclick=()=>setStatus(id,st);r.lastChild.appendChild(b)};
+    const r=document.createElement("article");r.className="st-row";
+    const contactHtml=(phone?'<a href="tel:'+esc(phone.replace(/\s+/g,""))+'">'+esc(phone)+'</a>':'')+(email?(phone?' · ':'')+'<a href="mailto:'+esc(email)+'">'+esc(email)+'</a>':'');
+    r.innerHTML='<div class="st-when"><span class="st-date">'+esc(fmt(it.date))+'</span><span class="st-time">'+esc(it.time)+'</span></div>'
+      +'<div class="st-meta"><div class="st-client"><b>'+esc(name)+'</b>'+(contactHtml?'<span class="st-contact">'+contactHtml+'</span>':'')+'</div>'
+      +'<div class="st-spec">'+esc(it.type)+' · '+esc(it.size)+' · '+esc(it.place)+' · '+esc(it.town)+'</div>'
+      +(it.notes?'<p class="st-note">“'+esc(it.notes)+'”</p>':'')
+      +'</div>'
+      +'<div class="st-act"><span class="st-status '+esc(it.status)+'">'+esc(it.status)+'</span></div>';
+    const act=(label,st,ghost)=>{
+      const b=document.createElement("button");b.type="button";b.className="btn sm"+(ghost?" ghost":"");b.textContent=label;
+      b.onclick=async()=>{b.disabled=true;b.textContent="Saving…";await setStatus(id,st)};
+      r.lastChild.appendChild(b);
+    };
     if(it.status==="pending"){act("Confirm","confirmed");act("Decline","declined",1)}
     else if(it.status==="confirmed")act("Decline","declined",1);
     box.appendChild(r);
   });
 }
-async function setStatus(id,st){await sb.from("bookings").update({status:st}).eq("id",id);loadStudio()}
+async function setStatus(id,st){if(!staff||!user||!isEmailVerified(user))return;await sb.from("bookings").update({status:st}).eq("id",id);loadStudio()}
 const CONTACT={whatsapp:"",email:"inkettattooo@gmail.com",phone:""}; /* fill in: whatsapp as digits with country code, e.g. 2547XXXXXXXX */
 (function(){const wa=CONTACT.whatsapp.replace(/\D/g,"");if(wa){const a=$("#waLink");a.href="https://wa.me/"+wa;$("#altContact").classList.remove("hide")}
 if(CONTACT.email){const m="mailto:"+CONTACT.email;$("#pc").innerHTML='<a href="'+m+'" style="color:var(--acc)">'+esc(CONTACT.email)+'</a>';$("#fc").innerHTML=' · <a href="'+m+'" style="color:var(--acc)">'+esc(CONTACT.email)+'</a>'}
@@ -1124,7 +1654,7 @@ if(getC()==="all")loadFonts();
 /* ---- Public gallery and site details ---- */
 const PH=$(".work").innerHTML;
 const photoUrl=p=>sb.storage.from("gallery").getPublicUrl(p).data.publicUrl;
-async function loadGallery(){const r=await sb.from("gallery").select("*").order("created_at",{ascending:false});if(r.error)return;gal=r.data;drawGallery();drawGalAdmin()}
+async function loadGallery(){const r=await sb.from("gallery").select("*").order("created_at",{ascending:false});if(r.error)return;gal=r.data;drawGallery();drawGalAdmin();updateStudioStats()}
 function drawGallery(){
   const g=$(".work");if(!gal.length){g.innerHTML=PH;return}
   g.innerHTML="";gal.forEach(x=>{const f=document.createElement("figure"),i=document.createElement("img"),url=photoUrl(x.path);f.className="has-img";f.tabIndex=0;f.setAttribute("role","button");f.setAttribute("aria-label","View tattoo photo"+(x.caption?": "+x.caption:""));i.src=url;i.alt=x.caption||"Tattoo by Inket Tattoo Studio";i.loading="lazy";i.width=800;i.height=1000;i.referrerPolicy="no-referrer";f.appendChild(i);if(x.caption){const fc=document.createElement("figcaption");fc.textContent=x.caption;f.appendChild(fc)}g.appendChild(f)});
@@ -1146,13 +1676,25 @@ function drawStMain(){
   const t=$("#stMain");
   t.innerHTML='<div class="goo-stage"><canvas class="goo-canvas" aria-hidden="true"></canvas><div class="goo-row"></div><div class="goo-row goo-overlay" aria-hidden="true"></div></div>';
   const row=t.querySelector(".goo-row"),st=t.querySelector(".goo-stage");
-  [["bookings","Bookings"],["gallery","Photos"],["site","Site details"]].forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.className=stView===k?"on":"";b.onclick=()=>{stView=k;drawStMain();$("#stBookings").classList.toggle("hide",k!=="bookings");$("#stGallery").classList.toggle("hide",k!=="gallery");$("#stSite").classList.toggle("hide",k!=="site")};row.appendChild(b)});
+  [["bookings","Bookings"],["gallery","Photos"],["site","Site details"]].forEach(([k,l])=>{const b=document.createElement("button");b.type="button";b.textContent=l;b.className=stView===k?"on":"";b.onclick=()=>switchStTab(k);row.appendChild(b)});
   if(window.attachGooTabs)window.attachGooTabs(st,{key:"stMain"});
 }
 function buildGalleryAdmin(){
-  $("#stGallery").innerHTML='<h2>Photos</h2><p class="msg">These appear under "Our work" on the home page, newest first. JPG, PNG or WebP; big photos are shrunk automatically.</p><form id="gForm"><label>Choose photos (up to 10 at a time)<input type="file" id="gFile" accept="image/jpeg,image/png,image/webp" multiple required></label><label>Caption for these photos (optional)<input id="gCap" maxlength="120"></label><button class="btn" type="submit" id="gGo">Upload</button><div id="gMsg" class="msg"></div></form><div class="gal" id="gList"></div>';
+  $("#stGallery").innerHTML='<div class="st-gal-layout">'
+    +'<div class="st-panel"><h2>Upload photos</h2><p class="st-panel-sub">Published under “Our work” on the home page, newest first. Large files resize automatically.</p>'
+    +'<form id="gForm">'
+    +'<label class="st-drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><b id="gFileTitle">Choose up to 10 photos</b><span id="gFileSub">JPG, PNG or WebP</span><input type="file" id="gFile" accept="image/jpeg,image/png,image/webp" multiple required></label>'
+    +'<label>Caption for these photos (optional)<input id="gCap" maxlength="120" placeholder="e.g. Fine-line forearm piece"></label>'
+    +'<button class="btn" type="submit" id="gGo">Upload photos</button><div id="gMsg" class="msg"></div>'
+    +'</form></div>'
+    +'<div class="st-gal-main"><div class="gal" id="gList"></div></div>'
+    +'</div>';
+  $("#gFile").onchange=()=>{
+    const n=$("#gFile").files.length;
+    $("#gFileTitle").textContent=n?(n+" photo"+(n>1?"s":"")+" selected"):"Choose up to 10 photos";
+  };
   $("#gForm").onsubmit=async e=>{
-    e.preventDefault();const files=[...$("#gFile").files].slice(0,10),cap=$("#gCap").value.trim();let done=0;$("#gGo").disabled=true;
+    e.preventDefault();if(!staff||!user||!isEmailVerified(user))return;const files=[...$("#gFile").files].slice(0,10),cap=$("#gCap").value.trim();let done=0;$("#gGo").disabled=true;
     for(const f of files){
       msg("#gMsg","Uploading "+(done+1)+" of "+files.length+"…");
       try{
@@ -1162,7 +1704,7 @@ function buildGalleryAdmin(){
         done++;
       }catch(err){msg("#gMsg","Could not upload "+f.name+": "+(err.message||"error"),1);$("#gGo").disabled=false;await loadGallery();return}
     }
-    $("#gGo").disabled=false;$("#gForm").reset();msg("#gMsg",done+" photo"+(done>1?"s":"")+" uploaded.");await loadGallery();
+    $("#gGo").disabled=false;$("#gForm").reset();$("#gFileTitle").textContent="Choose up to 10 photos";msg("#gMsg",done+" photo"+(done>1?"s":"")+" uploaded.");await loadGallery();
   };
 }
 async function shrink(file){
@@ -1172,19 +1714,34 @@ async function shrink(file){
 }
 function drawGalAdmin(){
   const box=$("#gList");if(!box)return;box.innerHTML="";
-  if(!gal.length){box.innerHTML='<div class="msg">No photos yet.</div>';return}
+  if(!gal.length){box.innerHTML='<div class="st-empty" style="grid-column:1/-1"><p>No uploaded photos yet. Add photos using the upload panel to showcase your work.</p></div>';return}
   gal.forEach(x=>{
-    const d=document.createElement("div"),i=document.createElement("img"),c=document.createElement("input"),b=document.createElement("button");
-    i.src=photoUrl(x.path);i.alt=x.caption||"";c.value=x.caption||"";c.maxLength=120;c.placeholder="Caption";c.setAttribute("aria-label","Caption");
-    c.onchange=async()=>{const r=await sb.from("gallery").update({caption:c.value.trim()||null}).eq("id",x.id);msg("#gMsg",r.error?"Could not save caption.":"Caption saved.",!!r.error)};
-    b.type="button";b.className="btn ghost sm";b.textContent="Delete";twoStep(b,"Tap to confirm",async()=>{await sb.storage.from("gallery").remove([x.path]);await sb.from("gallery").delete().eq("id",x.id);loadGallery()});
-    d.append(i,c,b);box.appendChild(d);
+    const d=document.createElement("div"),th=document.createElement("div"),i=document.createElement("img"),c=document.createElement("input"),f=document.createElement("div"),h=document.createElement("span"),b=document.createElement("button");
+    d.className="gal-card";th.className="gal-thumb";th.tabIndex=0;th.setAttribute("role","button");th.setAttribute("aria-label","Preview photo"+(x.caption?": "+x.caption:""));
+    i.src=photoUrl(x.path);i.alt=x.caption||"";i.loading="lazy";i.referrerPolicy="no-referrer";
+    th.onclick=()=>openLightbox(i.src,i.alt,c.value.trim());
+    th.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openLightbox(i.src,i.alt,c.value.trim())}};
+    th.appendChild(i);
+    c.value=x.caption||"";c.maxLength=120;c.placeholder="Add a caption…";c.setAttribute("aria-label","Caption");
+    c.onchange=async()=>{if(!staff||!user||!isEmailVerified(user))return;const r=await sb.from("gallery").update({caption:c.value.trim()||null}).eq("id",x.id);msg("#gMsg",r.error?"Could not save caption.":"Caption saved.",!!r.error)};
+    f.className="gal-card-foot";h.className="gal-hint";h.textContent="Click image to preview";
+    b.type="button";b.className="btn ghost sm";b.textContent="Delete";twoStep(b,"Tap to confirm",async()=>{if(!staff||!user||!isEmailVerified(user))return;await sb.storage.from("gallery").remove([x.path]);await sb.from("gallery").delete().eq("id",x.id);loadGallery()});
+    f.append(h,b);d.append(th,c,f);box.appendChild(d);
   });
 }
 function buildSiteAdmin(){
-  $("#stSite").innerHTML='<h2>Site details</h2><p class="msg">Fill in what you want visitors to see. Leave a box empty to hide it.</p><form id="siteForm">'+FIELDS.map(([k,l])=>'<label>'+esc(l)+'<input data-k="'+k+'" maxlength="400"></label>').join("")+'<button class="btn" type="submit">Save details</button><div id="sMsg" class="msg"></div></form>';
+  const contactKeys=new Set(["address","hours","phone","whatsapp","email","note"]);
+  const fieldHtml=([k,l])=>'<label>'+esc(l)+'<input data-k="'+k+'" maxlength="400"></label>';
+  const contactFields=FIELDS.filter(([k])=>contactKeys.has(k)).map(fieldHtml).join("");
+  const priceFields=FIELDS.filter(([k])=>!contactKeys.has(k)).map(fieldHtml).join("");
+  $("#stSite").innerHTML='<div class="st-panel"><h2>Site details</h2><p class="st-panel-sub">Fill in what you want visitors to see on the public landing page. Leave any box empty to hide it.</p>'
+    +'<form id="siteForm" class="st-site-form">'
+    +'<div class="st-fieldset"><div class="st-fieldset-head"><h3>Contact &amp; studio hours</h3><p>Shown in the Visit &amp; hours section and booking contact links.</p></div><div class="st-fields">'+contactFields+'</div></div>'
+    +'<div class="st-fieldset"><div class="st-fieldset-head"><h3>Custom price notes</h3><p>Optional currency overrides shown on size cards and session briefs.</p></div><div class="st-fields">'+priceFields+'</div></div>'
+    +'<div class="st-form-foot"><button class="btn" type="submit">Save details</button><div id="sMsg" class="msg"></div></div>'
+    +'</form></div>';
   $("#siteForm").onsubmit=async e=>{
-    e.preventDefault();const rows=[],empty=[];
+    e.preventDefault();if(!staff||!user||!isEmailVerified(user))return;const rows=[],empty=[];
     document.querySelectorAll("#siteForm input").forEach(i=>{const v=i.value.trim();(v?rows:empty).push(v?{key:i.dataset.k,value:v}:i.dataset.k)});
     let err=null;
     if(rows.length){const r=await sb.from("site_settings").upsert(rows);err=err||r.error}
@@ -1201,8 +1758,9 @@ async function loadReviews(){
   revs=r.data;drawReviews();
 }
 function drawReviewUI(){
-  $("#revForm").classList.toggle("hide",state!=="client");
-  $("#revGate").innerHTML=state==="client"||state==="loading"?"":gate(state==="guest"?"Sign in to write a review.":"Create your account to write a review.");
+  const ok=state==="client"&&isEmailVerified(user);
+  $("#revForm").classList.toggle("hide",!ok);
+  $("#revGate").innerHTML=ok||state==="loading"?"":gate(state==="guest"?"Sign in with a verified email to write a review.":"Create your account to write a review.");
   drawReviews();
 }
 function drawReviews(){
@@ -1214,19 +1772,28 @@ function drawReviews(){
     const row=document.createElement("div");row.className="row";
     const d=r.created_at?new Date(r.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
     row.innerHTML='<div><span class="stars">'+"★".repeat(rt(r))+"☆".repeat(5-rt(r))+'</span> <b>'+esc(r.author||"Client")+'</b> <small style="display:inline">'+esc(d)+'</small><div>'+esc(r.body||"")+'</div></div><div class="act"></div>';
-    if(staff||(user&&r.client_id===user.id)){const b=document.createElement("button");b.className="btn ghost sm";b.textContent="Delete";twoStep(b,"Tap to confirm",async()=>{await sb.from("reviews").delete().eq("client_id",r.client_id);loadReviews()});row.lastChild.appendChild(b)}
+    if((staff&&isEmailVerified(user))||(user&&isEmailVerified(user)&&r.client_id===user.id)){const b=document.createElement("button");b.className="btn ghost sm";b.textContent="Delete";twoStep(b,"Tap to confirm",async()=>{if(!user||!isEmailVerified(user))return;await sb.from("reviews").delete().eq("client_id",r.client_id);loadReviews()});row.lastChild.appendChild(b)}
     box.appendChild(row);
   });
-  const m=user&&revs.find(r=>r.client_id===user.id);
+  const m=user&&isEmailVerified(user)&&revs.find(r=>r.client_id===user.id);
   if(m&&document.activeElement!==$("#rvText")){$("#rvText").value=m.body||"";$("#rvStars").value=String(rt(m))}
   $("#rvGo").textContent=m?"Update review":"Post review";
 }
 $("#revForm").onsubmit=async e=>{
   e.preventDefault();
-  const p=profile.full_name.trim().split(/\s+/),nm=p[0]+(p[1]?" "+p[1][0]+".":"");
-  const r=await sb.from("reviews").upsert({client_id:user.id,author:nm,rating:+$("#rvStars").value,body:$("#rvText").value.trim()});
-  if(r.error)return msg("#rvMsg","Could not post your review. Please try again.",1);
-  msg("#rvMsg","Thanks! Your review is live.");loadReviews();
+  if(!user||!isEmailVerified(user)||state!=="client"||!profile)return msg("#rvMsg","Please sign in with a verified email and complete your account to post a review.",1);
+  const rvBtn=$("#rvGo"),origTxt=rvBtn?rvBtn.textContent:"Post review";
+  if(rvBtn){rvBtn.disabled=true;rvBtn.textContent="Saving…"}
+  try{
+    const p=profile.full_name.trim().split(/\s+/),nm=p[0]+(p[1]?" "+p[1][0]+".":"");
+    const r=await sb.from("reviews").upsert({client_id:user.id,author:nm,rating:+$("#rvStars").value,body:$("#rvText").value.trim()});
+    if(rvBtn){rvBtn.disabled=false;rvBtn.textContent=origTxt}
+    if(r.error)return msg("#rvMsg","Could not post your review. Please try again.",1);
+    msg("#rvMsg","Thanks! Your review is live.");loadReviews();
+  }catch(err){
+    if(rvBtn){rvBtn.disabled=false;rvBtn.textContent=origTxt}
+    msg("#rvMsg","Network error while saving your review. Please try again.",1);
+  }
 };
 
 /* ---- Responsive navigation drawer & photo lightbox ---- */
@@ -1239,6 +1806,10 @@ $("#revForm").onsubmit=async e=>{
       dt.setAttribute("aria-label",open?"Open menu":"Close menu");
     };
     dr.querySelectorAll("a").forEach(a=>a.addEventListener("click",closeDrawer));
+    document.addEventListener("pointerdown",e=>{
+      if(dr.classList.contains("hide"))return;
+      if(!dr.contains(e.target)&&!dt.contains(e.target))closeDrawer();
+    });
     window.addEventListener("resize",()=>{if(window.innerWidth>=900)closeDrawer()});
   }
   const bgLocks=new Set();
@@ -1463,7 +2034,7 @@ $("#revForm").onsubmit=async e=>{
 
   const DATA={
     small:{
-      meta:"01 · Size & session brief",
+      meta:"Size & session brief",
       title:"Small tattoo",
       img:"/src/assets/images/size_small_wrist_tattoo_1797238873562.jpg",
       imgAlt:"Small 4 cm fine-line botanical sprig tattoo on inner wrist",
@@ -1480,7 +2051,7 @@ $("#revForm").onsubmit=async e=>{
       ]
     },
     medium:{
-      meta:"02 · Size & session brief",
+      meta:"Size & session brief",
       title:"Medium tattoo",
       img:"/src/assets/images/size_medium_forearm_tattoo_1797238874294.jpg",
       imgAlt:"Medium 10 cm rose and geometric linework tattoo on outer forearm",
@@ -1497,7 +2068,7 @@ $("#revForm").onsubmit=async e=>{
       ]
     },
     large:{
-      meta:"03 · Size & session brief",
+      meta:"Size & session brief",
       title:"Large tattoo",
       img:"/src/assets/images/size_large_halfsleeve_tattoo_1797238875069.jpg",
       imgAlt:"Large 20 cm black-and-grey realism raven and floral half-sleeve tattoo on upper arm",
@@ -1514,7 +2085,7 @@ $("#revForm").onsubmit=async e=>{
       ]
     },
     xl:{
-      meta:"04 · Size & session brief",
+      meta:"Size & session brief",
       title:"Extra large tattoo",
       img:"/src/assets/images/size_xl_fullsleeve_tattoo_1797238874933.jpg",
       imgAlt:"Extra large full arm sleeve and shoulder blackwork botanical tattoo",
