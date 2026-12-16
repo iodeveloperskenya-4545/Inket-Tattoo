@@ -1,9 +1,8 @@
 const express = require('express');
-const path = require('path');
+const path = require('node:path');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const rootDir = path.resolve(__dirname);
 
 app.disable('x-powered-by');
 
@@ -13,8 +12,10 @@ app.use((req, res, next) => {
     rel.endsWith('.sql') ||
     rel.startsWith('/.env') ||
     rel.startsWith('/.git') ||
+    rel.startsWith('/supabase') ||
     rel === '/package.json' ||
     rel === '/package-lock.json' ||
+    rel === '/bun.lock' ||
     rel === '/server.js'
   ) {
     return res.status(404).send('Not found');
@@ -22,12 +23,18 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.static(__dirname, { index: 'index.html' }));
+app.use(express.static(rootDir, { index: 'index.html' }));
 
 app.get('*', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(rootDir, 'index.html'));
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Inket Tattoo Studio server listening on http://${HOST}:${PORT}`);
-});
+if (require.main === module) {
+  const PORT = Number(process.env.PORT) || 3000;
+  const HOST = '0.0.0.0';
+  app.listen(PORT, HOST, () => {
+    console.log(`Inket Tattoo Studio listening on http://${HOST}:${PORT}`);
+  });
+}
+
+module.exports = app;
