@@ -630,6 +630,8 @@ textarea{min-height:92px;resize:vertical}
 .auth-aside::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(247,243,233,.08) 1px,transparent 1px);background-size:18px 18px;opacity:.55;pointer-events:none}
 .auth-stage{position:relative;z-index:1;flex:1;display:grid;place-items:center;min-height:250px;padding:8px 0}
 .auth-canvas{width:min(100%,360px);height:auto;display:block;overflow:visible}
+.auth-logo-video{width:min(100%,360px);aspect-ratio:1/1;height:auto;display:block;object-fit:contain;background:#0B0B0B;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.24)}
+.auth-stage>.auth-canvas{display:none}
 .auth-stencil path,.auth-stencil circle{fill:none;stroke:rgba(182,190,210,.26);stroke-width:1.1;stroke-dasharray:3 4}
 .auth-ink{fill:none;stroke:#F7F3E9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .auth-ink.acc{stroke:var(--crimson-400);stroke-width:2.1}
@@ -2383,6 +2385,7 @@ function renderAccount(){
     v.innerHTML='<div class="auth-shell">'
       +'<aside class="auth-aside" id="authAside" aria-label="Live tattoo stencil animation">'
       +'<div class="auth-stage">'
+      +'<video class="auth-logo-video" autoplay muted loop playsinline preload="auto" aria-label="Animated Inket Tattoo Studio logo"><source src="/src/assets/images/inket-logo-antique-gold.mp4" type="video/mp4">Your browser does not support video playback.</video>'
       +'<svg class="auth-canvas" id="authCanvas" viewBox="0 0 380 280" overflow="visible" aria-hidden="true">'
       +'<g class="auth-stencil">'
       +'<path d="M190 22 L306 140 L190 258 L74 140 Z"/>'
