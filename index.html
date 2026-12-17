@@ -676,6 +676,12 @@ textarea{min-height:92px;resize:vertical}
 .otp-halves{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;padding:0 12px;pointer-events:none;transition:gap .9s cubic-bezier(.2,.75,.2,1),transform .9s cubic-bezier(.2,.75,.2,1)}
 .otp-half{display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .9s cubic-bezier(.2,.75,.2,1)}
 .otp-digit{width:clamp(32px,7vw,42px);height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 22px/1 var(--fb);font-variant-numeric:tabular-nums;transition:color .45s ease,border-color .45s ease,background .45s ease,transform .55s cubic-bezier(.2,.75,.2,1),box-shadow .5s ease}
+.otp-digit{position:relative;overflow:visible}
+.otp-digit.is-active{border:2px solid var(--acc);background:color-mix(in srgb,var(--card) 88%,var(--acc) 12%);box-shadow:0 0 0 2px rgba(169,138,77,.16),inset 0 0 0 1px rgba(169,138,77,.12);transform:translateY(-2px)}
+.otp-digit.is-active::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:25px;border-radius:3px;background:var(--acc);transform:translate(-50%,-50%);box-shadow:0 0 9px rgba(169,138,77,.38);animation:otpCaretPulse 1s steps(2,end) infinite}
+.otp-digit.has-value.is-active::after{display:none}
+.otp-twofold input#uOtp{caret-color:transparent!important}
+@keyframes otpCaretPulse{0%,48%{opacity:1}49%,100%{opacity:.18}}
 .otp-digit.has-value{color:var(--acc);border-color:rgba(169,138,77,.62);background:color-mix(in srgb,var(--card) 92%,var(--acc) 8%);box-shadow:inset 0 -1px 0 rgba(169,138,77,.22);animation:otpDigitSet .52s cubic-bezier(.2,.75,.2,1) both}
 .otp-digit:nth-child(2){animation-delay:.035s}
 .otp-digit:nth-child(3){animation-delay:.07s}
@@ -704,7 +710,7 @@ textarea{min-height:92px;resize:vertical}
 @keyframes otpDigitSet{0%{transform:translateY(4px);opacity:.55}65%{transform:translateY(-1px)}100%{transform:translateY(0);opacity:1}}
 @keyframes otpSeamPulse{0%,100%{box-shadow:0 0 0 rgba(169,138,77,0)}50%{box-shadow:0 0 10px rgba(169,138,77,.42)}}
 @media(max-width:390px){.otp-halves{gap:7px;padding:0 8px}.otp-half{gap:4px}.otp-digit{width:clamp(27px,7vw,34px);height:40px;font-size:19px}.otp-twofold{height:62px}}
-@media(prefers-reduced-motion:reduce){.otp-twofold,.otp-halves,.otp-half,.otp-digit,.otp-seam,.otp-status-mark{transition:none!important;animation:none!important}.otp-digit.has-value{opacity:1}}
+@media(prefers-reduced-motion:reduce){.otp-twofold,.otp-halves,.otp-half,.otp-digit,.otp-seam,.otp-status-mark{transition:none!important;animation:none!important}.otp-digit.has-value{opacity:1}.otp-digit.is-active::after{animation:none;opacity:1}}
 
 
 .pw-field{position:relative;display:flex;align-items:center}
@@ -2600,16 +2606,28 @@ function renderAccount(){
     const renderOtpVisual=()=>{
       if(!otpVisual||!otpInput)return;
       const digits=otpInput.value.replace(/[^0-9]/g,"").slice(0,6).split("");
-      otpVisual.querySelectorAll(".otp-digit").forEach((slot,i)=>{
+      const slots=[...otpVisual.querySelectorAll(".otp-digit")];
+      slots.forEach((slot,i)=>{
         slot.textContent=digits[i]||"";
         slot.classList.toggle("has-value",Boolean(digits[i]));
+        slot.classList.toggle("is-active",otpInput===document.activeElement&&digits.length<6&&i===digits.length);
       });
       otpVisual.dataset.state=digits.length===6?"ready":digits.length?"filling":"idle";
     };
     if(otpInput&&otpVisual){
       otpInput.addEventListener("input",renderOtpVisual);
       otpInput.addEventListener("focus",renderOtpVisual);
+      otpInput.addEventListener("blur",renderOtpVisual);
       otpInput.addEventListener("paste",()=>requestAnimationFrame(renderOtpVisual));
+      // Keep the real single input as the source of truth; clicks place the visual caret at the next empty box.
+      otpVisual.addEventListener("pointerdown",()=>{
+        requestAnimationFrame(()=>{
+          if(document.activeElement!==otpInput)otpInput.focus({preventScroll:true});
+          const end=otpInput.value.length;
+          try{otpInput.setSelectionRange(end,end)}catch(e){}
+          renderOtpVisual();
+        });
+      });
       authForm.addEventListener("submit",()=>{
         if(otpInput.value.trim().length===6)otpVisual.dataset.state="verifying";
       },true);
