@@ -2553,14 +2553,15 @@ function renderAccount(){
       authArtRaf=requestAnimationFrame(tick);
     };
     const emailIn=$("#uEmail"),authForm=$("#authForm"),otpLbl=$("#otpLbl"),otpInput=$("#uOtp");
-    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="";
+    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null;
     const resetOtpStep=()=>{
-      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";
+      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;
       if(otpLbl)otpLbl.classList.add("hide");
       if(otpInput){otpInput.required=false;otpInput.value="";}
       if(emailIn)emailIn.readOnly=false;
       if($("#pwLbl"))$("#pwLbl").classList.toggle("hide",mode==="reset");
     };
+    const otpMessage=(text,isErr)=>{msg("#uMsg",text,isErr);if(otpChallengeId&&otpResendButton)$("#uMsg").appendChild(otpResendButton);};
     const showOtpStep=(result,email,password)=>{
       otpChallengeId=result.challenge_id;otpEmail=email;otpPassword=password;otpMaskedEmail=result.masked_email||"your email address";
       if(pwIn)pwIn.value="";
@@ -2569,9 +2570,10 @@ function renderAccount(){
       emailIn.readOnly=true;$("#fgt").classList.add("hide");backIn.classList.remove("hide");
       $("#uGo").textContent="Verify code";
       subEl.textContent="Enter the six-digit code sent to "+otpMaskedEmail+". It expires in five minutes.";
-      msg("#uMsg","We sent a one-time sign-in code to "+otpMaskedEmail+". ");
       const resend=document.createElement("button");resend.type="button";resend.textContent="Resend code";
       resend.style.cssText="background:none;border:0;padding:0 0 0 5px;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;font-weight:600";
+      otpResendButton=resend;
+      otpMessage("We sent a one-time sign-in code to "+otpMaskedEmail+". ");
       resend.onclick=async()=>{
         resend.disabled=true;resend.textContent="Sending…";
         try{
@@ -2669,7 +2671,7 @@ function renderAccount(){
       if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
       if(otpChallengeId){
         const code=otpInput.value.trim(),uBtn=$("#uGo");
-        if(!/^[0-9]{6}$/.test(code))return msg("#uMsg","Enter the six-digit code sent to your email.",1);
+        if(!/^[0-9]{6}$/.test(code))return otpMessage("Enter the six-digit code sent to your email.",1);
         setBtnLoader(uBtn,"ring","Verifying code…");
         try{
           await requestClientLoginOtp({action:"verify",challenge_id:otpChallengeId,code});
@@ -2693,7 +2695,7 @@ function renderAccount(){
             resetOtpStep();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";paint();
             return msg("#uMsg",err.message||"Your code is no longer valid. Please sign in again.",1);
           }
-          msg("#uMsg",err.message||"Could not verify that code. Please try again.",1);
+          otpMessage(err.message||"Could not verify that code. Please try again.",1);
         }
         return;
       }
