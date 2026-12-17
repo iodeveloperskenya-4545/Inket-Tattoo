@@ -2674,7 +2674,11 @@ function renderAccount(){
         try{
           await requestClientLoginOtp({action:"verify",challenge_id:otpChallengeId,code});
           const login=await sb.auth.signInWithPassword({email:otpEmail,password:otpPassword});
-          if(login.error){clearBtnLoader(uBtn,"Verify code");return msg("#uMsg","Your code was verified, but sign-in could not be completed. Please go back and try again.",1);}
+          if(login.error){
+            const retryEmail=otpEmail;resetOtpStep();if(emailIn)emailIn.value=retryEmail;paint();
+            clearBtnLoader(uBtn,"Sign in");
+            return msg("#uMsg","Your code was verified, but sign-in could not be completed. Please sign in again to request a new code.",1);
+          }
           const signed=login.data&&(login.data.user||(login.data.session&&login.data.session.user));
           if(!signed||!isEmailVerified(signed)){
             await silentSignOut();clearBtnLoader(uBtn,"Verify code");
@@ -2686,8 +2690,7 @@ function renderAccount(){
         }catch(err){
           clearBtnLoader(uBtn,"Verify code");
           if(err.code==="expired"||err.code==="attempts_exceeded"){
-            resetOtpStep();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";
-            $("#uGo").textContent="Sign in";subEl.textContent="Sign in to request a session, check your bookings, or post a review.";
+            resetOtpStep();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";paint();
             return msg("#uMsg",err.message||"Your code is no longer valid. Please sign in again.",1);
           }
           msg("#uMsg",err.message||"Could not verify that code. Please try again.",1);
