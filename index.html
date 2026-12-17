@@ -97,7 +97,8 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 .list--active span,.goo-overlay .goo-clone{color:var(--accink)!important;border-color:transparent!important}
 .goo-overlay svg{color:var(--accink)}
 /* Keep the primary navigation active pill crisp: remove the muddy halo/shadow in both themes. */
-.nav-stage>.goo-canvas{filter:none!important}
+/* The primary nav canvas is #canvas (not .goo-canvas); disable its blur/glow filter. */
+.nav-stage>#canvas,.nav-stage>.goo-canvas{filter:none!important;box-shadow:none!important;}
 .nav-stage .list--active span,.nav-stage .goo-overlay .goo-clone{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 .nav-act{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .pill{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .16s ease,background-color .16s ease}
