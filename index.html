@@ -666,6 +666,88 @@ textarea{min-height:92px;resize:vertical}
 .auth-form label{color:var(--ink);font-weight:600;font-size:13px}
 .auth-form input{background:var(--bg);border:1px solid var(--line);transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
 .auth-form input:focus{background:var(--card);border-color:var(--acc);box-shadow:0 0 0 3px var(--focus-ring);outline:none}
+
+/* Golden Twofold OTP: visual choreography over the existing native input. */
+.otp-twofold{position:relative;width:100%;height:70px;margin-top:8px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;isolation:isolate;cursor:text;transition:border-color .38s ease,background-color .38s ease,box-shadow .45s ease}
+.otp-twofold:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--focus-ring),0 5px 18px rgba(169,138,77,.08);background:var(--card)}
+/* Keep a real, full-size input above the artwork so click, typing, paste and autofill work normally. */
+.otp-twofold input#uOtp{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:10;margin:0;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;opacity:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent!important;font:600 24px/1 var(--fb);letter-spacing:0;text-align:center;cursor:text;pointer-events:auto;touch-action:manipulation;appearance:none;-webkit-appearance:none}
+.otp-twofold input#uOtp::placeholder{color:transparent;-webkit-text-fill-color:transparent}
+.otp-halves{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;padding:0 12px;pointer-events:none;transition:gap .9s cubic-bezier(.2,.75,.2,1),transform .9s cubic-bezier(.2,.75,.2,1)}
+.otp-half{display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .9s cubic-bezier(.2,.75,.2,1)}
+.otp-digit{width:clamp(32px,7vw,42px);height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 22px/1 var(--fb);font-variant-numeric:tabular-nums;transition:color .45s ease,border-color .45s ease,background .45s ease,transform .55s cubic-bezier(.2,.75,.2,1),box-shadow .5s ease}
+.otp-digit{position:relative;overflow:visible}
+.otp-digit.is-active{border:2px solid var(--acc);background:color-mix(in srgb,var(--card) 88%,var(--acc) 12%);box-shadow:0 0 0 2px rgba(169,138,77,.16),inset 0 0 0 1px rgba(169,138,77,.12);transform:translateY(-2px)}
+.otp-digit.is-active::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:25px;border-radius:3px;background:var(--acc);transform:translate(-50%,-50%);box-shadow:0 0 9px rgba(169,138,77,.38);animation:otpCaretPulse 1s steps(2,end) infinite}
+.otp-digit.has-value.is-active::after{display:none}
+.otp-twofold input#uOtp{caret-color:transparent!important}
+@keyframes otpCaretPulse{0%,48%{opacity:1}49%,100%{opacity:.18}}
+.otp-digit.has-value{color:var(--acc);border-color:rgba(169,138,77,.62);background:color-mix(in srgb,var(--card) 92%,var(--acc) 8%);box-shadow:inset 0 -1px 0 rgba(169,138,77,.22);animation:otpDigitSet .52s cubic-bezier(.2,.75,.2,1) both}
+.otp-digit:nth-child(2){animation-delay:.035s}
+.otp-digit:nth-child(3){animation-delay:.07s}
+.otp-seam{width:13px;height:1px;flex:none;position:relative;background:var(--acc);border-radius:9px;opacity:.58;transition:width .9s cubic-bezier(.2,.75,.2,1),opacity .55s ease,transform .9s cubic-bezier(.2,.75,.2,1),box-shadow .55s ease}
+.otp-seam i{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%);box-shadow:0 0 5px rgba(217,199,158,.38)}
+.otp-status-mark{position:absolute;z-index:2;left:50%;top:50%;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:#0B0B0B;opacity:0;transform:translate(-50%,-50%) scale(.55);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.otp-status-mark svg{width:25px;height:25px;overflow:visible}
+.otp-status-mark path{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+.otp-twofold[data-state="ready"] .otp-half-left{transform:translateX(10px)}
+.otp-twofold[data-state="ready"] .otp-half-right{transform:translateX(-10px)}
+.otp-twofold[data-state="ready"] .otp-halves{gap:5px}
+.otp-twofold[data-state="ready"] .otp-seam{width:24px;opacity:.95;box-shadow:0 0 8px rgba(169,138,77,.2)}
+.otp-twofold[data-state="ready"] .otp-digit{border-color:rgba(169,138,77,.78)}
+.otp-twofold[data-state="verifying"]{border-color:var(--acc);box-shadow:0 0 0 1px rgba(169,138,77,.16),0 0 18px rgba(169,138,77,.1)}
+.otp-twofold[data-state="verifying"] .otp-half-left{transform:translateX(17px)}
+.otp-twofold[data-state="verifying"] .otp-half-right{transform:translateX(-17px)}
+.otp-twofold[data-state="verifying"] .otp-halves{gap:0;transform:scale(.96)}
+.otp-twofold[data-state="verifying"] .otp-seam{width:34px;opacity:1;animation:otpSeamPulse 1.6s ease-in-out infinite}
+.otp-twofold[data-state="verifying"] .otp-digit{border-color:transparent;background:transparent;box-shadow:none}
+.otp-twofold[data-state="error"]{border-color:#b84b45;box-shadow:0 0 0 3px rgba(184,75,69,.09)}
+.otp-twofold[data-state="error"] .otp-half-left{transform:translateX(-5px)}
+.otp-twofold[data-state="error"] .otp-half-right{transform:translateX(5px)}
+.otp-twofold[data-state="error"] .otp-digit{border-color:rgba(184,75,69,.58);color:#b84b45}
+.otp-twofold[data-state="error"] .otp-seam{background:#b84b45}
+.otp-twofold[data-state="error"] .otp-seam i{background:#b84b45;box-shadow:0 0 7px rgba(184,75,69,.35)}
+.otp-twofold[data-state="success"]{height:132px;border-color:var(--acc);background:var(--card);box-shadow:0 0 0 1px rgba(169,138,77,.22),0 8px 30px rgba(169,138,77,.12);cursor:default;transition:height .65s cubic-bezier(.16,1,.3,1),border-color .5s ease,box-shadow .7s ease,background .5s ease}
+.otp-twofold[data-state="success"] .otp-halves{opacity:0;transform:translateY(-18px) scale(.72);filter:blur(3px);transition:opacity .32s ease,transform .65s cubic-bezier(.16,1,.3,1),filter .5s ease}
+.otp-success-seal{position:absolute;inset:8px 0 7px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--acc);opacity:0;transform:translateY(9px) scale(.86);pointer-events:none}
+.otp-twofold[data-state="success"] .otp-success-seal{opacity:1;transform:translateY(0) scale(1);transition:opacity .45s ease .18s,transform .75s cubic-bezier(.16,1,.3,1) .12s}
+.otp-success-seal svg{width:66px;height:66px;overflow:visible;position:absolute;top:-1px;left:50%;transform:translateX(-50%)}
+.otp-success-seal circle,.otp-success-seal .seal-rays,.otp-success-seal .seal-check{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.otp-success-seal .seal-outer{stroke-width:1.1;stroke-dasharray:270;stroke-dashoffset:270}
+.otp-success-seal .seal-inner{stroke-width:.7;stroke-dasharray:220;stroke-dashoffset:220}
+.otp-success-seal .seal-rays{stroke-width:1.2;opacity:.72;stroke-dasharray:42;stroke-dashoffset:42}
+.otp-success-seal .seal-check{stroke-width:3;stroke-dasharray:55;stroke-dashoffset:55}
+.otp-twofold[data-state="success"] .seal-outer{animation:sealDraw .8s ease .18s forwards}
+.otp-twofold[data-state="success"] .seal-inner{animation:sealDraw .65s ease .38s forwards}
+.otp-twofold[data-state="success"] .seal-rays{animation:sealDraw .55s ease .62s forwards}
+.otp-twofold[data-state="success"] .seal-check{animation:sealCheck .48s cubic-bezier(.16,1,.3,1) .86s forwards}
+.otp-success-seal .seal-kicker{position:absolute;top:77px;font:600 10px/1 var(--fb);letter-spacing:.22em;white-space:nowrap}
+.otp-success-seal .seal-welcome{position:absolute;top:91px;font:500 8px/1 var(--fb);letter-spacing:.2em;opacity:.68;white-space:nowrap}
+@keyframes sealDraw{to{stroke-dashoffset:0}}
+@keyframes sealCheck{0%{stroke-dashoffset:55;opacity:.4}100%{stroke-dashoffset:0;opacity:1}}
+.otp-twofold[data-state="error"]{height:132px;border-color:rgba(154,69,70,.72);background:var(--card);box-shadow:0 0 0 1px rgba(154,69,70,.12),0 8px 26px rgba(111,42,45,.08);transition:height .55s cubic-bezier(.16,1,.3,1),border-color .4s ease,box-shadow .5s ease}
+.otp-twofold[data-state="error"] .otp-halves{opacity:0;transform:scale(.78) translateY(-12px);filter:blur(2px);transition:opacity .24s ease,transform .5s cubic-bezier(.16,1,.3,1),filter .4s ease}
+.otp-decline-seal{position:absolute;inset:7px 0;z-index:4;display:flex;align-items:center;justify-content:center;color:#a65355;opacity:0;transform:scale(.82) translateY(8px);pointer-events:none}
+.otp-twofold[data-state="error"] .otp-decline-seal{opacity:1;transform:scale(1) translateY(0);transition:opacity .28s ease .08s,transform .62s cubic-bezier(.16,1,.3,1) .06s}
+.otp-decline-seal svg{position:absolute;top:0;left:50%;width:68px;height:68px;overflow:visible;transform:translateX(-50%)}
+.otp-decline-seal path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.decline-arc{stroke-width:1.35;stroke-dasharray:100;stroke-dashoffset:100}
+.decline-arc-a{animation:none}
+.decline-fracture{stroke-width:1.1;stroke-dasharray:36;stroke-dashoffset:36}
+.decline-cross{stroke-width:2.8;stroke-dasharray:42;stroke-dashoffset:42}
+.otp-twofold[data-state="error"] .decline-arc-a{animation:declineDraw .48s ease .12s forwards}
+.otp-twofold[data-state="error"] .decline-fracture{animation:declineDraw .32s ease .42s forwards}
+.otp-twofold[data-state="error"] .decline-cross{animation:declineDraw .34s cubic-bezier(.16,1,.3,1) .62s forwards}
+.decline-kicker{position:absolute;top:79px;font:600 10px/1 var(--fb);letter-spacing:.24em;white-space:nowrap}
+@keyframes declineDraw{to{stroke-dashoffset:0}}
+
+
+@keyframes otpDigitSet{0%{transform:translateY(4px);opacity:.55}65%{transform:translateY(-1px)}100%{transform:translateY(0);opacity:1}}
+@keyframes otpSeamPulse{0%,100%{box-shadow:0 0 0 rgba(169,138,77,0)}50%{box-shadow:0 0 10px rgba(169,138,77,.42)}}
+@media(max-width:390px){.otp-halves{gap:7px;padding:0 8px}.otp-half{gap:4px}.otp-digit{width:clamp(27px,7vw,34px);height:40px;font-size:19px}.otp-twofold{height:62px}}
+@media(prefers-reduced-motion:reduce){.otp-twofold,.otp-halves,.otp-half,.otp-digit,.otp-seam,.otp-status-mark,.otp-success-seal{transition:none!important;animation:none!important}.otp-digit.has-value{opacity:1}.otp-digit.is-active::after{animation:none;opacity:1}.otp-success-seal circle,.otp-success-seal .seal-rays,.otp-success-seal .seal-check{stroke-dashoffset:0!important}}
+
+
 .pw-field{position:relative;display:flex;align-items:center}
 .pw-field input{padding-right:48px}
 .pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center;transition:color .16s ease,background-color .16s ease}
@@ -2453,7 +2535,7 @@ function renderAccount(){
       +'<form id="authForm" class="auth-form auth-stagger-3">'
       +'<label>Email address<input id="uEmail" type="email" required maxlength="80" autocomplete="email" placeholder="you@example.com"></label>'
       +'<label id="pwLbl">Password<div class="pw-field"><input id="uPass" type="password" required minlength="8" maxlength="72"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" aria-pressed="false">'+EYE_OPEN_SVG+'</button></div></label>'
-      +'<label id="otpLbl" class="hide">Email verification code<input id="uOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code"></label>'
+      +'<label id="otpLbl" class="hide">Email verification code<div class="otp-twofold" id="otpTwofold" data-state="idle"><div class="otp-halves" aria-hidden="true"><div class="otp-half otp-half-left"><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span></div><span class="otp-seam"><i></i></span><div class="otp-half otp-half-right"><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span></div></div><div class="otp-success-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="seal-outer" cx="50" cy="50" r="43"/><circle class="seal-inner" cx="50" cy="50" r="35"/><path class="seal-rays" d="M50 2v9M50 89v9M2 50h9M89 50h9M16.1 16.1l6.4 6.4m55 55 6.4 6.4m0-67.8-6.4 6.4m-55 55-6.4 6.4"/><path class="seal-check" d="m32 51 12 12 25-27"/></svg><span class="seal-kicker">IDENTITY VERIFIED</span><span class="seal-welcome">WELCOME TO INKET</span></div><div class="otp-decline-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="decline-arc decline-arc-a" d="M50 7a43 43 0 0 1 36.2 19.8M91 50a41 41 0 0 1-18.5 34.4M50 93A43 43 0 0 1 13.8 73.2M9 50a41 41 0 0 1 18.5-34.4"/><path class="decline-fracture" d="m16 28 8 5-3 8 9 5M84 72l-8-5 3-8-9-5"/><path class="decline-cross" d="m36 36 28 28m0-28L36 64"/></svg><span class="decline-kicker">INVALID CODE</span></div><input id="uOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" aria-label="Six-digit email verification code"></div></label>'
       +'<div class="auth-row"><button type="button" id="fgt" class="auth-link">Forgot password?</button><button type="button" id="backIn" class="auth-link hide">Back to sign in</button></div>'
       +'<button class="btn auth-submit" type="submit" id="uGo"></button>'
       +'<div id="uMsg" class="msg"></div>'
@@ -2553,11 +2635,57 @@ function renderAccount(){
       authArtRaf=requestAnimationFrame(tick);
     };
     const emailIn=$("#uEmail"),authForm=$("#authForm"),otpLbl=$("#otpLbl"),otpInput=$("#uOtp");
+
+    // Visual-only OTP choreography. The existing input remains the sole source of the code.
+    const otpVisual=$("#otpTwofold");
+    const renderOtpVisual=()=>{
+      if(!otpVisual||!otpInput)return;
+      const digits=otpInput.value.replace(/[^0-9]/g,"").slice(0,6).split("");
+      const slots=[...otpVisual.querySelectorAll(".otp-digit")];
+      slots.forEach((slot,i)=>{
+        slot.textContent=digits[i]||"";
+        slot.classList.toggle("has-value",Boolean(digits[i]));
+        slot.classList.toggle("is-active",otpInput===document.activeElement&&digits.length<6&&i===digits.length);
+      });
+      otpVisual.dataset.state=digits.length===6?"ready":digits.length?"filling":"idle";
+    };
+    const playOtpSuccess=()=>new Promise(resolve=>{if(!otpVisual){resolve();return;}if(otpInput)otpInput.blur();otpVisual.dataset.state="success";window.setTimeout(resolve,1650);});
+    const showOtpInvalid=()=>{if(otpVisual)otpVisual.dataset.state="error";msg("#uMsg","Invalid code. Please try again",1);};
+    if(otpInput&&otpVisual){
+      otpInput.addEventListener("input",renderOtpVisual);
+      otpInput.addEventListener("focus",renderOtpVisual);
+      otpInput.addEventListener("blur",renderOtpVisual);
+      otpInput.addEventListener("paste",(event)=>{
+        const pasted=event.clipboardData?.getData("text")||"";
+        const code=pasted.replace(/[^0-9]/g,"").slice(0,6);
+        if(!code)return;
+        event.preventDefault();
+        otpInput.value=code;
+        otpInput.focus({preventScroll:true});
+        try{otpInput.setSelectionRange(code.length,code.length)}catch(e){}
+        otpInput.dispatchEvent(new Event("input",{bubbles:true}));
+      });
+      // Keep the real single input as the source of truth; clicks place the visual caret at the next empty box.
+      otpVisual.addEventListener("pointerdown",()=>{
+        requestAnimationFrame(()=>{
+          if(document.activeElement!==otpInput)otpInput.focus({preventScroll:true});
+          const end=otpInput.value.length;
+          try{otpInput.setSelectionRange(end,end)}catch(e){}
+          renderOtpVisual();
+        });
+      });
+      authForm.addEventListener("submit",()=>{
+        if(otpInput.value.trim().length===6)otpVisual.dataset.state="verifying";
+      },true);
+      // Error animation is triggered only for a confirmed invalid code, never for network/service failures.
+
+    }
+
     let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null,signupVerifyEmail="",signupOtpResendButton=null;
     const resetOtpStep=()=>{
       otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;signupVerifyEmail="";signupOtpResendButton=null;
       if(otpLbl)otpLbl.classList.add("hide");
-      if(otpInput){otpInput.required=false;otpInput.value="";}
+      if(otpInput){otpInput.required=false;otpInput.value="";if(typeof renderOtpVisual==="function")renderOtpVisual();}
       if(emailIn)emailIn.readOnly=false;
       if($("#pwLbl"))$("#pwLbl").classList.toggle("hide",mode==="reset");
     };
@@ -2567,7 +2695,7 @@ function renderAccount(){
       if(pwIn)pwIn.value="";
       $("#pwLbl").classList.add("hide");
       if(pwIn)pwIn.required=false;
-      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";
+      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";renderOtpVisual();
       emailIn.readOnly=true;$("#fgt").classList.add("hide");backIn.classList.remove("hide");
       $("#uGo").textContent="Verify code";
       subEl.textContent="Enter the six-digit code sent to "+otpMaskedEmail+". It expires in five minutes.";
@@ -2580,7 +2708,7 @@ function renderAccount(){
         try{
           const next=await requestClientLoginOtp({action:"begin",email:otpEmail,password:otpPassword});
           if(next.status!=="otp_required")throw new Error("Could not resend the code. Please try again.");
-          otpChallengeId=next.challenge_id;otpMaskedEmail=next.masked_email||otpMaskedEmail;otpInput.value="";
+          otpChallengeId=next.challenge_id;otpMaskedEmail=next.masked_email||otpMaskedEmail;otpInput.value="";renderOtpVisual();
           msg("#uMsg","A new verification code has been sent to "+otpMaskedEmail+". ");
           $("#uMsg").appendChild(resend);resend.disabled=false;resend.textContent="Resend code";
         }catch(err){
@@ -2648,7 +2776,7 @@ function renderAccount(){
       if(!targetEmail){msg("#uMsg",text,isErr);return}
       if(pwIn){pwIn.value="";pwIn.required=false}
       $("#pwLbl").classList.add("hide");
-      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";
+      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";renderOtpVisual();
       emailIn.value=targetEmail;emailIn.readOnly=true;
       $("#fgt").classList.add("hide");backIn.classList.remove("hide");
       $("#uGo").textContent="Verify email";
@@ -2684,10 +2812,10 @@ function renderAccount(){
           if(result.error)throw result.error;
           const verified=result.data&&(result.data.user||(result.data.session&&result.data.session.user));
           if(!verified||!isEmailVerified(verified))throw new Error("The code was accepted, but your email is not yet confirmed. Please request a new code.");
-          signupVerifyEmail="";clearCreds();await load();
+          await playOtpSuccess();signupVerifyEmail="";clearCreds();await load();
           if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
         }catch(err){
-          clearBtnLoader(uBtn,"Verify email");msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);
+          clearBtnLoader(uBtn,"Verify email");if(err.code==="invalid_otp"){showOtpInvalid();}else{msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);}
           if(signupOtpResendButton)$("#uMsg").appendChild(signupOtpResendButton);
         }
         return;
@@ -2709,7 +2837,7 @@ function renderAccount(){
             await silentSignOut();clearBtnLoader(uBtn,"Verify code");
             return msg("#uMsg","Please verify your email address before signing in.",1);
           }
-          resetOtpStep();otpPassword="";
+          await playOtpSuccess();resetOtpStep();otpPassword="";
           if(authForm)authForm.reset();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";resetEye();
           await load();if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
         }catch(err){
@@ -2718,7 +2846,7 @@ function renderAccount(){
             resetOtpStep();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";paint();
             return msg("#uMsg",err.message||"Your code is no longer valid. Please sign in again.",1);
           }
-          otpMessage(err.message||"Could not verify that code. Please try again.",1);
+          if(err.code==="invalid_code"){showOtpInvalid();}else{otpMessage(err.message||"Could not verify that code. Please try again.",1);}
         }
         return;
       }
