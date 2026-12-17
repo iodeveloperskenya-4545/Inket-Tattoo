@@ -2441,7 +2441,7 @@ function renderAccount(){
       +'<p class="auth-kicker auth-stagger-1">Client Portal · By Appointment</p>'
       +'<h3 class="auth-stagger-2">Step into a calm, personal ink session.</h3>'
       +'<div class="auth-points auth-stagger-3">'
-      +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Email-verified access</b> — Confirm your inbox link first before completing your personal profile and booking.</span></div>'
+      +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Email-verified access</b> — Enter your six-digit email code before completing your personal profile and booking.</span></div>'
       +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Track sessions</b> — View upcoming dates, arrange your deposit, or cancel anytime.</span></div>'
       +'</div></div></aside>'
       +'<div class="auth-panel">'
@@ -2553,9 +2553,9 @@ function renderAccount(){
       authArtRaf=requestAnimationFrame(tick);
     };
     const emailIn=$("#uEmail"),authForm=$("#authForm"),otpLbl=$("#otpLbl"),otpInput=$("#uOtp");
-    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null;
+    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null,signupVerifyEmail="",signupOtpResendButton=null;
     const resetOtpStep=()=>{
-      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;
+      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;signupVerifyEmail="";signupOtpResendButton=null;
       if(otpLbl)otpLbl.classList.add("hide");
       if(otpInput){otpInput.required=false;otpInput.value="";}
       if(emailIn)emailIn.readOnly=false;
@@ -2644,23 +2644,28 @@ function renderAccount(){
     $("#fgt").onclick=()=>{mode="reset";clearCreds();paint();if(emailIn)emailIn.focus()};
     backIn.onclick=()=>{mode="in";clearCreds();paint();if(emailIn)emailIn.focus()};
     const showVerifyMsg=(text,targetEmail,isErr)=>{
-      msg("#uMsg",text+" ",isErr);
-      if(!targetEmail)return;
-      const b=document.createElement("button");
-      b.type="button";
-      b.textContent="Send the link again";
-      b.style.cssText="background:none;border:0;padding:0;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;font-weight:600";
+      resetOtpStep();signupVerifyEmail=targetEmail||"";
+      if(!targetEmail){msg("#uMsg",text,isErr);return}
+      if(pwIn){pwIn.value="";pwIn.required=false}
+      $("#pwLbl").classList.add("hide");
+      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";
+      emailIn.value=targetEmail;emailIn.readOnly=true;
+      $("#fgt").classList.add("hide");backIn.classList.remove("hide");
+      $("#uGo").textContent="Verify email";
+      subEl.textContent="Enter the six-digit confirmation code sent to "+targetEmail+"."; 
+      const b=document.createElement("button");b.type="button";b.textContent="Resend code";
+      b.style.cssText="background:none;border:0;padding:0 0 0 5px;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;font-weight:600";
+      signupOtpResendButton=b;msg("#uMsg",text+" ",isErr);$("#uMsg").appendChild(b);
       b.onclick=async()=>{
         if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
         b.disabled=true;b.textContent="Sending…";
         try{
           const x=await sb.auth.resend({type:"signup",email:targetEmail,options:{emailRedirectTo:SITE}});
-          msg("#uMsg",x.error?x.error.message:("We sent the confirmation link to "+targetEmail+". Check your inbox and spam folder."),!!x.error);
-        }catch(err){
-          msg("#uMsg","Could not send the confirmation link right now. Please check your connection and try again.",1);
-        }
+          if(x.error)throw x.error;
+          msg("#uMsg","A new six-digit confirmation code has been sent to "+targetEmail+". ");
+        }catch(err){msg("#uMsg",err.message||"Could not resend the confirmation code. Please try again.",1)}
+        $("#uMsg").appendChild(b);b.disabled=false;b.textContent="Resend code";
       };
-      $("#uMsg").appendChild(b);
     };
     if(notice){
       if(unverifiedEmail){showVerifyMsg(notice,unverifiedEmail,1);unverifiedEmail=""}
@@ -2670,6 +2675,23 @@ function renderAccount(){
     authForm.onsubmit=async e=>{
       e.preventDefault();
       if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
+      if(signupVerifyEmail){
+        const code=otpInput.value.trim(),uBtn=$("#uGo");
+        if(!/^[0-9]{6}$/.test(code))return msg("#uMsg","Enter the six-digit confirmation code sent to your email.",1);
+        setBtnLoader(uBtn,"ring","Verifying email…");
+        try{
+          const result=await sb.auth.verifyOtp({email:signupVerifyEmail,token:code,type:"email"});
+          if(result.error)throw result.error;
+          const verified=result.data&&(result.data.user||(result.data.session&&result.data.session.user));
+          if(!verified||!isEmailVerified(verified))throw new Error("The code was accepted, but your email is not yet confirmed. Please request a new code.");
+          signupVerifyEmail="";clearCreds();await load();
+          if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
+        }catch(err){
+          clearBtnLoader(uBtn,"Verify email");msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);
+          if(signupOtpResendButton)$("#uMsg").appendChild(signupOtpResendButton);
+        }
+        return;
+      }
       if(otpChallengeId){
         const code=otpInput.value.trim(),uBtn=$("#uGo");
         if(!/^[0-9]{6}$/.test(code))return otpMessage("Enter the six-digit code sent to your email.",1);
@@ -2733,47 +2755,40 @@ function renderAccount(){
           if(!r.data||!r.data.session||!isEmailVerified(created)){
             if(r.data&&r.data.session)await silentSignOut();
             clearCreds();
-            showVerifyMsg("Account created! We sent a verification link to "+c.email+". Check your inbox and spam folder, then open the link before signing in.",c.email,false);
+            showVerifyMsg("Account created! We sent a six-digit verification code to "+c.email+". Enter it here to confirm your email before signing in.",c.email,false);
             return;
           }
           clearCreds();
           await load();
           return;
         }
-        const r=await sb.auth.signInWithPassword(c);
-        if(r.error){
-          clearBtnLoader(uBtn,idleTxt);
-          if(/not confirmed/i.test(r.error.message)){
+        // Verify client credentials and issue the client OTP before requesting an Auth session.
+        // Studio administrators are identified by the backend and continue to sign in without client OTP.
+        const started=await requestClientLoginOtp({action:"begin",email:c.email,password:c.password});
+        if(started.status==="admin"){
+          const r=await sb.auth.signInWithPassword(c);
+          if(r.error)throw r.error;
+          const signedUser=r.data&&(r.data.user||(r.data.session&&r.data.session.user));
+          if(!signedUser||!isEmailVerified(signedUser)){
+            await silentSignOut();
+            clearBtnLoader(uBtn,idleTxt);
             if(pwIn)pwIn.value="";
             resetEye();
-            showVerifyMsg("Please verify your email address before signing in.",c.email,1);
+            showVerifyMsg("Please verify your email address before signing in. Check your inbox for the confirmation code.",c.email,1);
             return;
           }
-          if(/Email verification is required before signing in/i.test(r.error.message)){
-            setBtnLoader(uBtn,"ring","Sending verification code…");
-            const started=await requestClientLoginOtp({action:"begin",email:c.email,password:c.password});
-            if(started.status!=="otp_required")throw new Error("Could not start email verification. Please try again.");
-            clearBtnLoader(uBtn,idleTxt);
-            showOtpStep(started,c.email,c.password);
-            return;
-          }
-          return msg("#uMsg",r.error.message,1);
-        }
-        const signedUser=r.data&&(r.data.user||(r.data.session&&r.data.session.user));
-        if(!signedUser||!isEmailVerified(signedUser)){
-          await silentSignOut();
-          clearBtnLoader(uBtn,idleTxt);
+          if(authForm)authForm.reset();
+          if(emailIn)emailIn.value="";
           if(pwIn)pwIn.value="";
           resetEye();
-          showVerifyMsg("Please verify your email address before signing in. Check your inbox and spam folder for the confirmation link.",c.email,1);
+          await load();
+          if(document.body.contains(uBtn))clearBtnLoader(uBtn,idleTxt);
           return;
         }
-        if(authForm)authForm.reset();
-        if(emailIn)emailIn.value="";
-        if(pwIn)pwIn.value="";
-        resetEye();
-        await load();
-        if(document.body.contains(uBtn))clearBtnLoader(uBtn,idleTxt);
+        if(started.status!=="otp_required")throw new Error("Could not start email verification. Please try again.");
+        clearBtnLoader(uBtn,idleTxt);
+        showOtpStep(started,c.email,c.password);
+        return;
       }catch(err){
         clearBtnLoader(uBtn,idleTxt);
         if(err.code==="email_not_confirmed"){
