@@ -91,11 +91,15 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 .list li.hide,.list li:has(> a.hide){display:none!important}
 .list a,.list--active span{display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;min-height:36px;border-radius:var(--r-pill);font-size:13.5px;font-weight:600;letter-spacing:.02em;line-height:1;white-space:nowrap;text-decoration:none;color:var(--mute);transition:color .3s ease,background-color .3s ease}
 .list a:hover{color:var(--ink);background:rgba(17,21,36,.045)}
-.list a.active{color:var(--ink)}
+.list a.active{color:var(--accink)}
 :root[data-theme="dark"] .list a:hover{color:#ffffff;background:rgba(248,250,255,.07)}
 .list--active,.goo-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:inset(0 100% 0 0 round 99px)}
 .list--active span,.goo-overlay .goo-clone{color:var(--accink)!important;border-color:transparent!important}
 .goo-overlay svg{color:var(--accink)}
+/* Keep the primary navigation active pill crisp: remove the muddy halo/shadow in both themes. */
+/* The primary nav canvas is #canvas (not .goo-canvas); disable its blur/glow filter. */
+.nav-stage>#canvas,.nav-stage>.goo-canvas{filter:none!important;box-shadow:none!important;}
+.nav-stage .list--active span,.nav-stage .goo-overlay .goo-clone{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 .nav-act{display:flex;align-items:center;gap:10px;flex-shrink:0}
 .pill{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .16s ease,background-color .16s ease}
 .pill:hover{border-color:var(--ink)}
@@ -414,6 +418,14 @@ textarea{min-height:92px;resize:vertical}
 .b-upload-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 .b-upload-drop{display:grid;justify-items:center;text-align:center;gap:6px;padding:22px 16px;border-radius:var(--r-sm);border:1.5px dashed var(--line-hi);background:var(--card);cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
 .b-upload-drop:hover,.b-upload-drop.is-drag{border-color:var(--acc);background:rgba(163,20,46,.04)}
+/* Magnetic drag-and-drop enhancement for the existing tattoo reference uploader */
+.b-upload-drop{position:relative;isolation:isolate;overflow:hidden;transform:translate3d(0,0,0) scale(1);transition:transform .34s cubic-bezier(.22,1,.36,1),border-color .2s ease,background-color .2s ease,box-shadow .25s ease;will-change:transform}
+.b-upload-drop::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(circle 150px at var(--mag-glow-x,50%) var(--mag-glow-y,50%),rgba(163,20,46,.16),transparent 72%);transition:opacity .2s ease}
+.b-upload-drop.is-magnetic{transform:translate3d(var(--mag-x,0px),var(--mag-y,0px),0) scale(var(--mag-scale,1));border-color:var(--acc);box-shadow:0 10px 28px rgba(163,20,46,.10)}
+.b-upload-drop.is-magnetic::before{opacity:1}
+.b-upload-drop.is-over{background:rgba(163,20,46,.08);border-style:solid}
+@media(prefers-reduced-motion:reduce){.b-upload-drop{transition:border-color .01ms,background-color .01ms,box-shadow .01ms}.b-upload-drop.is-magnetic{transform:none}}
+
 .b-upload-ic{width:38px;height:38px;border-radius:var(--r-pill);display:grid;place-items:center;background:rgba(163,20,46,.08);color:var(--acc)}
 .b-upload-ic svg{width:19px;height:19px}
 .b-upload-cta{font-size:14px;font-weight:600;color:var(--ink)}
@@ -842,7 +854,8 @@ textarea{min-height:92px;resize:vertical}
 .theme-switch{position:relative;display:inline-block;padding:4px;border-radius:var(--r-pill);border:1px solid rgba(17,21,36,.1);background:linear-gradient(180deg,rgba(236,239,244,.86) 0%,rgba(255,255,255,.94) 100%);box-shadow:inset 0 1px 2px rgba(17,21,36,.05),0 2px 8px rgba(17,21,36,.04);flex-shrink:0}
 .theme-switch .goo-row{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .theme-switch button,.theme-switch .goo-clone{position:relative;border:0;background:transparent;color:var(--mute);border-radius:var(--r-pill);padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 13px var(--fb);letter-spacing:.015em;cursor:pointer;white-space:nowrap;line-height:1.2;transition:color .3s ease}
-.theme-switch button:hover,.theme-switch button[aria-pressed="true"]{color:var(--ink)}
+.theme-switch button:hover{color:var(--ink)}
+.theme-switch button[aria-pressed="true"]{color:var(--accink)}
 :root[data-theme="dark"] .theme-switch button{color:#c7d1e6}
 :root[data-theme="dark"] .theme-switch button:hover,:root[data-theme="dark"] .theme-switch button[aria-pressed="true"]{color:#ffffff}
 .theme-switch svg{width:15px;height:15px;flex:none;transition:transform .5s cubic-bezier(.19,1,.22,1)}
@@ -2998,6 +3011,56 @@ if($("#bDesignDrop")){
     const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
     if(f)handleDesignFilePick(f);
   });
+
+  /* Magnetic attraction while a file is being dragged near the upload target. */
+  const MAGNET_DISTANCE=180,MAX_MAGNET_OFFSET=10;
+  const reduceMagnet=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function resetDesignMagnet(){
+    dz.style.setProperty("--mag-x","0px");
+    dz.style.setProperty("--mag-y","0px");
+    dz.style.setProperty("--mag-scale","1");
+    dz.style.setProperty("--mag-glow-x","50%");
+    dz.style.setProperty("--mag-glow-y","50%");
+    dz.classList.remove("is-magnetic","is-over");
+    const cta=dz.querySelector(".b-upload-cta");
+    if(cta)cta.textContent="Choose tattoo reference image";
+  }
+  function trackDesignMagnet(e){
+    const transfer=e.dataTransfer;
+    const types=transfer&&transfer.types?Array.from(transfer.types).map(t=>String(t).toLowerCase()):[];
+    const isFileDrag=types.includes("files")||(transfer&&transfer.files&&transfer.files.length>0);
+    if(submittingBooking||!isFileDrag)return;
+    /* Keep the browser from treating a dragged file as a navigation, and
+       track it in the capture phase even before it reaches the drop target. */
+    if(e.cancelable)e.preventDefault();
+    const rect=dz.getBoundingClientRect();
+    const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+    const dx=e.clientX-cx,dy=e.clientY-cy;
+    const outsideX=Math.max(Math.abs(dx)-rect.width/2,0);
+    const outsideY=Math.max(Math.abs(dy)-rect.height/2,0);
+    const distance=Math.hypot(outsideX,outsideY);
+    const proximity=Math.max(0,1-distance/MAGNET_DISTANCE);
+    if(proximity<=0){resetDesignMagnet();return}
+    const over=e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
+    const length=Math.max(Math.hypot(dx,dy),1);
+    const offset=over||reduceMagnet?0:proximity*MAX_MAGNET_OFFSET;
+    dz.style.setProperty("--mag-x",((dx/length)*offset).toFixed(2)+"px");
+    dz.style.setProperty("--mag-y",((dy/length)*offset).toFixed(2)+"px");
+    dz.style.setProperty("--mag-scale",reduceMagnet?"1":over?"1.025":"1.01");
+    dz.style.setProperty("--mag-glow-x",Math.max(0,Math.min(100,((e.clientX-rect.left)/rect.width)*100))+"%");
+    dz.style.setProperty("--mag-glow-y",Math.max(0,Math.min(100,((e.clientY-rect.top)/rect.height)*100))+"%");
+    dz.classList.add("is-magnetic");
+    dz.classList.toggle("is-over",over);
+    const cta=dz.querySelector(".b-upload-cta");
+    if(cta)cta.textContent=over?"Release to add your design":"Bring your design closer";
+  }
+  document.addEventListener("dragenter",trackDesignMagnet,true);
+  document.addEventListener("dragover",trackDesignMagnet,true);
+  window.addEventListener("dragleave",e=>{
+    if(e.relatedTarget===null)resetDesignMagnet();
+  },true);
+  window.addEventListener("dragend",resetDesignMagnet);
+  window.addEventListener("drop",resetDesignMagnet,true);
 }
 
 async function prefetchBookingDesignUrls(paths){
@@ -4801,19 +4864,13 @@ $("#revForm").onsubmit=async e=>{
     return getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#a3142e";
   }
 
-  function cloneOverlay(baseEl,overlayEl,isList){
+  function cloneOverlay(baseEl,overlayEl,isList,skipTextClone){
     if(!baseEl||!overlayEl)return;
     overlayEl.innerHTML="";
-    if(isList){
-      [...baseEl.children].forEach(li=>{
-        const a=li.querySelector("a");
-        const cli=document.createElement("li");
-        if(li.classList.contains("hide")||(a&&a.classList.contains("hide")))cli.className="hide";
-        const sp=document.createElement("span");
-        sp.textContent=a?a.textContent:"";
-        cli.appendChild(sp);
-        overlayEl.appendChild(cli);
-      });
+    if(isList||skipTextClone){
+      /* Primary navigation and theme switch keep original labels as the only text layer.
+         The canvas animates the active pill; cloning labels here caused doubled text. */
+      overlayEl.replaceChildren();
     }else{
       [...baseEl.children].forEach(btn=>{
         const sp=document.createElement("span");
@@ -5001,7 +5058,7 @@ $("#revForm").onsubmit=async e=>{
     }
 
     function sync(animate){
-      cloneOverlay(baseEl,overlayEl,isList);
+      cloneOverlay(baseEl,overlayEl,isList,key==="themeSwitch");
       if(!sizeCanvas())return;
       const el=activeEl();
       const next=relRect(el);
