@@ -734,10 +734,13 @@ textarea{min-height:92px;resize:vertical}
 .portal-points li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;align-items:baseline}
 .portal-points li::before{content:"◆";font-size:9px;color:var(--acc);line-height:1}
 .portal-points b{color:var(--ink)}
-.pref-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent;border-radius:0;margin:0}
-.pref-copy{min-width:0;flex:1 1 160px}
-.pref-title{font-size:14px;font-weight:600;color:var(--ink);display:block;line-height:1.3}
-.pref-sub{font-size:13px;color:var(--mute);display:block;margin-top:2px;line-height:1.35}
+.pref-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:20px 22px;border:1px solid var(--line-hi);border-left:3px solid var(--acc);background:linear-gradient(135deg,var(--card) 0%,var(--bg-elev) 100%);border-radius:var(--r-md);margin:0;box-shadow:var(--shadow-card)}
+.pref-copy{min-width:0;flex:1 1 180px;display:grid;gap:5px}
+.pref-title{font-family:var(--fd);font-size:20px;font-weight:400;letter-spacing:.035em;text-transform:uppercase;color:var(--ink);display:block;line-height:1.05}
+.pref-sub{font-family:var(--fb);font-size:12px;font-weight:500;letter-spacing:.015em;color:var(--mute);display:block;margin-top:0;line-height:1.45}
+:root[data-theme="dark"] .pref-row{background:linear-gradient(135deg,#242321 0%,#171614 100%);border-color:#514735;border-left-color:var(--acc);box-shadow:var(--shadow-card)}
+:root[data-theme="dark"] .pref-title{color:#F7F3E9}
+:root[data-theme="dark"] .pref-sub{color:#D9C79E}
 .portal-rail-foot{display:grid;gap:10px}
 .portal-rail-links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
 .portal-rail-links a.txt{color:var(--acc);font-weight:600;text-decoration:none}
@@ -853,11 +856,14 @@ textarea{min-height:92px;resize:vertical}
 :root[data-theme="dark"] .cr-status.is-pending{background:rgba(169,138,77,.12);border-color:rgba(169,138,77,.38)}
 :root[data-theme="dark"] .btn.ghost.cr-decline-btn{color:var(--acc);border-color:rgba(169,138,77,.48)}
 :root[data-theme="dark"] .btn.ghost.cr-decline-btn:hover:not(:disabled),:root[data-theme="dark"] .btn.ghost.cr-decline-btn:focus-visible:not(:disabled){background:rgba(169,138,77,.12);border-color:var(--acc)}
-.theme-switch{position:relative;display:inline-block;padding:4px;border-radius:var(--r-pill);border:1px solid rgba(17,21,36,.1);background:linear-gradient(180deg,rgba(236,239,244,.86) 0%,rgba(255,255,255,.94) 100%);box-shadow:inset 0 1px 2px rgba(17,21,36,.05),0 2px 8px rgba(17,21,36,.04);flex-shrink:0}
+.theme-switch{position:relative;display:inline-block;padding:4px;border-radius:var(--r-pill);border:1px solid rgba(169,138,77,.38);background:linear-gradient(180deg,#EEE7D8 0%,#D8CFBC 100%);box-shadow:inset 0 1px 2px rgba(36,35,33,.12),0 3px 10px rgba(36,35,33,.08);flex-shrink:0}
 .theme-switch .goo-row{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .theme-switch button,.theme-switch .goo-clone{position:relative;border:0;background:transparent;color:var(--mute);border-radius:var(--r-pill);padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 13px var(--fb);letter-spacing:.015em;cursor:pointer;white-space:nowrap;line-height:1.2;transition:color .3s ease}
 .theme-switch button:hover{color:var(--ink)}
 .theme-switch button[aria-pressed="true"]{color:var(--accink)}
+:root[data-theme="dark"] .theme-switch{background:linear-gradient(180deg,#171614 0%,#242321 100%);border-color:#8A754C;box-shadow:inset 0 1px 3px rgba(0,0,0,.55),0 5px 16px rgba(0,0,0,.28)}
+:root[data-theme="dark"] .theme-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#D9C79E 0%,#A98A4D 100%);color:#0B0B0B;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.theme-switch button[aria-pressed="true"]{background:linear-gradient(135deg,#C7AD70 0%,#A98A4D 100%);color:#0B0B0B;box-shadow:0 2px 8px rgba(36,35,33,.16)}
 :root[data-theme="dark"] .theme-switch button{color:#D9C79E}
 :root[data-theme="dark"] .theme-switch button:hover,:root[data-theme="dark"] .theme-switch button[aria-pressed="true"]{color:#F7F3E9}
 .theme-switch svg{width:15px;height:15px;flex:none;transition:transform .5s cubic-bezier(.19,1,.22,1)}
