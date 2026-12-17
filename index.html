@@ -1584,6 +1584,13 @@ body.studio .site-footer{display:none}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const SB_URL="https://hjfuekljjgpzdpincioj.supabase.co",SB_KEY="sb_publishable_xI7u2SltWeDafjbwQI79yw_y0TLWDCr";
+const CLIENT_OTP_URL=SB_URL+"/functions/v1/client-login-otp";
+async function requestClientLoginOtp(payload){
+  const response=await fetch(CLIENT_OTP_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){const err=new Error(data.error||"Could not complete sign-in. Please try again.");err.code=data.code||"request_failed";throw err;}
+  return data;
+}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TIMES=["10:00","12:00","14:00","16:00"];
@@ -2446,6 +2453,7 @@ function renderAccount(){
       +'<form id="authForm" class="auth-form auth-stagger-3">'
       +'<label>Email address<input id="uEmail" type="email" required maxlength="80" autocomplete="email" placeholder="you@example.com"></label>'
       +'<label id="pwLbl">Password<div class="pw-field"><input id="uPass" type="password" required minlength="8" maxlength="72"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" aria-pressed="false">'+EYE_OPEN_SVG+'</button></div></label>'
+      +'<label id="otpLbl" class="hide">Email verification code<input id="uOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code"></label>'
       +'<div class="auth-row"><button type="button" id="fgt" class="auth-link">Forgot password?</button><button type="button" id="backIn" class="auth-link hide">Back to sign in</button></div>'
       +'<button class="btn auth-submit" type="submit" id="uGo"></button>'
       +'<div id="uMsg" class="msg"></div>'
@@ -2544,7 +2552,42 @@ function renderAccount(){
       }
       authArtRaf=requestAnimationFrame(tick);
     };
-    const emailIn=$("#uEmail"),authForm=$("#authForm");
+    const emailIn=$("#uEmail"),authForm=$("#authForm"),otpLbl=$("#otpLbl"),otpInput=$("#uOtp");
+    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="";
+    const resetOtpStep=()=>{
+      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";
+      if(otpLbl)otpLbl.classList.add("hide");
+      if(otpInput){otpInput.required=false;otpInput.value="";}
+      if(emailIn)emailIn.readOnly=false;
+      if($("#pwLbl"))$("#pwLbl").classList.toggle("hide",mode==="reset");
+    };
+    const showOtpStep=(result,email,password)=>{
+      otpChallengeId=result.challenge_id;otpEmail=email;otpPassword=password;otpMaskedEmail=result.masked_email||"your email address";
+      if(pwIn)pwIn.value="";
+      $("#pwLbl").classList.add("hide");
+      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";
+      emailIn.readOnly=true;$("#fgt").classList.add("hide");backIn.classList.remove("hide");
+      $("#uGo").textContent="Verify code";
+      subEl.textContent="Enter the six-digit code sent to "+otpMaskedEmail+". It expires in five minutes.";
+      msg("#uMsg","We sent a one-time sign-in code to "+otpMaskedEmail+". ");
+      const resend=document.createElement("button");resend.type="button";resend.textContent="Resend code";
+      resend.style.cssText="background:none;border:0;padding:0 0 0 5px;color:var(--acc);text-decoration:underline;cursor:pointer;font:inherit;font-weight:600";
+      resend.onclick=async()=>{
+        resend.disabled=true;resend.textContent="Sending…";
+        try{
+          const next=await requestClientLoginOtp({action:"begin",email:otpEmail,password:otpPassword});
+          if(next.status!=="otp_required")throw new Error("Could not resend the code. Please try again.");
+          otpChallengeId=next.challenge_id;otpMaskedEmail=next.masked_email||otpMaskedEmail;otpInput.value="";
+          msg("#uMsg","A new verification code has been sent to "+otpMaskedEmail+". ");
+          $("#uMsg").appendChild(resend);resend.disabled=false;resend.textContent="Resend code";
+        }catch(err){
+          msg("#uMsg",err.message||"Could not resend the code yet. Please try again shortly.",1);
+          $("#uMsg").appendChild(resend);resend.disabled=false;resend.textContent="Resend code";
+        }
+      };
+      $("#uMsg").appendChild(resend);
+      otpInput.focus();
+    };
     const resetEye=()=>{
       pwIn.type="password";
       eye.setAttribute("aria-pressed","false");
@@ -2552,6 +2595,7 @@ function renderAccount(){
       eye.innerHTML=EYE_OPEN_SVG;
     };
     const clearCreds=()=>{
+      resetOtpStep();
       if(authForm)authForm.reset();
       if(emailIn)emailIn.value="";
       if(pwIn)pwIn.value="";
@@ -2559,11 +2603,13 @@ function renderAccount(){
       msg("#uMsg","");
     };
     const paint=()=>{
+      resetOtpStep();
       document.querySelectorAll("#mTabs button").forEach(b=>b.classList.toggle("on",mode!=="reset"&&b.dataset.m===mode));
       tabsEl.classList.toggle("is-up",mode==="up");
       tabsEl.classList.toggle("is-reset",mode==="reset");
       if(tabsStage&&tabsStage.__gooSync)tabsStage.__gooSync(true);
       $("#uGo").textContent=mode==="up"?"Create account":mode==="reset"?"Send reset link":"Sign in";
+      otpLbl.classList.add("hide");otpInput.required=false;emailIn.readOnly=false;
       subEl.textContent=mode==="up"?"Create an account with your email and password. You will verify your email before completing your profile.":mode==="reset"?"Enter your email and we will send a link to reset your password.":"Sign in to request a session, check your bookings, or post a review.";
       const needPw=mode!=="reset";
       $("#pwLbl").classList.toggle("hide",!needPw);
@@ -2621,6 +2667,33 @@ function renderAccount(){
     authForm.onsubmit=async e=>{
       e.preventDefault();
       if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
+      if(otpChallengeId){
+        const code=otpInput.value.trim(),uBtn=$("#uGo");
+        if(!/^[0-9]{6}$/.test(code))return msg("#uMsg","Enter the six-digit code sent to your email.",1);
+        setBtnLoader(uBtn,"ring","Verifying code…");
+        try{
+          await requestClientLoginOtp({action:"verify",challenge_id:otpChallengeId,code});
+          const login=await sb.auth.signInWithPassword({email:otpEmail,password:otpPassword});
+          if(login.error){clearBtnLoader(uBtn,"Verify code");return msg("#uMsg","Your code was verified, but sign-in could not be completed. Please go back and try again.",1);}
+          const signed=login.data&&(login.data.user||(login.data.session&&login.data.session.user));
+          if(!signed||!isEmailVerified(signed)){
+            await silentSignOut();clearBtnLoader(uBtn,"Verify code");
+            return msg("#uMsg","Please verify your email address before signing in.",1);
+          }
+          resetOtpStep();otpPassword="";
+          if(authForm)authForm.reset();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";resetEye();
+          await load();if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
+        }catch(err){
+          clearBtnLoader(uBtn,"Verify code");
+          if(err.code==="expired"||err.code==="attempts_exceeded"){
+            resetOtpStep();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";
+            $("#uGo").textContent="Sign in";subEl.textContent="Sign in to request a session, check your bookings, or post a review.";
+            return msg("#uMsg",err.message||"Your code is no longer valid. Please sign in again.",1);
+          }
+          msg("#uMsg",err.message||"Could not verify that code. Please try again.",1);
+        }
+        return;
+      }
       const emailVal=emailIn.value.trim();
       const pwVal=pwIn.value;
       const uBtn=$("#uGo"),idleTxt=mode==="up"?"Create account":mode==="reset"?"Send reset link":"Sign in";
@@ -2661,6 +2734,13 @@ function renderAccount(){
           await load();
           return;
         }
+        const started=await requestClientLoginOtp({action:"begin",email:c.email,password:c.password});
+        if(started.status==="otp_required"){
+          clearBtnLoader(uBtn,idleTxt);
+          showOtpStep(started,c.email,c.password);
+          return;
+        }
+        if(started.status!=="admin")throw new Error("Could not start sign-in. Please try again.");
         const r=await sb.auth.signInWithPassword(c);
         if(r.error){
           clearBtnLoader(uBtn,idleTxt);
@@ -2689,7 +2769,10 @@ function renderAccount(){
         if(document.body.contains(uBtn))clearBtnLoader(uBtn,idleTxt);
       }catch(err){
         clearBtnLoader(uBtn,idleTxt);
-        msg("#uMsg","A network error occurred. Please check your connection and try again.",1);
+        if(err.code==="email_not_confirmed"){
+          if(pwIn)pwIn.value="";resetEye();showVerifyMsg(err.message,emailVal,1);return;
+        }
+        msg("#uMsg",err.message||"A network error occurred. Please check your connection and try again.",1);
       }
     };
     return;
