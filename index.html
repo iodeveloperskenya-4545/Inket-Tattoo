@@ -854,7 +854,8 @@ textarea{min-height:92px;resize:vertical}
 .theme-switch{position:relative;display:inline-block;padding:4px;border-radius:var(--r-pill);border:1px solid rgba(17,21,36,.1);background:linear-gradient(180deg,rgba(236,239,244,.86) 0%,rgba(255,255,255,.94) 100%);box-shadow:inset 0 1px 2px rgba(17,21,36,.05),0 2px 8px rgba(17,21,36,.04);flex-shrink:0}
 .theme-switch .goo-row{display:grid;grid-template-columns:1fr 1fr;gap:3px}
 .theme-switch button,.theme-switch .goo-clone{position:relative;border:0;background:transparent;color:var(--mute);border-radius:var(--r-pill);padding:7px 14px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 13px var(--fb);letter-spacing:.015em;cursor:pointer;white-space:nowrap;line-height:1.2;transition:color .3s ease}
-.theme-switch button:hover,.theme-switch button[aria-pressed="true"]{color:var(--ink)}
+.theme-switch button:hover{color:var(--ink)}
+.theme-switch button[aria-pressed="true"]{color:var(--accink)}
 :root[data-theme="dark"] .theme-switch button{color:#c7d1e6}
 :root[data-theme="dark"] .theme-switch button:hover,:root[data-theme="dark"] .theme-switch button[aria-pressed="true"]{color:#ffffff}
 .theme-switch svg{width:15px;height:15px;flex:none;transition:transform .5s cubic-bezier(.19,1,.22,1)}
@@ -4863,11 +4864,11 @@ $("#revForm").onsubmit=async e=>{
     return getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#a3142e";
   }
 
-  function cloneOverlay(baseEl,overlayEl,isList){
+  function cloneOverlay(baseEl,overlayEl,isList,skipTextClone){
     if(!baseEl||!overlayEl)return;
     overlayEl.innerHTML="";
-    if(isList){
-      /* Primary navigation keeps its original labels as the only text layer.
+    if(isList||skipTextClone){
+      /* Primary navigation and theme switch keep original labels as the only text layer.
          The canvas animates the active pill; cloning labels here caused doubled text. */
       overlayEl.replaceChildren();
     }else{
@@ -5057,7 +5058,7 @@ $("#revForm").onsubmit=async e=>{
     }
 
     function sync(animate){
-      cloneOverlay(baseEl,overlayEl,isList);
+      cloneOverlay(baseEl,overlayEl,isList,key==="themeSwitch");
       if(!sizeCanvas())return;
       const el=activeEl();
       const next=relRect(el);
