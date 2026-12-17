@@ -91,7 +91,7 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 .list li.hide,.list li:has(> a.hide){display:none!important}
 .list a,.list--active span{display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;min-height:36px;border-radius:var(--r-pill);font-size:13.5px;font-weight:600;letter-spacing:.02em;line-height:1;white-space:nowrap;text-decoration:none;color:var(--mute);transition:color .3s ease,background-color .3s ease}
 .list a:hover{color:var(--ink);background:rgba(17,21,36,.045)}
-.list a.active{color:var(--ink)}
+.list a.active{color:var(--accink)}
 :root[data-theme="dark"] .list a:hover{color:#ffffff;background:rgba(248,250,255,.07)}
 .list--active,.goo-overlay{position:absolute;inset:0;z-index:3;pointer-events:none;clip-path:inset(0 100% 0 0 round 99px)}
 .list--active span,.goo-overlay .goo-clone{color:var(--accink)!important;border-color:transparent!important}
@@ -4867,15 +4867,9 @@ $("#revForm").onsubmit=async e=>{
     if(!baseEl||!overlayEl)return;
     overlayEl.innerHTML="";
     if(isList){
-      [...baseEl.children].forEach(li=>{
-        const a=li.querySelector("a");
-        const cli=document.createElement("li");
-        if(li.classList.contains("hide")||(a&&a.classList.contains("hide")))cli.className="hide";
-        const sp=document.createElement("span");
-        sp.textContent=a?a.textContent:"";
-        cli.appendChild(sp);
-        overlayEl.appendChild(cli);
-      });
+      /* Primary navigation keeps its original labels as the only text layer.
+         The canvas animates the active pill; cloning labels here caused doubled text. */
+      overlayEl.replaceChildren();
     }else{
       [...baseEl.children].forEach(btn=>{
         const sp=document.createElement("span");
