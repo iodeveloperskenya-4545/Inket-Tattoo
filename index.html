@@ -2737,13 +2737,6 @@ function renderAccount(){
           await load();
           return;
         }
-        const started=await requestClientLoginOtp({action:"begin",email:c.email,password:c.password});
-        if(started.status==="otp_required"){
-          clearBtnLoader(uBtn,idleTxt);
-          showOtpStep(started,c.email,c.password);
-          return;
-        }
-        if(started.status!=="admin")throw new Error("Could not start sign-in. Please try again.");
         const r=await sb.auth.signInWithPassword(c);
         if(r.error){
           clearBtnLoader(uBtn,idleTxt);
@@ -2751,6 +2744,14 @@ function renderAccount(){
             if(pwIn)pwIn.value="";
             resetEye();
             showVerifyMsg("Please verify your email address before signing in.",c.email,1);
+            return;
+          }
+          if(/Email verification is required before signing in/i.test(r.error.message)){
+            setBtnLoader(uBtn,"ring","Sending verification code…");
+            const started=await requestClientLoginOtp({action:"begin",email:c.email,password:c.password});
+            if(started.status!=="otp_required")throw new Error("Could not start email verification. Please try again.");
+            clearBtnLoader(uBtn,idleTxt);
+            showOtpStep(started,c.email,c.password);
             return;
           }
           return msg("#uMsg",r.error.message,1);
