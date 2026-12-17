@@ -66,6 +66,19 @@ begin
     return jsonb_build_object('status', 'invalid_credentials');
   end if;
 
+  select * into v_user from auth.users
+  where lower(email) = lower(trim(p_email)) limit 1;
+
+  -- Valid studio administrators bypass client OTP and client rate limits.
+  if v_user.id is not null
+     and v_user.encrypted_password is not null
+     and v_user.encrypted_password <> ''
+     and extensions.crypt(p_password, v_user.encrypted_password) = v_user.encrypted_password
+     and (v_user.banned_until is null or v_user.banned_until <= now())
+     and exists (select 1 from public.admins a where a.user_id = v_user.id) then
+    return jsonb_build_object('status', 'admin');
+  end if;
+
   delete from private.client_login_attempts where created_at < now() - interval '24 hours';
   insert into private.client_login_attempts(ip_hash, email_hash) values (p_ip_hash, p_email_hash);
 
@@ -77,17 +90,10 @@ begin
     return jsonb_build_object('status', 'rate_limited');
   end if;
 
-  select * into v_user from auth.users
-  where lower(email) = lower(trim(p_email)) limit 1;
-
   if v_user.id is null or v_user.encrypted_password is null or v_user.encrypted_password = ''
      or extensions.crypt(p_password, v_user.encrypted_password) <> v_user.encrypted_password
      or (v_user.banned_until is not null and v_user.banned_until > now()) then
     return jsonb_build_object('status', 'invalid_credentials');
-  end if;
-
-  if exists (select 1 from public.admins a where a.user_id = v_user.id) then
-    return jsonb_build_object('status', 'admin');
   end if;
   if v_user.email_confirmed_at is null then
     return jsonb_build_object('status', 'email_not_confirmed');
