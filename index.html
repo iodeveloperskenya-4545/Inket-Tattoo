@@ -2792,8 +2792,8 @@ function renderAccount(){
   }
   const pf=defaultRegForm(profile);
   const nameParts=String(pf.full_name||"").trim().split(/\s+/).filter(Boolean);
-  const firstName=nameParts.shift()||"";
-  const lastName=nameParts.join(" ");
+  const firstName=String(profile&&profile.first_name||nameParts.shift()||"").trim();
+  const lastName=String(profile&&profile.last_name||nameParts.join(" ")).trim();
   const reqMark='<span class="reg-req" aria-hidden="true">*</span>';
   v.innerHTML='<div class="auth-single is-wide"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>'+(complete?"Edit account":"Complete your registration")+'</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg>'
     +'<p class="auth-sub" style="margin-bottom:14px">'+(complete?"Update your client details saved with Inket. Fields marked * are mandatory.":"All fields marked * are mandatory and saved to your client profile before booking or reviewing.")+'</p>'
@@ -2884,6 +2884,8 @@ function renderAccount(){
     try{
       const p={
         id:user.id,
+        first_name:firstName,
+        last_name:lastName,
         full_name,
         phone,
         email:emailVal,
