@@ -2441,7 +2441,7 @@ function renderAccount(){
       +'<p class="auth-kicker auth-stagger-1">Client Portal · By Appointment</p>'
       +'<h3 class="auth-stagger-2">Step into a calm, personal ink session.</h3>'
       +'<div class="auth-points auth-stagger-3">'
-      +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Email-verified access</b> — Confirm your inbox link first before completing your personal profile and booking.</span></div>'
+      +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Email-verified access</b> — Enter your six-digit email code before completing your personal profile and booking.</span></div>'
       +'<div class="auth-pt"><span class="auth-pt-mark" aria-hidden="true"></span><span><b>Track sessions</b> — View upcoming dates, arrange your deposit, or cancel anytime.</span></div>'
       +'</div></div></aside>'
       +'<div class="auth-panel">'
@@ -2680,7 +2680,7 @@ function renderAccount(){
         if(!/^[0-9]{6}$/.test(code))return msg("#uMsg","Enter the six-digit confirmation code sent to your email.",1);
         setBtnLoader(uBtn,"ring","Verifying email…");
         try{
-          const result=await sb.auth.verifyOtp({email:signupVerifyEmail,token:code,type:"signup"});
+          const result=await sb.auth.verifyOtp({email:signupVerifyEmail,token:code,type:"email"});
           if(result.error)throw result.error;
           const verified=result.data&&(result.data.user||(result.data.session&&result.data.session.user));
           if(!verified||!isEmailVerified(verified))throw new Error("The code was accepted, but your email is not yet confirmed. Please request a new code.");
