@@ -414,6 +414,14 @@ textarea{min-height:92px;resize:vertical}
 .b-upload-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 .b-upload-drop{display:grid;justify-items:center;text-align:center;gap:6px;padding:22px 16px;border-radius:var(--r-sm);border:1.5px dashed var(--line-hi);background:var(--card);cursor:pointer;transition:border-color .16s ease,background-color .16s ease}
 .b-upload-drop:hover,.b-upload-drop.is-drag{border-color:var(--acc);background:rgba(163,20,46,.04)}
+/* Magnetic drag-and-drop enhancement for the existing tattoo reference uploader */
+.b-upload-drop{position:relative;isolation:isolate;overflow:hidden;transform:translate3d(0,0,0) scale(1);transition:transform .34s cubic-bezier(.22,1,.36,1),border-color .2s ease,background-color .2s ease,box-shadow .25s ease;will-change:transform}
+.b-upload-drop::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(circle 150px at var(--mag-glow-x,50%) var(--mag-glow-y,50%),rgba(163,20,46,.16),transparent 72%);transition:opacity .2s ease}
+.b-upload-drop.is-magnetic{transform:translate3d(var(--mag-x,0px),var(--mag-y,0px),0) scale(var(--mag-scale,1));border-color:var(--acc);box-shadow:0 10px 28px rgba(163,20,46,.10)}
+.b-upload-drop.is-magnetic::before{opacity:1}
+.b-upload-drop.is-over{background:rgba(163,20,46,.08);border-style:solid}
+@media(prefers-reduced-motion:reduce){.b-upload-drop{transition:border-color .01ms,background-color .01ms,box-shadow .01ms}.b-upload-drop.is-magnetic{transform:none}}
+
 .b-upload-ic{width:38px;height:38px;border-radius:var(--r-pill);display:grid;place-items:center;background:rgba(163,20,46,.08);color:var(--acc)}
 .b-upload-ic svg{width:19px;height:19px}
 .b-upload-cta{font-size:14px;font-weight:600;color:var(--ink)}
@@ -2998,6 +3006,46 @@ if($("#bDesignDrop")){
     const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
     if(f)handleDesignFilePick(f);
   });
+
+  /* Magnetic attraction while a file is being dragged near the upload target. */
+  const MAGNET_DISTANCE=180,MAX_MAGNET_OFFSET=10;
+  const reduceMagnet=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function resetDesignMagnet(){
+    dz.style.setProperty("--mag-x","0px");
+    dz.style.setProperty("--mag-y","0px");
+    dz.style.setProperty("--mag-scale","1");
+    dz.style.setProperty("--mag-glow-x","50%");
+    dz.style.setProperty("--mag-glow-y","50%");
+    dz.classList.remove("is-magnetic","is-over");
+    const cta=dz.querySelector(".b-upload-cta");
+    if(cta)cta.textContent="Choose tattoo reference image";
+  }
+  function trackDesignMagnet(e){
+    if(submittingBooking||!e.dataTransfer||!Array.from(e.dataTransfer.types||[]).includes("Files"))return;
+    const rect=dz.getBoundingClientRect();
+    const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+    const dx=e.clientX-cx,dy=e.clientY-cy;
+    const outsideX=Math.max(Math.abs(dx)-rect.width/2,0);
+    const outsideY=Math.max(Math.abs(dy)-rect.height/2,0);
+    const distance=Math.hypot(outsideX,outsideY);
+    const proximity=Math.max(0,1-distance/MAGNET_DISTANCE);
+    if(proximity<=0){resetDesignMagnet();return}
+    const over=e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom;
+    const length=Math.max(Math.hypot(dx,dy),1);
+    const offset=over||reduceMagnet?0:proximity*MAX_MAGNET_OFFSET;
+    dz.style.setProperty("--mag-x",((dx/length)*offset).toFixed(2)+"px");
+    dz.style.setProperty("--mag-y",((dy/length)*offset).toFixed(2)+"px");
+    dz.style.setProperty("--mag-scale",reduceMagnet?"1":over?"1.025":"1.01");
+    dz.style.setProperty("--mag-glow-x",Math.max(0,Math.min(100,((e.clientX-rect.left)/rect.width)*100))+"%");
+    dz.style.setProperty("--mag-glow-y",Math.max(0,Math.min(100,((e.clientY-rect.top)/rect.height)*100))+"%");
+    dz.classList.add("is-magnetic");
+    dz.classList.toggle("is-over",over);
+    const cta=dz.querySelector(".b-upload-cta");
+    if(cta)cta.textContent=over?"Release to add your design":"Bring your design closer";
+  }
+  window.addEventListener("dragover",trackDesignMagnet);
+  window.addEventListener("dragend",resetDesignMagnet);
+  window.addEventListener("drop",resetDesignMagnet);
 }
 
 async function prefetchBookingDesignUrls(paths){
