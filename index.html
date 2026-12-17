@@ -1597,7 +1597,7 @@ const TIMES=["10:00","12:00","14:00","16:00"];
 const _urlP=new URLSearchParams(location.search),_hashRaw=(location.hash||"").replace(/^#/,""),_hashQ=_hashRaw.includes("?")?_hashRaw.slice(_hashRaw.indexOf("?")+1):"",_hashP=new URLSearchParams(_hashQ||_hashRaw);
 const _authType=_hashP.get("type")||_urlP.get("type")||"",_authErr=_hashP.get("error_code")||_urlP.get("error_code")||_hashP.get("error")||_urlP.get("error")||"",_authErrDesc=_hashP.get("error_description")||_urlP.get("error_description")||"";
 const SITE=location.origin+location.pathname;
-let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",poll=null,authArtRaf=0,loadSeq=0,skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
+let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",settingsRealtimeChannel=null,settingsReloadTimer=null,poll=null,authArtRaf=0,loadSeq=0,skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
 try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const isEmailVerified=u=>Boolean(u&&u.email_confirmed_at);
 async function silentSignOut(){
@@ -1676,8 +1676,18 @@ function syncLoadedImages(scope){
 document.addEventListener("load",e=>{if(e.target&&e.target.tagName==="IMG")markImgBox(e.target,false)},true);
 document.addEventListener("error",e=>{if(e.target&&e.target.tagName==="IMG")markImgBox(e.target,true)},true);
 syncLoadedImages();
+function subscribeSiteSettings(){
+  if(!sb||settingsRealtimeChannel)return;
+  settingsRealtimeChannel=sb.channel("public-site-settings")
+    .on("postgres_changes",{event:"*",schema:"public",table:"site_settings"},()=>{
+      if(settingsReloadTimer)clearTimeout(settingsReloadTimer);
+      settingsReloadTimer=setTimeout(()=>{loadSettings()},120);
+    })
+    .subscribe();
+}
 function loadPublic(){
   if(!sb)return;
+  subscribeSiteSettings();
   if(!revLoaded){revLoaded=true;loadReviews()}
   if(!pubLoaded){pubLoaded=true;loadGallery();loadSettings()}
 }
