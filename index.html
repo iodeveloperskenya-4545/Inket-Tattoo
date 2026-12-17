@@ -2762,40 +2762,33 @@ function renderAccount(){
           await load();
           return;
         }
-        const r=await sb.auth.signInWithPassword(c);
-        if(r.error){
-          clearBtnLoader(uBtn,idleTxt);
-          if(/not confirmed/i.test(r.error.message)){
+        // Verify client credentials and issue the client OTP before requesting an Auth session.
+        // Studio administrators are identified by the backend and continue to sign in without client OTP.
+        const started=await requestClientLoginOtp({action:"begin",email:c.email,password:c.password});
+        if(started.status==="admin"){
+          const r=await sb.auth.signInWithPassword(c);
+          if(r.error)throw r.error;
+          const signedUser=r.data&&(r.data.user||(r.data.session&&r.data.session.user));
+          if(!signedUser||!isEmailVerified(signedUser)){
+            await silentSignOut();
+            clearBtnLoader(uBtn,idleTxt);
             if(pwIn)pwIn.value="";
             resetEye();
-            showVerifyMsg("Please verify your email address before signing in.",c.email,1);
+            showVerifyMsg("Please verify your email address before signing in. Check your inbox for the confirmation code.",c.email,1);
             return;
           }
-          if(/Email verification is required before signing in/i.test(r.error.message)){
-            setBtnLoader(uBtn,"ring","Sending verification code…");
-            const started=await requestClientLoginOtp({action:"begin",email:c.email,password:c.password});
-            if(started.status!=="otp_required")throw new Error("Could not start email verification. Please try again.");
-            clearBtnLoader(uBtn,idleTxt);
-            showOtpStep(started,c.email,c.password);
-            return;
-          }
-          return msg("#uMsg",r.error.message,1);
-        }
-        const signedUser=r.data&&(r.data.user||(r.data.session&&r.data.session.user));
-        if(!signedUser||!isEmailVerified(signedUser)){
-          await silentSignOut();
-          clearBtnLoader(uBtn,idleTxt);
+          if(authForm)authForm.reset();
+          if(emailIn)emailIn.value="";
           if(pwIn)pwIn.value="";
           resetEye();
-          showVerifyMsg("Please verify your email address before signing in. Check your inbox and spam folder for the confirmation link.",c.email,1);
+          await load();
+          if(document.body.contains(uBtn))clearBtnLoader(uBtn,idleTxt);
           return;
         }
-        if(authForm)authForm.reset();
-        if(emailIn)emailIn.value="";
-        if(pwIn)pwIn.value="";
-        resetEye();
-        await load();
-        if(document.body.contains(uBtn))clearBtnLoader(uBtn,idleTxt);
+        if(started.status!=="otp_required")throw new Error("Could not start email verification. Please try again.");
+        clearBtnLoader(uBtn,idleTxt);
+        showOtpStep(started,c.email,c.password);
+        return;
       }catch(err){
         clearBtnLoader(uBtn,idleTxt);
         if(err.code==="email_not_confirmed"){
