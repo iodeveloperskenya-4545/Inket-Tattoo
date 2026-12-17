@@ -4434,13 +4434,22 @@ function buildSiteAdmin(){
     +'<div class="st-form-foot"><button class="btn" type="submit">Save details</button><div id="sMsg" class="msg"></div></div>'
     +'</form></div>';
   $("#siteForm").onsubmit=async e=>{
-    e.preventDefault();if(!staff||!user||!isEmailVerified(user))return;const rows=[],empty=[];
+    e.preventDefault();
+    if(!user)return msg("#sMsg","Your session has expired. Please sign in again.",1);
+    if(!staff)return msg("#sMsg","Admin access was not detected. Please sign out and sign in again.",1);
+    if(!isEmailVerified(user))return msg("#sMsg","Your admin email is not verified. Please verify it before saving.",1);
+    const rows=[],empty=[];
     document.querySelectorAll("#siteForm input").forEach(i=>{const v=i.value.trim();(v?rows:empty).push(v?{key:i.dataset.k,value:v}:i.dataset.k)});
-    let err=null;
-    if(rows.length){const r=await sb.from("site_settings").upsert(rows);err=err||r.error}
-    if(empty.length){const r=await sb.from("site_settings").delete().in("key",empty);err=err||r.error}
-    if(err)return msg("#sMsg","Could not save. Please try again.",1);
-    msg("#sMsg","Saved. The home page is updated.");loadSettings();
+    const saveBtn=$("#siteForm button[type=submit]");saveBtn.disabled=true;
+    try{
+      if(rows.length){const r=await sb.from("site_settings").upsert(rows,{onConflict:"key"});if(r.error)throw r.error}
+      if(empty.length){const r=await sb.from("site_settings").delete().in("key",empty);if(r.error)throw r.error}
+      await loadSettings();
+      msg("#sMsg","Saved successfully. The public site is updating.");
+    }catch(err){
+      console.error("Site details save failed:",err);
+      msg("#sMsg","Save failed: "+(err.message||err.code||"Unknown database error"),1);
+    }finally{saveBtn.disabled=false}
   };
 }
 function drawSiteAdmin(){const f=$("#siteForm");if(!f)return;f.querySelectorAll("input").forEach(i=>{if(document.activeElement!==i)i.value=sm[i.dataset.k]||""})}
