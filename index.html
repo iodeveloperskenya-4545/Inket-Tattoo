@@ -2791,12 +2791,16 @@ function renderAccount(){
     if($("#del"))twoStep($("#del"),"Tap again to delete everything",async()=>{const r=await sb.rpc("delete_my_account");if(r.error)return msg("#dMsg","Could not delete your account. Please try again.",1);await sb.auth.signOut({scope:"local"});clearAuthState();location.hash="home";await load()});return;
   }
   const pf=defaultRegForm(profile);
+  const nameParts=String(pf.full_name||"").trim().split(/\s+/).filter(Boolean);
+  const firstName=String(profile&&profile.first_name||nameParts.shift()||"").trim();
+  const lastName=String(profile&&profile.last_name||nameParts.join(" ")).trim();
   const reqMark='<span class="reg-req" aria-hidden="true">*</span>';
   v.innerHTML='<div class="auth-single is-wide"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>'+(complete?"Edit account":"Complete your registration")+'</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg>'
     +'<p class="auth-sub" style="margin-bottom:14px">'+(complete?"Update your client details saved with Inket. Fields marked * are mandatory.":"All fields marked * are mandatory and saved to your client profile before booking or reviewing.")+'</p>'
     +(!complete?'<div class="reg-verified-box"><div><span class="reg-verified-lbl">Verified email address</span><span class="reg-verified-val">'+esc(user.email||"")+'</span></div><span class="tag confirmed">Verified</span></div>':'')
     +'<form id="acctForm" class="auth-form" style="padding:0;border:0;background:transparent" novalidate>'
-    +'<div class="two"><label>Full name'+reqMark+'<input id="aName" required maxlength="80" autocomplete="name"></label><label>Phone / WhatsApp'+reqMark+'<input id="aPhone" required minlength="5" maxlength="30" autocomplete="tel" inputmode="tel"></label></div>'
+    +'<div class="two"><label>First name'+reqMark+'<input id="aFirstName" required maxlength="40" autocomplete="given-name"></label><label>Last name'+reqMark+'<input id="aLastName" required maxlength="40" autocomplete="family-name"></label></div>'
+    +'<label>Phone / WhatsApp'+reqMark+'<input id="aPhone" required minlength="5" maxlength="30" autocomplete="tel" inputmode="tel"></label>'
     +'<label>Contact email'+reqMark+'<input id="aEmail" type="email" required maxlength="80" autocomplete="email"></label>'
     +'<div class="reg-three"><label>Country'+reqMark+'<input id="aCountry" required maxlength="80"></label><label>City / Town'+reqMark+'<input id="aCity" required maxlength="80"></label><label>Area / Neighbourhood'+reqMark+'<input id="aArea" required maxlength="80"></label></div>'
     +'<div class="reg-sec"><h3 class="reg-sec-title">Tattoo experience</h3><p class="reg-sec-sub">Have you ever had a tattoo before?'+reqMark+'</p><div class="reg-radio-row"><label class="reg-choice'+(pf.has_previous_tattoo===true?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="yes"'+(pf.has_previous_tattoo===true?' checked':'')+'><span>Yes</span></label><label class="reg-choice'+(pf.has_previous_tattoo===false?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="no"'+(pf.has_previous_tattoo===false?' checked':'')+'><span>No</span></label></div>'
@@ -2811,7 +2815,7 @@ function renderAccount(){
   if($("#aCancelEdit"))$("#aCancelEdit").onclick=()=>{editing=false;renderAccount()};
   if($("#aOutNP"))$("#aOutNP").onclick=async()=>{await sb.auth.signOut().catch(()=>{});clearAuthState();location.hash="home";await load()};
   const af=$("#acctForm");
-  $("#aName").value=pf.full_name;$("#aPhone").value=pf.phone;$("#aEmail").value=profile?(profile.email||user.email||""):(user.email||"");
+  $("#aFirstName").value=firstName;$("#aLastName").value=lastName;$("#aPhone").value=pf.phone;$("#aEmail").value=profile?(profile.email||user.email||""):(user.email||"");
   $("#aCountry").value=pf.country;$("#aCity").value=pf.city;$("#aArea").value=pf.area;
   $("#aPrevOtherDesc").value=pf.other_previous_tattoo_desc;$("#aPrevCount").value=pf.previous_tattoo_count;
   $("#aStyleOtherDesc").value=pf.other_preferred_style_desc;$("#aPlaceOtherDesc").value=pf.other_preferred_placement_desc;
@@ -2834,13 +2838,17 @@ function renderAccount(){
   af.onsubmit=async e=>{
     e.preventDefault();
     if(!user||!isEmailVerified(user))return failAcct("Please verify your email address before saving your account.");
-    const full_name=$("#aName").value.trim().replace(/\s+/g," ");
+    const firstName=$("#aFirstName").value.trim().replace(/\s+/g," ");
+    const lastName=$("#aLastName").value.trim().replace(/\s+/g," ");
+    const full_name=[firstName,lastName].filter(Boolean).join(" ");
     const phone=$("#aPhone").value.trim().replace(/\s+/g," ");
     const emailVal=($("#aEmail").value.trim()||(user.email||"")).toLowerCase();
     const country=$("#aCountry").value.trim().replace(/\s+/g," ");
     const city=$("#aCity").value.trim().replace(/\s+/g," ");
     const area=$("#aArea").value.trim().replace(/\s+/g," ");
-    if(!full_name||full_name.length>80)return failAcct("Please enter your full name (1–80 characters).",$("#aName"));
+    if(!firstName||firstName.length>40)return failAcct("Please enter your first name (1–40 characters).",$("#aFirstName"));
+    if(!lastName||lastName.length>40)return failAcct("Please enter your last name (1–40 characters).",$("#aLastName"));
+    if(full_name.length>80)return failAcct("Your combined name must be 80 characters or fewer.",$("#aLastName"));
     if(phone.length<5||phone.length>30||phone.replace(/\D/g,"").length<5)return failAcct("Please enter a valid Phone / WhatsApp number (5–30 characters).",$("#aPhone"));
     if(!emailVal||!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailVal)||emailVal.length>80)return failAcct("Please enter a valid contact email (up to 80 characters).",$("#aEmail"));
     if(country.length<2||country.length>80)return failAcct("Please enter your country.",$("#aCountry"));
@@ -2876,6 +2884,8 @@ function renderAccount(){
     try{
       const p={
         id:user.id,
+        first_name:firstName,
+        last_name:lastName,
         full_name,
         phone,
         email:emailVal,
