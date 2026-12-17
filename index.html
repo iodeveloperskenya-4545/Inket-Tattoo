@@ -2618,7 +2618,16 @@ function renderAccount(){
       otpInput.addEventListener("input",renderOtpVisual);
       otpInput.addEventListener("focus",renderOtpVisual);
       otpInput.addEventListener("blur",renderOtpVisual);
-      otpInput.addEventListener("paste",()=>requestAnimationFrame(renderOtpVisual));
+      otpInput.addEventListener("paste",(event)=>{
+        const pasted=event.clipboardData?.getData("text")||"";
+        const code=pasted.replace(/[^0-9]/g,"").slice(0,6);
+        if(!code)return;
+        event.preventDefault();
+        otpInput.value=code;
+        otpInput.focus({preventScroll:true});
+        try{otpInput.setSelectionRange(code.length,code.length)}catch(e){}
+        otpInput.dispatchEvent(new Event("input",{bubbles:true}));
+      });
       // Keep the real single input as the source of truth; clicks place the visual caret at the next empty box.
       otpVisual.addEventListener("pointerdown",()=>{
         requestAnimationFrame(()=>{
