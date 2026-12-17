@@ -2566,6 +2566,7 @@ function renderAccount(){
       otpChallengeId=result.challenge_id;otpEmail=email;otpPassword=password;otpMaskedEmail=result.masked_email||"your email address";
       if(pwIn)pwIn.value="";
       $("#pwLbl").classList.add("hide");
+      if(pwIn)pwIn.required=false;
       otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";
       emailIn.readOnly=true;$("#fgt").classList.add("hide");backIn.classList.remove("hide");
       $("#uGo").textContent="Verify code";
