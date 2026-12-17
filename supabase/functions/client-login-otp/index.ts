@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
     crypto.getRandomValues(saltBytes);
     const salt = hex(saltBytes.buffer);
     const otpHash = await sha256(salt + ":" + otp);
-    const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || "unknown").split(",")[0].trim();
+    const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ("email:" + email.toLowerCase())).split(",")[0].trim();
     const ipHash = await hmac(ip, serviceKey);
     const emailHash = await hmac(email.toLowerCase(), serviceKey);
 
