@@ -667,40 +667,45 @@ textarea{min-height:92px;resize:vertical}
 .auth-form input{background:var(--bg);border:1px solid var(--line);transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
 .auth-form input:focus{background:var(--card);border-color:var(--acc);box-shadow:0 0 0 3px var(--focus-ring);outline:none}
 
-/* Golden Twofold OTP: presentation-only layer over the existing native input. */
-.otp-twofold{position:relative;width:100%;height:66px;margin-top:7px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;isolation:isolate;transition:border-color .28s ease,background-color .28s ease,box-shadow .28s ease}
-.otp-twofold:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--focus-ring);background:var(--card)}
-.otp-twofold input#uOtp{position:absolute;inset:0;width:100%;height:100%;z-index:5;margin:0;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:transparent;opacity:.015;cursor:text}
-.otp-twofold input#uOtp::placeholder{color:transparent}
-.otp-halves{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:11px;width:100%;padding:0 12px;pointer-events:none;transition:gap .65s cubic-bezier(.2,.8,.2,1),transform .65s cubic-bezier(.2,.8,.2,1)}
-.otp-half{display:flex;align-items:center;justify-content:center;gap:7px;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
-.otp-digit{width:clamp(31px,7vw,42px);height:43px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:600 22px/1 var(--fb);font-variant-numeric:tabular-nums;transition:color .24s ease,border-color .24s ease,background .24s ease,transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
-.otp-digit.has-value{color:var(--acc);border-color:var(--line-hi);box-shadow:inset 0 -2px 0 rgba(169,138,77,.2);animation:otpDigitSet .32s cubic-bezier(.2,.8,.2,1) both}
-.otp-seam{width:14px;height:2px;flex:none;position:relative;background:var(--acc);border-radius:9px;opacity:.72;transition:width .65s cubic-bezier(.2,.8,.2,1),opacity .3s ease,transform .65s cubic-bezier(.2,.8,.2,1)}
-.otp-seam i{position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%);box-shadow:0 0 9px rgba(217,199,158,.7)}
-.otp-status-mark{position:absolute;z-index:2;left:50%;top:50%;width:37px;height:37px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:#0B0B0B;opacity:0;transform:translate(-50%,-50%) scale(.45);transition:opacity .25s ease,transform .5s cubic-bezier(.16,1,.3,1);pointer-events:none}
+/* Golden Twofold OTP: visual choreography over the existing native input. */
+.otp-twofold{position:relative;width:100%;height:70px;margin-top:8px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;isolation:isolate;cursor:text;transition:border-color .38s ease,background-color .38s ease,box-shadow .45s ease}
+.otp-twofold:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--focus-ring),0 5px 18px rgba(169,138,77,.08);background:var(--card)}
+/* Keep a real, full-size input above the artwork so click, typing, paste and autofill work normally. */
+.otp-twofold input#uOtp{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:10;margin:0;padding:0;border:0!important;border-radius:0;background:transparent!important;box-shadow:none!important;outline:0!important;opacity:1!important;color:transparent!important;-webkit-text-fill-color:transparent!important;caret-color:var(--acc);font:600 24px/1 var(--fb);letter-spacing:0;text-align:center;cursor:text;pointer-events:auto;touch-action:manipulation;appearance:none;-webkit-appearance:none}
+.otp-twofold input#uOtp::placeholder{color:transparent;-webkit-text-fill-color:transparent}
+.otp-halves{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;padding:0 12px;pointer-events:none;transition:gap .9s cubic-bezier(.2,.75,.2,1),transform .9s cubic-bezier(.2,.75,.2,1)}
+.otp-half{display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .9s cubic-bezier(.2,.75,.2,1)}
+.otp-digit{width:clamp(32px,7vw,42px);height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:500 22px/1 var(--fb);font-variant-numeric:tabular-nums;transition:color .45s ease,border-color .45s ease,background .45s ease,transform .55s cubic-bezier(.2,.75,.2,1),box-shadow .5s ease}
+.otp-digit.has-value{color:var(--acc);border-color:rgba(169,138,77,.62);background:color-mix(in srgb,var(--card) 92%,var(--acc) 8%);box-shadow:inset 0 -1px 0 rgba(169,138,77,.22);animation:otpDigitSet .52s cubic-bezier(.2,.75,.2,1) both}
+.otp-digit:nth-child(2){animation-delay:.035s}
+.otp-digit:nth-child(3){animation-delay:.07s}
+.otp-seam{width:13px;height:1px;flex:none;position:relative;background:var(--acc);border-radius:9px;opacity:.58;transition:width .9s cubic-bezier(.2,.75,.2,1),opacity .55s ease,transform .9s cubic-bezier(.2,.75,.2,1),box-shadow .55s ease}
+.otp-seam i{position:absolute;left:50%;top:50%;width:3px;height:3px;border-radius:50%;background:var(--acc);transform:translate(-50%,-50%);box-shadow:0 0 5px rgba(217,199,158,.38)}
+.otp-status-mark{position:absolute;z-index:2;left:50%;top:50%;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--ok);color:#0B0B0B;opacity:0;transform:translate(-50%,-50%) scale(.55);transition:opacity .45s ease,transform .7s cubic-bezier(.16,1,.3,1);pointer-events:none}
 .otp-status-mark svg{width:25px;height:25px;overflow:visible}
 .otp-status-mark path{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
-.otp-twofold[data-state="ready"] .otp-half-left{transform:translateX(8px)}
-.otp-twofold[data-state="ready"] .otp-half-right{transform:translateX(-8px)}
-.otp-twofold[data-state="ready"] .otp-halves{gap:4px}
-.otp-twofold[data-state="ready"] .otp-seam{width:25px;opacity:1}
-.otp-twofold[data-state="ready"] .otp-digit{border-color:var(--acc)}
-.otp-twofold[data-state="verifying"]{border-color:var(--acc);box-shadow:0 0 0 1px rgba(169,138,77,.14),0 0 22px rgba(169,138,77,.12)}
-.otp-twofold[data-state="verifying"] .otp-half-left{transform:translateX(15px)}
-.otp-twofold[data-state="verifying"] .otp-half-right{transform:translateX(-15px)}
+.otp-twofold[data-state="ready"] .otp-half-left{transform:translateX(10px)}
+.otp-twofold[data-state="ready"] .otp-half-right{transform:translateX(-10px)}
+.otp-twofold[data-state="ready"] .otp-halves{gap:5px}
+.otp-twofold[data-state="ready"] .otp-seam{width:24px;opacity:.95;box-shadow:0 0 8px rgba(169,138,77,.2)}
+.otp-twofold[data-state="ready"] .otp-digit{border-color:rgba(169,138,77,.78)}
+.otp-twofold[data-state="verifying"]{border-color:var(--acc);box-shadow:0 0 0 1px rgba(169,138,77,.16),0 0 18px rgba(169,138,77,.1)}
+.otp-twofold[data-state="verifying"] .otp-half-left{transform:translateX(17px)}
+.otp-twofold[data-state="verifying"] .otp-half-right{transform:translateX(-17px)}
 .otp-twofold[data-state="verifying"] .otp-halves{gap:0;transform:scale(.96)}
-.otp-twofold[data-state="verifying"] .otp-seam{width:34px;animation:otpSeamPulse .9s ease-in-out infinite}
+.otp-twofold[data-state="verifying"] .otp-seam{width:34px;opacity:1;animation:otpSeamPulse 1.6s ease-in-out infinite}
 .otp-twofold[data-state="verifying"] .otp-digit{border-color:transparent;background:transparent;box-shadow:none}
-.otp-twofold[data-state="error"]{border-color:#b84b45;box-shadow:0 0 0 3px rgba(184,75,69,.1)}
+.otp-twofold[data-state="error"]{border-color:#b84b45;box-shadow:0 0 0 3px rgba(184,75,69,.09)}
 .otp-twofold[data-state="error"] .otp-half-left{transform:translateX(-5px)}
 .otp-twofold[data-state="error"] .otp-half-right{transform:translateX(5px)}
-.otp-twofold[data-state="error"] .otp-digit{border-color:rgba(184,75,69,.65);color:#b84b45}
+.otp-twofold[data-state="error"] .otp-digit{border-color:rgba(184,75,69,.58);color:#b84b45}
 .otp-twofold[data-state="error"] .otp-seam{background:#b84b45}
-.otp-twofold[data-state="error"] .otp-seam i{background:#b84b45;box-shadow:0 0 8px rgba(184,75,69,.55)}
-@keyframes otpDigitSet{0%{transform:translateY(5px) scale(.88);opacity:.45}65%{transform:translateY(-2px) scale(1.05)}100%{transform:translateY(0) scale(1);opacity:1}}
-@keyframes otpSeamPulse{0%,100%{box-shadow:0 0 0 rgba(169,138,77,0)}50%{box-shadow:0 0 13px rgba(169,138,77,.8)}}
-@media(max-width:390px){.otp-halves{gap:6px;padding:0 8px}.otp-half{gap:4px}.otp-digit{width:clamp(27px,7vw,34px);height:39px;font-size:19px}.otp-twofold{height:60px}}
+.otp-twofold[data-state="error"] .otp-seam i{background:#b84b45;box-shadow:0 0 7px rgba(184,75,69,.35)}
+@keyframes otpDigitSet{0%{transform:translateY(4px);opacity:.55}65%{transform:translateY(-1px)}100%{transform:translateY(0);opacity:1}}
+@keyframes otpSeamPulse{0%,100%{box-shadow:0 0 0 rgba(169,138,77,0)}50%{box-shadow:0 0 10px rgba(169,138,77,.42)}}
+@media(max-width:390px){.otp-halves{gap:7px;padding:0 8px}.otp-half{gap:4px}.otp-digit{width:clamp(27px,7vw,34px);height:40px;font-size:19px}.otp-twofold{height:62px}}
+@media(prefers-reduced-motion:reduce){.otp-twofold,.otp-halves,.otp-half,.otp-digit,.otp-seam,.otp-status-mark{transition:none!important;animation:none!important}.otp-digit.has-value{opacity:1}}
+
 
 .pw-field{position:relative;display:flex;align-items:center}
 .pw-field input{padding-right:48px}
@@ -2612,7 +2617,7 @@ function renderAccount(){
         if(otpVisual.dataset.state==="verifying"&&$("#uMsg")&&$("#uMsg").classList.contains("err"))otpVisual.dataset.state="error";
       });
       const otpMsg=$("#uMsg");
-      if(otpMsg)otpMessageObserver.observe(otpMsg,{attributes:true,attributeFilter:["class"]});
+      if(otpMsg)otpMessageObserver.observe(otpMsg,{attributes:true,attributeFilter:["class"],childList:true,characterData:true,subtree:true});
     }
 
     let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null,signupVerifyEmail="",signupOtpResendButton=null;
