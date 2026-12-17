@@ -3021,7 +3021,13 @@ if($("#bDesignDrop")){
     if(cta)cta.textContent="Choose tattoo reference image";
   }
   function trackDesignMagnet(e){
-    if(submittingBooking||!e.dataTransfer||!Array.from(e.dataTransfer.types||[]).includes("Files"))return;
+    const transfer=e.dataTransfer;
+    const types=transfer&&transfer.types?Array.from(transfer.types).map(t=>String(t).toLowerCase()):[];
+    const isFileDrag=types.includes("files")||(transfer&&transfer.files&&transfer.files.length>0);
+    if(submittingBooking||!isFileDrag)return;
+    /* Keep the browser from treating a dragged file as a navigation, and
+       track it in the capture phase even before it reaches the drop target. */
+    if(e.cancelable)e.preventDefault();
     const rect=dz.getBoundingClientRect();
     const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
     const dx=e.clientX-cx,dy=e.clientY-cy;
@@ -3043,9 +3049,13 @@ if($("#bDesignDrop")){
     const cta=dz.querySelector(".b-upload-cta");
     if(cta)cta.textContent=over?"Release to add your design":"Bring your design closer";
   }
-  window.addEventListener("dragover",trackDesignMagnet);
+  document.addEventListener("dragenter",trackDesignMagnet,true);
+  document.addEventListener("dragover",trackDesignMagnet,true);
+  window.addEventListener("dragleave",e=>{
+    if(e.relatedTarget===null)resetDesignMagnet();
+  },true);
   window.addEventListener("dragend",resetDesignMagnet);
-  window.addEventListener("drop",resetDesignMagnet);
+  window.addEventListener("drop",resetDesignMagnet,true);
 }
 
 async function prefetchBookingDesignUrls(paths){
