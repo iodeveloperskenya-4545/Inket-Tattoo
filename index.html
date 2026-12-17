@@ -2619,7 +2619,7 @@ function renderAccount(){
     const resetOtpStep=()=>{
       otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;signupVerifyEmail="";signupOtpResendButton=null;
       if(otpLbl)otpLbl.classList.add("hide");
-      if(otpInput){otpInput.required=false;otpInput.value="";}
+      if(otpInput){otpInput.required=false;otpInput.value="";if(typeof renderOtpVisual==="function")renderOtpVisual();}
       if(emailIn)emailIn.readOnly=false;
       if($("#pwLbl"))$("#pwLbl").classList.toggle("hide",mode==="reset");
     };
@@ -2629,7 +2629,7 @@ function renderAccount(){
       if(pwIn)pwIn.value="";
       $("#pwLbl").classList.add("hide");
       if(pwIn)pwIn.required=false;
-      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";
+      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";renderOtpVisual();
       emailIn.readOnly=true;$("#fgt").classList.add("hide");backIn.classList.remove("hide");
       $("#uGo").textContent="Verify code";
       subEl.textContent="Enter the six-digit code sent to "+otpMaskedEmail+". It expires in five minutes.";
@@ -2642,7 +2642,7 @@ function renderAccount(){
         try{
           const next=await requestClientLoginOtp({action:"begin",email:otpEmail,password:otpPassword});
           if(next.status!=="otp_required")throw new Error("Could not resend the code. Please try again.");
-          otpChallengeId=next.challenge_id;otpMaskedEmail=next.masked_email||otpMaskedEmail;otpInput.value="";
+          otpChallengeId=next.challenge_id;otpMaskedEmail=next.masked_email||otpMaskedEmail;otpInput.value="";renderOtpVisual();
           msg("#uMsg","A new verification code has been sent to "+otpMaskedEmail+". ");
           $("#uMsg").appendChild(resend);resend.disabled=false;resend.textContent="Resend code";
         }catch(err){
@@ -2710,7 +2710,7 @@ function renderAccount(){
       if(!targetEmail){msg("#uMsg",text,isErr);return}
       if(pwIn){pwIn.value="";pwIn.required=false}
       $("#pwLbl").classList.add("hide");
-      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";
+      otpLbl.classList.remove("hide");otpInput.required=true;otpInput.value="";renderOtpVisual();
       emailIn.value=targetEmail;emailIn.readOnly=true;
       $("#fgt").classList.add("hide");backIn.classList.remove("hide");
       $("#uGo").textContent="Verify email";
