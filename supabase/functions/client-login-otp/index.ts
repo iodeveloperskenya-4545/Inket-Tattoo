@@ -35,94 +35,38 @@ function maskEmail(email: string): string {
   const domain = parts[1] || "";
   return (name.slice(0, 1) + "•••@" + domain);
 }
-async function smtpReadResponse(conn: Deno.Conn): Promise<string> {
-  const lines: string[] = [];
-  while (true) {
-    let line = "";
-    while (true) {
-      const one = new Uint8Array(1);
-      const n = await conn.read(one);
-      if (n === null) throw new Error("SMTP server closed the connection");
-      if (one[0] === 10) break;
-      if (one[0] !== 13) line += String.fromCharCode(one[0]);
-      if (line.length > 10000) throw new Error("SMTP response line too long");
-    }
-    lines.push(line);
-    if (line.length >= 4 && line[3] === " ") return lines.join("\n");
-    if (line.length < 4 || !/^\d{3}[- ]/.test(line)) throw new Error("Invalid SMTP response");
-  }
-}
-async function smtpCommand(conn: Deno.Conn, command: string, expected: number[]): Promise<string> {
-  await conn.write(encoder.encode(command + "\r\n"));
-  const response = await smtpReadResponse(conn);
-  const code = Number(response.split("\n").at(-1)?.slice(0, 3));
-  if (!expected.includes(code)) throw new Error("SMTP command failed (" + code + ")");
-  return response;
-}
-function base64(value: string): string { return btoa(value); }
-
-async function sendOtpEmail(to: string, code: string): Promise<void> {
-  const host = Deno.env.get("SMTP_HOST") || "smtp.gmail.com";
-  const port = Number(Deno.env.get("SMTP_PORT") || "465");
-  const username = Deno.env.get("SMTP_USER");
-  const password = Deno.env.get("SMTP_PASS");
-  const from = Deno.env.get("SMTP_FROM") || username;
-  if (!username || !password || !from) throw new Error("SMTP configuration is incomplete");
-
-  const conn = await Deno.connectTls({ hostname: host, port });
-  try {
-    const greeting = await smtpReadResponse(conn);
-    if (!greeting.startsWith("220")) throw new Error("SMTP greeting failed");
-    await smtpCommand(conn, "EHLO inket-tattoo.local", [250]);
-    await smtpCommand(conn, "AUTH LOGIN", [334]);
-    await smtpCommand(conn, base64(username), [334]);
-    await smtpCommand(conn, base64(password), [235]);
-    await smtpCommand(conn, "MAIL FROM:<" + from + ">", [250]);
-    await smtpCommand(conn, "RCPT TO:<" + to + ">", [250, 251]);
-    await smtpCommand(conn, "DATA", [354]);
-
-    const subject = "Your Inket Tattoo Studio sign-in code";
-    const textBody = "Your Inket Tattoo Studio verification code is: " + code +
-      "\r\n\r\nThis code expires in 5 minutes. If you did not try to sign in, you can ignore this email." +
-      "\r\n\r\nInket Tattoo Studio";
-    const htmlBody = '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#242321;max-width:560px">' +
-      '<h2 style="color:#A98A4D">Verify your sign-in</h2>' +
-      '<p>Use this one-time code to finish signing in to your Inket Tattoo Studio client account:</p>' +
-      '<p style="font-size:32px;letter-spacing:8px;font-weight:700;background:#F2EBDD;padding:18px 22px;border-radius:10px;display:inline-block">' +
-      code + '</p><p>This code expires in <strong>5 minutes</strong>. Never share it with anyone.</p>' +
-      '<p>If you did not try to sign in, you can safely ignore this email.</p>' +
-      '<hr style="border:0;border-top:1px solid #D8CFBC;margin:24px 0 12px">' +
-      '<p style="font-size:12px;color:#625C52">© ' + new Date().getFullYear() +
-      ' Inket Tattoo Studio. All rights reserved.</p></div>';
-    const safeText = textBody.replace(/\r?\n/g, "\r\n").replace(/^\./gm, "..");
-    const safeHtml = htmlBody.replace(/\r?\n/g, "\r\n").replace(/^\./gm, "..");
-    const message = [
-      "From: Inket Tattoo Studio <" + from + ">",
-      "To: <" + to + ">",
-      "Subject: " + subject,
-      "MIME-Version: 1.0",
-      'Content-Type: multipart/alternative; boundary="inket-otp-boundary"',
-      "",
-      "--inket-otp-boundary",
-      'Content-Type: text/plain; charset="UTF-8"',
-      "Content-Transfer-Encoding: 8bit",
-      "",
-      safeText,
-      "--inket-otp-boundary",
-      'Content-Type: text/html; charset="UTF-8"',
-      "Content-Transfer-Encoding: 8bit",
-      "",
-      safeHtml,
-      "--inket-otp-boundary--",
-      ".",
-      "",
-    ].join("\r\n");
-    await conn.write(encoder.encode(message));
-    const accepted = await smtpReadResponse(conn);
-    if (!accepted.startsWith("250")) throw new Error("SMTP did not accept the message");
-    try { await smtpCommand(conn, "QUIT", [221]); } catch { /* delivery was already accepted */ }
-  } finally {
-    conn.close();
+async function sendOtpEmail(to: string, code: string, challengeId: string): Promise<void> {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  if (!apiKey) throw new Error("Resend email service is not configured");
+  const subject = "Your Inket Tattoo Studio sign-in code";
+  const text = "Your Inket Tattoo Studio verification code is: " + code +
+    "\n\nThis code expires in 5 minutes. If you did not try to sign in, you can ignore this email." +
+    "\n\nInket Tattoo Studio\n\n© " + new Date().getFullYear() + " Inket Tattoo Studio. All rights reserved.";
+  const html = '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#242321;max-width:560px">' +
+    '<h2 style="color:#A98A4D">Verify your sign-in</h2>' +
+    '<p>Use this one-time code to finish signing in to your Inket Tattoo Studio client account:</p>' +
+    '<p style="font-size:32px;letter-spacing:8px;font-weight:700;background:#F2EBDD;padding:18px 22px;border-radius:10px;display:inline-block">' +
+    code + '</p><p>This code expires in <strong>5 minutes</strong>. Never share it with anyone.</p>' +
+    '<p>If you did not try to sign in, you can safely ignore this email.</p>' +
+    '<hr style="border:0;border-top:1px solid #D8CFBC;margin:24px 0 12px">' +
+    '<p style="font-size:12px;color:#625C52">© ' + new Date().getFullYear() +
+    ' Inket Tattoo Studio. All rights reserved.</p></div>';
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+      "Idempotency-Key": `client-login-otp/${challengeId}`,
+    },
+    body: JSON.stringify({
+      from: "Inket Tattoo Studio <info@inkettattoo.online>",
+      to: [to], subject, text, html,
+    }),
+  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    console.error("Resend login OTP request failed", response.status, detail.slice(0, 500));
+    throw new Error(`Resend rejected the sign-in email (HTTP ${response.status})`);
   }
 }
 
@@ -179,7 +123,7 @@ Deno.serve(async (req: Request) => {
     }
 
     try {
-      await sendOtpEmail(data.email, otp);
+      await sendOtpEmail(data.email, otp, data.challenge_id);
     } catch (err) {
       await supabase.rpc("client_login_otp_cancel", { p_challenge_id: data.challenge_id });
       console.error("OTP email delivery failed", err instanceof Error ? err.message : "Unknown SMTP error");
