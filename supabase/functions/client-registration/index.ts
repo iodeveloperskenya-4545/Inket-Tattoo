@@ -114,15 +114,15 @@ async function sendRegistrationCode(to: string, code: string, deliveryId: string
     ' Inket Tattoo Studio. All rights reserved.</p></div>';
   await sendResendEmail(to, subject, text, html, `client-registration/${deliveryId}`);
 }
-async function sendPasswordReset(to: string, actionLink: string, deliveryId: string): Promise<void> {
+async function sendPasswordReset(to: string, handoffUrl: string, deliveryId: string): Promise<void> {
   const subject = "Reset your Inket Tattoo Studio password";
   const text = "We received a request to reset your Inket Tattoo Studio password. Use this secure link to choose a new password:\n\n" +
-    actionLink + "\n\nIf you did not request this, ignore this email.\n\n© " +
+    handoffUrl + "\n\nIf you did not request this, ignore this email.\n\n© " +
     new Date().getFullYear() + " Inket Tattoo Studio. All rights reserved.";
   const html = '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#242321;max-width:560px">' +
     '<h2 style="color:#A98A4D">Reset your password</h2>' +
     '<p>We received a request to reset your Inket Tattoo Studio password.</p>' +
-    '<p><a href="' + htmlEscape(actionLink) + '" style="display:inline-block;background:#A98A4D;color:#0B0B0B;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">Choose a new password</a></p>' +
+    '<p><a href="' + htmlEscape(handoffUrl) + '" style="display:inline-block;background:#A98A4D;color:#0B0B0B;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">Choose a new password</a></p>' +
     '<p>If you did not request this, you can safely ignore this email.</p>' +
     '<hr style="border:0;border-top:1px solid #D8CFBC;margin:24px 0 12px">' +
     '<p style="font-size:12px;color:#625C52">© ' + new Date().getFullYear() +
@@ -272,7 +272,10 @@ Deno.serve(async (req: Request) => {
       });
       if (!error && data?.properties?.action_link) {
         try {
-          await sendPasswordReset(email, data.properties.action_link, makeId());
+          const handoffUrl = new URL(siteUrl);
+          handoffUrl.searchParams.set("flow", "reset-password");
+          handoffUrl.hash = new URLSearchParams({ handoff: data.properties.action_link }).toString();
+          await sendPasswordReset(email, handoffUrl.toString(), makeId());
         } catch (sendError) {
           console.error("Password reset email delivery failed", sendError instanceof Error ? sendError.message : "Unknown error");
           return json({ error: "We could not send the password reset email. Please try again shortly.", code: "email_delivery_failed" }, 503);
