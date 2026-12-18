@@ -5847,7 +5847,6 @@ $("#revForm").onsubmit=async e=>{
   if(drawerTrigger)drawerTrigger.addEventListener("click",openPanel);
   closeBtn.addEventListener("click",()=>closePanel(true));
   input.addEventListener("input",()=>scheduleSearch(input.value));
-  closeBtn.addEventListener("keydown",()=>{});
   backdrop.addEventListener("click",e=>{if(e.target===backdrop)closePanel(true)});
   panel.addEventListener("click",e=>{
     const suggestion=e.target.closest("[data-search-suggestion]");
