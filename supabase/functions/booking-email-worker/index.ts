@@ -69,7 +69,7 @@ function buildEmail(type: string, payload: Record<string, unknown>) {
     subject = "Your Inket Tattoo Studio booking is approved";
     heading = "Your booking has been approved";
     intro = "Good news! Your booking request has been approved. Our studio team will contact you for further communication and planning.";
-    extra = `Message from the studio:\n${String(payload.confirmation_message ?? "")}\n\nBooking details:\n${details}`;
+    extra = `Message from the studio:\n${String(payload.confirmation_message ?? "").trim() || "Our studio team will contact you for further communication and planning."}\n\nBooking details:\n${details}`;
   } else if (type === "client_declined") {
     subject = "Update on your Inket Tattoo Studio booking";
     heading = "An update on your booking request";
