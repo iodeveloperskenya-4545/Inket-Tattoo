@@ -1848,6 +1848,13 @@ body.studio .site-footer{display:none}
 <script>
 const SB_URL="https://hjfuekljjgpzdpincioj.supabase.co",SB_KEY="sb_publishable_xI7u2SltWeDafjbwQI79yw_y0TLWDCr";
 const CLIENT_OTP_URL=SB_URL+"/functions/v1/client-login-otp";
+const CLIENT_REGISTRATION_URL=SB_URL+"/functions/v1/client-registration";
+async function requestClientRegistration(payload){
+  const response=await fetch(CLIENT_REGISTRATION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){const err=new Error(data.error||"Could not complete registration. Please try again.");err.code=data.code||"request_failed";throw err;}
+  return data;
+}
 async function requestClientLoginOtp(payload){
   const response=await fetch(CLIENT_OTP_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
@@ -1858,9 +1865,10 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TIMES=["10:00","12:00","14:00","16:00"];
 const _urlP=new URLSearchParams(location.search),_hashRaw=(location.hash||"").replace(/^#/,""),_hashQ=_hashRaw.includes("?")?_hashRaw.slice(_hashRaw.indexOf("?")+1):"",_hashP=new URLSearchParams(_hashQ||_hashRaw);
+const _recoveryHandoff=(()=>{const raw=_hashP.get("handoff")||"";try{const u=new URL(raw);return u.origin===SB_URL&&u.pathname==="/auth/v1/verify"?u.toString():""}catch(e){return""}})();
 const _authType=_hashP.get("type")||_urlP.get("type")||"",_authErr=_hashP.get("error_code")||_urlP.get("error_code")||_hashP.get("error")||_urlP.get("error")||"",_authErrDesc=_hashP.get("error_description")||_urlP.get("error_description")||"";
 const SITE=location.origin+location.pathname;
-let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",poll=null,authArtRaf=0,loadSeq=0,authLoadPromise=null,authLoadUserId="",skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
+let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",poll=null,authArtRaf=0,loadSeq=0,authLoadPromise=null,authLoadUserId="",skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",resetRequested=_urlP.get("flow")==="reset-password"||_hashP.get("flow")==="reset-password"||_hashP.has("handoff"),notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
 try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const isEmailVerified=u=>Boolean(u&&u.email_confirmed_at);
 async function silentSignOut(){
@@ -2443,7 +2451,8 @@ function route(){
   closeDrawer();
   setRouteBar(true,state==="loading"?1400:360);
   const rawHash=(location.hash||"").slice(1);
-  const h=(recovering||notice)?"account":(rawHash||"home");
+  if(rawHash==="reset-password")resetRequested=true;else if(rawHash==="account"&&!recovering)resetRequested=false;
+  const h=(recovering||resetRequested||notice)?"account":(rawHash||"home");
   let styleSlug="";
   if(h==="style")styleSlug="fine-line";
   else if(h.startsWith("style/"))styleSlug=h.slice(6).toLowerCase();
@@ -2663,21 +2672,41 @@ function renderAccount(){
       +'</div></div></div>';
     return;
   }
+  if(resetRequested&&_recoveryHandoff&&!recovering){
+    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>Continue to password reset</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">Your secure reset request is ready. Continue only when you are ready to choose a new password.</p><p class="auth-sub">For your protection, opening this page does not use your one-time reset link. The link is opened only after you press the button below.</p><div class="auth-foot"><button type="button" class="btn" id="resetContinue">Continue to password reset</button><div class="auth-foot-right">'+themeSwitchHtml()+'</div></div></div></div>';
+    wireThemeSwitches(v);
+    $("#resetContinue").onclick=()=>{const b=$("#resetContinue");b.disabled=true;b.textContent="Opening secure link…";location.href=_recoveryHandoff};
+    return;
+  }
+  if(resetRequested&&!recovering&&!_recoveryHandoff){
+    const resetMessage=notice||"This password reset link could not be verified. Please return to sign in and request a fresh link.";
+    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>Reset link needs attention</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">'+esc(resetMessage)+'</p><p class="auth-sub">For your security, password reset links can only be used once. Request a fresh link if this one has expired.</p><div class="auth-foot"><button type="button" class="btn" id="resetBackSignIn">Back to sign in</button><div class="auth-foot-right">'+themeSwitchHtml()+'</div></div></div></div>';
+    wireThemeSwitches(v);
+    $("#resetBackSignIn").onclick=()=>{resetRequested=false;notice="";location.hash="account";refresh()};
+    notice="";
+    return;
+  }
   if(recovering&&user){
-    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>Choose a new password</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">Enter a fresh password with at least 8 characters to secure your Inket client account.</p><form id="pwForm" class="auth-form"><label>New password<input id="nPass" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label><button class="btn auth-submit" type="submit" id="pwGo">Save password</button><div id="pMsg" class="msg"></div></form><div class="auth-foot"><a class="btn ghost sm" href="#home">Home</a><div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
+    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>Choose a new password</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">Enter a fresh password with at least 8 characters to secure your Inket client account.</p><form id="pwForm" class="auth-form"><label>New password<input id="nPass" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label><label>Confirm new password<input id="nPassConfirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Enter the same password again"></label><button class="btn auth-submit" type="submit" id="pwGo">Save password</button><div id="pMsg" class="msg"></div></form><div class="auth-foot"><a class="btn ghost sm" href="#home">Home</a><div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
     wireThemeSwitches(v);
     $("#pwForm").onsubmit=async e=>{
       e.preventDefault();
       if(!sb)return msg("#pMsg","The sign-in service could not load. Check your connection and reload.",1);
-      const pwBtn=$("#pwGo");
+      const pwBtn=$("#pwGo"),newPassword=$("#nPass").value,confirmPassword=$("#nPassConfirm").value;
+      if(newPassword.length<8||newPassword.length>72){return msg("#pMsg","Password must be between 8 and 72 characters.",1)}
+      if(newPassword!==confirmPassword){return msg("#pMsg","The passwords do not match. Please check both fields.",1)}
       setBtnLoader(pwBtn,"ring","Updating password…");
       try{
-        const r=await sb.auth.updateUser({password:$("#nPass").value});
+        const r=await sb.auth.updateUser({password:newPassword});
         if(r.error){clearBtnLoader(pwBtn,"Save password");return msg("#pMsg",r.error.message,1)}
-        recovering=false;history.replaceState(null,"",SITE+"#account");await load();location.hash="account";msg("#dMsg","Password updated.");
+        await silentSignOut();
+        recovering=false;resetRequested=false;
+        history.replaceState(null,"",SITE+"#account");
+        clearAuthState("Your password has been updated successfully. Please sign in with your new password and complete the separate email login code.");
+        refresh();
       }catch(err){
         clearBtnLoader(pwBtn,"Save password");
-        msg("#pMsg","Network error while updating password. Please try again.",1);
+        msg("#pMsg",err.message||"Network error while updating your password. Please try again.",1);
       }
     };
     return;
@@ -2887,9 +2916,9 @@ function renderAccount(){
 
     }
 
-    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null,signupVerifyEmail="",signupOtpResendButton=null;
+    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null,signupVerifyEmail="",signupOtpResendButton=null,signupChallengeId="",signupPassword="";
     const resetOtpStep=()=>{
-      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;signupVerifyEmail="";signupOtpResendButton=null;
+      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;signupVerifyEmail="";signupOtpResendButton=null;signupChallengeId="";signupPassword="";
       if(otpLbl)otpLbl.classList.add("hide");
       if(otpInput){otpInput.required=false;otpInput.value="";if(typeof renderOtpVisual==="function")renderOtpVisual();}
       if(emailIn)emailIn.readOnly=false;
@@ -2977,8 +3006,8 @@ function renderAccount(){
     runAuthArt();
     $("#fgt").onclick=()=>{mode="reset";clearCreds();paint();if(emailIn)emailIn.focus()};
     backIn.onclick=()=>{mode="in";clearCreds();paint();if(emailIn)emailIn.focus()};
-    const showVerifyMsg=(text,targetEmail,isErr)=>{
-      resetOtpStep();signupVerifyEmail=targetEmail||"";
+    const showVerifyMsg=(text,targetEmail,isErr,challengeId,password)=>{
+      resetOtpStep();signupVerifyEmail=targetEmail||"";signupChallengeId=challengeId||"";signupPassword=password||"";
       if(!targetEmail){msg("#uMsg",text,isErr);return}
       if(pwIn){pwIn.value="";pwIn.required=false}
       $("#pwLbl").classList.add("hide");
@@ -2994,8 +3023,8 @@ function renderAccount(){
         if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
         b.disabled=true;b.textContent="Sending…";
         try{
-          const x=await sb.auth.resend({type:"signup",email:targetEmail,options:{emailRedirectTo:SITE}});
-          if(x.error)throw x.error;
+          const x=await requestClientRegistration({action:"resend",challenge_id:signupChallengeId});
+          if(x.status!=="otp_required")throw new Error("Could not resend the verification code. Please try again.");
           msg("#uMsg","A new six-digit confirmation code has been sent to "+targetEmail+". ");
         }catch(err){msg("#uMsg",err.message||"Could not resend the confirmation code. Please try again.",1)}
         $("#uMsg").appendChild(b);b.disabled=false;b.textContent="Resend code";
@@ -3014,14 +3043,22 @@ function renderAccount(){
         if(!/^[0-9]{6}$/.test(code))return msg("#uMsg","Enter the six-digit confirmation code sent to your email.",1);
         setBtnLoader(uBtn,"ring","Verifying email…");
         try{
-          const result=await sb.auth.verifyOtp({email:signupVerifyEmail,token:code,type:"email"});
-          if(result.error)throw result.error;
-          const verified=result.data&&(result.data.user||(result.data.session&&result.data.session.user));
-          if(!verified||!isEmailVerified(verified))throw new Error("The code was accepted, but your email is not yet confirmed. Please request a new code.");
-          await playOtpSuccess();signupVerifyEmail="";clearCreds();await load();
-          if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
+          const email=signupVerifyEmail,password=signupPassword;
+          const result=await requestClientRegistration({action:"verify",challenge_id:signupChallengeId,code});
+          if(result.status!=="verified")throw new Error("Could not verify your email. Please try again.");
+          await playOtpSuccess();signupVerifyEmail="";signupChallengeId="";signupPassword="";
+          try{
+            const login=await requestClientLoginOtp({action:"begin",email,password});
+            if(login.status!=="otp_required")throw new Error("Email verified. Please sign in to receive your separate login code.");
+            showOtpStep(login,email,password);
+            if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Verify code");
+          }catch(loginErr){
+            resetOtpStep();mode="in";paint();emailIn.value=email;
+            msg("#uMsg","Email verified and your account is created. Please sign in to receive your separate login code.");
+            if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
+          }
         }catch(err){
-          clearBtnLoader(uBtn,"Verify email");if(err.code==="invalid_otp"){showOtpInvalid();}else{msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);}
+          clearBtnLoader(uBtn,"Verify email");if(err.code==="invalid_otp"||err.code==="invalid_code"){showOtpInvalid();}else{msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);}
           if(signupOtpResendButton)$("#uMsg").appendChild(signupOtpResendButton);
         }
         return;
@@ -3070,30 +3107,19 @@ function renderAccount(){
       setBtnLoader(uBtn,mode==="up"?"cradle":"ring",mode==="up"?"Creating account…":mode==="reset"?"Sending link…":"Signing in…");
       try{
         if(mode==="reset"){
-          const x=await sb.auth.resetPasswordForEmail(c.email,{redirectTo:SITE});
+          const x=await requestClientRegistration({action:"password_reset",email:c.email});
           clearBtnLoader(uBtn,idleTxt);
           if(x.error)return msg("#uMsg",x.error.message,1);
           clearCreds();
-          return msg("#uMsg","If that email has an account, we have sent a link to reset the password.");
+          return msg("#uMsg","If that email has an account, we have sent a password reset link.");
         }
         if(mode==="up"){
-          const r=await sb.auth.signUp({email:c.email,password:c.password,options:{emailRedirectTo:SITE}});
+          const r=await requestClientRegistration({action:"begin",email:c.email,password:c.password});
           clearBtnLoader(uBtn,idleTxt);
           if(r.error)return msg("#uMsg",r.error.message,1);
-          const created=r.data&&r.data.user;
-          if(created&&Array.isArray(created.identities)&&created.identities.length===0){
-            if(pwIn)pwIn.value="";
-            resetEye();
-            return msg("#uMsg","An account for "+c.email+" already exists. Please sign in or use Forgot password? to reset it.",1);
-          }
-          if(!r.data||!r.data.session||!isEmailVerified(created)){
-            if(r.data&&r.data.session)await silentSignOut();
-            clearCreds();
-            showVerifyMsg("Account created! We sent a six-digit verification code to "+c.email+". Enter it here to confirm your email before signing in.",c.email,false);
-            return;
-          }
+          if(r.status!=="otp_required"||!r.challenge_id)return msg("#uMsg","Could not start registration. Please try again.",1);
           clearCreds();
-          await load();
+          showVerifyMsg("We sent a six-digit verification code to "+c.email+". Your account will only be created after you verify this code.",c.email,false,r.challenge_id,c.password);
           return;
         }
         // Verify client credentials and issue the client OTP before requesting an Auth session.
@@ -3813,7 +3839,7 @@ function renderMineBookings(){
       });
       if(dNode)row.querySelector(".mine-meta").appendChild(dNode);
     }
-    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel";twoStep(c,"Tap to confirm",async()=>{if(!user||!isEmailVerified(user))return;const u=await sb.from("bookings").update({status:"cancelled"}).eq("id",it.id);if(!u.error){setMineBanner("Booking cancelled.");loadMine()}else{setMineBanner(u.error.message||"Could not cancel booking.",1)}});row.lastChild.appendChild(c)}
+    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel";c.onclick=async()=>{if(!user||!isEmailVerified(user)||c.disabled)return;c.disabled=true;c.textContent="Removing…";try{const u=await sb.from("bookings").delete().eq("id",it.id).eq("client_id",user.id).select("id").maybeSingle();if(u.error)throw u.error;if(!u.data)throw new Error("This booking could not be found or removed.");setMineBanner("Booking removed. Please contact the studio at inkettattooo@gmail.com with your preferred date and time or tattoo plan.");loadMine()}catch(err){setMineBanner(err.message||"Could not remove booking. Please try again.",1);c.disabled=false;c.textContent="Cancel"}};row.lastChild.appendChild(c)}
     box.appendChild(row);
   });
 }
@@ -4169,6 +4195,17 @@ function buildStudio(){
     +'<div id="stUpdateErr" class="msg"></div>'
     +'<div class="st-decline-act"><button type="button" class="btn ghost sm" id="stUpdateCancel">Cancel</button><button type="submit" class="btn sm" id="stUpdateConfirm">Send Change Request</button></div>'
     +'</form>'
+    +'</div>'
+    +'<div id="stConfirmWrap" class="st-decline-wrap hide" role="dialog" aria-modal="true" aria-labelledby="stConfirmTitle">'
+    +'<div class="st-decline-bg" id="stConfirmBg"></div>'
+    +'<form class="st-decline-card" id="stConfirmForm" novalidate>'
+    +'<div class="st-decline-top"><h3 id="stConfirmTitle">Confirm Booking</h3><button type="button" class="sp-close" id="stConfirmClose" aria-label="Close confirmation dialog">✕</button></div>'
+    +'<div class="st-decline-meta" id="stConfirmMeta"></div>'
+    +'<label>Message to Client<span class="reg-req" aria-hidden="true">*</span><textarea id="stConfirmMessage" rows="4" required maxlength="2000" placeholder="Write the studio instructions or information the client should receive…"></textarea></label>'
+    +'<p class="st-upd-bar">This message will be included in the booking approval email. The studio will also contact the client for further planning.</p>'
+    +'<div id="stConfirmErr" class="msg"></div>'
+    +'<div class="st-decline-act"><button type="button" class="btn ghost sm" id="stConfirmCancel">Cancel</button><button type="submit" class="btn sm" id="stConfirmSubmit">Confirm &amp; Email Client</button></div>'
+    +'</form>'
     +'</div>';
   $("#kpiPendingCard").onclick=()=>{tab="pending";switchStTab("bookings");drawStudio()};
   $("#kpiConfirmedCard").onclick=()=>{tab="confirmed";switchStTab("bookings");drawStudio()};
@@ -4196,6 +4233,10 @@ function buildStudio(){
     if(el){el.addEventListener("input",syncUpdateDiff);el.addEventListener("change",syncUpdateDiff)}
   });
   $("#stUpdateForm").onsubmit=submitUpdateDialog;
+  $("#stConfirmBg").onclick=closeConfirmDialog;
+  $("#stConfirmClose").onclick=closeConfirmDialog;
+  $("#stConfirmCancel").onclick=closeConfirmDialog;
+  $("#stConfirmForm").onsubmit=submitConfirmDialog;
   drawStMain();buildGalleryAdmin();buildSiteAdmin();drawGalAdmin();drawSiteAdmin();updateStudioStats();
 }
 async function loadStudio(){
@@ -4339,7 +4380,7 @@ function drawStudioList(){
       r.lastChild.appendChild(b);
     };
     if(it.status==="pending"){
-      act("Confirm",async b=>{msg("#stActionMsg","");b.disabled=true;b.textContent="Saving…";await setStatus(id,"confirmed")});
+      act("Confirm",()=>{msg("#stActionMsg","");openConfirmDialog(item)});
       act("Decline",()=>{msg("#stActionMsg","");openDeclineDialog(item)},1);
     }else if(it.status==="confirmed"){
       act("Update",()=>{msg("#stActionMsg","");openUpdateDialog(item)},1);
@@ -4347,7 +4388,7 @@ function drawStudioList(){
     box.appendChild(r);
   });
 }
-let pendingDeclineItem=null,pendingUpdateItem=null,updateMode="changes",updatingBooking=false;
+let pendingDeclineItem=null,pendingUpdateItem=null,pendingConfirmItem=null,updateMode="changes",updatingBooking=false;
 function openDeclineDialog(item){
   if(!staff||!user||!isEmailVerified(user)||!item)return;
   pendingDeclineItem=item;
@@ -4376,6 +4417,40 @@ function closeDeclineDialog(){
   const wrap=$("#stDeclineWrap");
   if(wrap)wrap.classList.add("hide");
   if(window.setBgScrollLock)window.setBgScrollLock("stDecline",false);
+}
+function openConfirmDialog(item){
+  if(!staff||!user||!isEmailVerified(user)||!item)return;
+  pendingConfirmItem=item;
+  const meta=$("#stConfirmMeta");
+  meta.innerHTML='<b>'+esc(item.name)+'</b>'+(item.email?' · '+esc(item.email):'')+(item.phone?' · '+esc(item.phone):'')+' · Ref '+esc(shortBookingRef(item.id))+'<br>'+esc(fmt(item.it.date))+' at '+esc(item.it.time)+' · '+esc(item.it.type)+' ('+esc(item.it.size)+') · '+esc(item.it.place);
+  $("#stConfirmMessage").value="";
+  msg("#stConfirmErr","");
+  $("#stConfirmWrap").classList.remove("hide");
+  if(window.setBgScrollLock)window.setBgScrollLock("stConfirm",true);
+  setTimeout(()=>$("#stConfirmMessage").focus(),40);
+}
+function closeConfirmDialog(){
+  pendingConfirmItem=null;
+  const wrap=$("#stConfirmWrap");
+  if(wrap)wrap.classList.add("hide");
+  if(window.setBgScrollLock)window.setBgScrollLock("stConfirm",false);
+}
+async function submitConfirmDialog(e){
+  e.preventDefault();
+  if(!staff||!user||!isEmailVerified(user)||!pendingConfirmItem)return;
+  const message=$("#stConfirmMessage").value.trim();
+  if(!message)return msg("#stConfirmErr","Please write the instructions or information for the client.",1);
+  const btn=$("#stConfirmSubmit"),orig=btn?btn.textContent:"Confirm & Email Client";
+  setBtnLoader(btn,"ring","Confirming…");
+  msg("#stConfirmErr","");
+  try{
+    const ok=await setStatus(pendingConfirmItem.id,"confirmed",message);
+    clearBtnLoader(btn,orig);
+    if(ok)closeConfirmDialog();else msg("#stConfirmErr","Could not confirm this booking. Please review the error and try again.",1);
+  }catch(_err){
+    clearBtnLoader(btn,orig);
+    msg("#stConfirmErr","Network error while confirming the booking. Please try again.",1);
+  }
 }
 async function submitDeclineDialog(e){
   e.preventDefault();
@@ -4634,16 +4709,19 @@ async function submitUpdateDialog(e){
   }
 }
 
-async function setStatus(id,st){
-  if(!staff||!user||!isEmailVerified(user))return;
-  const r=await sb.from("bookings").update({status:st}).eq("id",id);
+async function setStatus(id,st,confirmationMessage){
+  if(!staff||!user||!isEmailVerified(user))return false;
+  const updates={status:st};
+  if(st==="confirmed")updates.confirmation_message=String(confirmationMessage||"").trim();
+  const r=await sb.from("bookings").update(updates).eq("id",id);
   if(r.error){
     msg("#stActionMsg",r.error.message||"Could not update booking status. Please try again.",1);
     await loadStudio();
-    return;
+    return false;
   }
   await loadStudio();
-  if(st==="confirmed")msg("#stActionMsg","Booking confirmed successfully.");
+  if(st==="confirmed")msg("#stActionMsg","Booking confirmed and the client approval email has been queued.");
+  return true;
 }
 const CONTACT={whatsapp:"",email:"inkettattooo@gmail.com",phone:""}; /* fill in: whatsapp as digits with country code, e.g. 2547XXXXXXXX */
 (function(){const fy=$("#fYear");if(fy)fy.textContent=String(new Date().getFullYear());

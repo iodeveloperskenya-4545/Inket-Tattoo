@@ -1,2 +1,11 @@
 [functions.booking-emails]
 verify_jwt = false
+
+[functions.booking-email-worker]
+verify_jwt = false
+
+[functions.client-login-otp]
+verify_jwt = false
+
+[functions.client-registration]
+verify_jwt = false
