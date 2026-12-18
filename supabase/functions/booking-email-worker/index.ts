@@ -133,12 +133,12 @@ function buildEmail(type: string, payload: Record<string, unknown>) {
     subject = "Your Inket Tattoo Studio booking has been cancelled";
     heading = "Your booking has been removed";
     intro = "Your booking was cancelled and removed from the studio booking system.";
-    extra = `Please contact Inket Tattoo Studio at inkettattooo@gmail.com with your preferred date and time or your tattoo plan. Our team will discuss the next steps with you.\\n\\nPrevious booking details:\\n${details}`;
+    extra = `Please contact Inket Tattoo Studio at inkettattooo@gmail.com with your preferred date and time or your tattoo plan. Our team will discuss the next steps with you.\n\nPrevious booking details:\n${details}`;
   } else if (type === "admin_client_cancelled") {
     subject = "Client cancelled a tattoo booking";
     heading = "A client cancelled their booking";
     intro = "A client cancelled their booking. The booking has been deleted from the active booking list.";
-    extra = `Client and deleted booking details:\\n${details}`;
+    extra = `Client and deleted booking details:\n${details}`;
   } else if (type === "admin_change_request_declined") {
     subject = "Client declined booking change request — booking deleted";
     heading = "A client declined a booking change request";
