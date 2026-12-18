@@ -1080,6 +1080,17 @@ textarea{min-height:92px;resize:vertical}
 .search-panel-suggestions{display:flex;flex-wrap:wrap;gap:9px}
 .search-panel-suggestions button{min-height:36px;padding:0 14px;border:1px solid rgba(217,199,158,.34);border-radius:99px;background:rgba(247,243,233,.035);color:#F7F3E9;font:500 12px/1 var(--fb);cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
 .search-panel-suggestions button:hover,.search-panel-suggestions button:focus-visible{border-color:#D9C79E;background:rgba(169,138,77,.16);color:#F7F3E9;transform:translateY(-1px)}
+.search-panel-suggestions[hidden]{display:none}
+.search-panel-results{display:grid;gap:8px;max-height:min(44vh,390px);overflow:auto;margin-top:14px}
+.search-result{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;padding:13px 15px;border:1px solid rgba(217,199,158,.2);border-radius:13px;background:rgba(247,243,233,.035);color:#F7F3E9;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease}
+.search-result:hover,.search-result:focus-visible{border-color:rgba(217,199,158,.72);background:rgba(169,138,77,.12);outline:none}
+.search-result-copy{display:grid;gap:5px;min-width:0}
+.search-result-title{font:600 14px/1.35 var(--fb);color:#F7F3E9}
+.search-result-description{font:400 12px/1.5 var(--fb);color:rgba(247,243,233,.7)}
+.search-result-meta{display:flex;align-items:center;gap:10px;flex:none;color:#D9C79E;font:500 10px/1.3 var(--fb);white-space:nowrap}
+.search-result-meta b{font-size:17px;font-weight:400}
+.search-panel-empty{margin:4px 2px 0;color:rgba(247,243,233,.72);font:400 13px/1.5 var(--fb)}
+
 .search-panel-backdrop.is-open .search-panel-brand,.search-panel-backdrop.is-open .search-panel-field,.search-panel-backdrop.is-open .search-panel-hint,.search-panel-backdrop.is-open .search-panel-suggestions{animation:searchPanelContentIn .42s cubic-bezier(.19,1,.22,1) .13s both}
 .search-panel-backdrop.is-open .search-panel-field{animation-delay:.17s}
 .search-panel-backdrop.is-open .search-panel-hint{animation-delay:.21s}
@@ -1697,7 +1708,7 @@ body.studio .site-footer{display:none}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="searchPanelInput" type="search" placeholder="Search Inket..." autocomplete="off" aria-label="Search Inket">
     </label>
-    <p class="search-panel-hint">Popular searches</p>
+    <p class="search-panel-hint" id="searchPanelHint">Popular searches</p>
     <div class="search-panel-suggestions" aria-label="Popular search suggestions">
       <button type="button" data-search-suggestion="Tribal Tattoos">Tribal Tattoos</button>
       <button type="button" data-search-suggestion="Realism">Realism</button>
@@ -1705,6 +1716,7 @@ body.studio .site-footer{display:none}
       <button type="button" data-search-suggestion="Minimalist">Minimalist</button>
       <button type="button" data-search-suggestion="Black &amp; Grey">Black &amp; Grey</button>
     </div>
+    <div id="searchPanelResults" class="search-panel-results" role="listbox" aria-label="Search results" aria-live="polite"></div>
   </section>
 </div>
 
@@ -2383,7 +2395,7 @@ function route(){
   }
   document.body.classList.toggle("studio",view==="studio"&&canStudio);
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hide",v.dataset.v!==view));
-  const ah=view==="style"?"#styles":((view==="home"||view==="mine"||view==="studio")?("#"+(["work","styles","sizes","reviews","book","mine","studio","home"].includes(h)?h:"home")):"");
+  const ah=view==="style"?"#styles":((view==="home"||view==="mine"||view==="studio")?("#"+(["work","styles","sizes","reviews","visit","book","mine","studio","home"].includes(h)?h:"home")):"");
   document.querySelectorAll("#list a,.nav-drawer-links a").forEach(a=>{const on=Boolean(ah)&&a.getAttribute("href")===ah;a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(window.syncNavGoo)window.syncNavGoo(true);
   clearInterval(poll);
@@ -2409,7 +2421,7 @@ function route(){
       }
     }
   }
-  if(["work","styles","sizes","reviews","book"].includes(h)){const e=document.getElementById(h);e&&e.scrollIntoView()}else window.scrollTo(0,0);
+  if(["work","styles","sizes","reviews","visit","book"].includes(h)){const e=document.getElementById(h);e&&e.scrollIntoView()}else window.scrollTo(0,0);
 }
 if(sb){loadPublic();route();load();sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_OUT"&&skipNextSignOut>0){skipNextSignOut--;return}if(ev==="PASSWORD_RECOVERY")recovering=true;if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="PASSWORD_RECOVERY"||ev==="USER_UPDATED"||ev==="TOKEN_REFRESHED")setTimeout(()=>load(session&&session.user?session.user:null),0)})}else{state="guest";route()}
 window.addEventListener("hashchange",route);
@@ -5748,19 +5760,64 @@ $("#revForm").onsubmit=async e=>{
   }
 })();
 
-/* ---- Inket centered search panel interaction (visual UI only; no search backend) ---- */
+/* ---- Inket public search: one shared panel + database-backed search flow ---- */
 (function(){
   const trigger=document.getElementById("glassSearchBtn");
+  const drawerTrigger=document.getElementById("drawerSearchBtn");
   const backdrop=document.getElementById("searchPanelBackdrop");
   const panel=document.querySelector(".search-panel");
   const input=document.getElementById("searchPanelInput");
   const closeBtn=document.getElementById("searchPanelClose");
-  if(!trigger||!backdrop||!panel||!input||!closeBtn)return;
-  let closeTimer=0;
-  let previousFocus=null;
+  const hint=document.getElementById("searchPanelHint");
+  const suggestions=panel&&panel.querySelector(".search-panel-suggestions");
+  const results=document.getElementById("searchPanelResults");
+  if(!trigger||!backdrop||!panel||!input||!closeBtn||!hint||!suggestions||!results)return;
+  let closeTimer=0,searchTimer=0,requestToken=0,previousFocus=null;
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const categoryLabels={style:"Tattoo style",booking:"Booking",studio:"Studio",hours:"Opening hours",contact:"Contact",pricing:"Pricing"};
 
-  const drawerTrigger=document.getElementById("drawerSearchBtn");
+  function showPopular(){
+    hint.textContent="Popular searches";
+    suggestions.hidden=false;
+    results.innerHTML="";
+  }
+  function renderResults(rows){
+    if(!rows.length){
+      results.innerHTML='<p class="search-panel-empty">No matching information found. Try another search.</p>';
+      return;
+    }
+    results.innerHTML=rows.map(row=>{
+      const category=categoryLabels[row.category]||"Inket information";
+      return '<button type="button" class="search-result" data-search-target="'+esc(row.target||"")+'">'
+        +'<span class="search-result-copy"><span class="search-result-title">'+esc(row.title||"")+'</span>'
+        +'<span class="search-result-description">'+esc(row.description||"")+'</span></span>'
+        +'<span class="search-result-meta"><span>'+esc(category)+'</span><b aria-hidden="true">→</b></span></button>';
+    }).join("");
+  }
+  function scheduleSearch(value){
+    const query=String(value||"").trim();
+    const token=++requestToken;
+    window.clearTimeout(searchTimer);
+    if(query.length<2){showPopular();return}
+    suggestions.hidden=true;
+    hint.textContent="Searching Inket…";
+    results.innerHTML="";
+    searchTimer=window.setTimeout(async()=>{
+      if(!sb){if(token===requestToken){hint.textContent="Search unavailable";results.innerHTML='<p class="search-panel-empty">Please try again shortly.</p>'}return}
+      try{
+        const {data,error}=await sb.rpc("search_public_content",{p_query:query,p_limit:10});
+        if(token!==requestToken)return;
+        if(error)throw error;
+        hint.textContent="Search results";
+        renderResults(Array.isArray(data)?data:[]);
+      }catch(error){
+        if(token!==requestToken)return;
+        hint.textContent="Search unavailable";
+        results.innerHTML='<p class="search-panel-empty">We could not load results. Please try again.</p>';
+        console.error("Public search failed:",error);
+      }
+    },180);
+  }
   function openPanel(e){
     if(backdrop.classList.contains("is-open"))return;
     const openedFromDrawer=e&&e.currentTarget===drawerTrigger;
@@ -5773,8 +5830,8 @@ $("#revForm").onsubmit=async e=>{
     if(window.setBgScrollLock)window.setBgScrollLock("searchPanel",true);
     window.clearTimeout(closeTimer);
     window.setTimeout(()=>input.focus({preventScroll:true}),reduce?0:180);
+    if(input.value.trim().length>=2)scheduleSearch(input.value);
   }
-
   function closePanel(restoreFocus=true){
     if(!backdrop.classList.contains("is-open"))return;
     backdrop.classList.remove("is-open");
@@ -5786,22 +5843,31 @@ $("#revForm").onsubmit=async e=>{
       if(restoreFocus&&previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus({preventScroll:true});
     },reduce?0:430);
   }
-
   trigger.addEventListener("click",openPanel);
   if(drawerTrigger)drawerTrigger.addEventListener("click",openPanel);
   closeBtn.addEventListener("click",()=>closePanel(true));
+  input.addEventListener("input",()=>scheduleSearch(input.value));
   backdrop.addEventListener("click",e=>{if(e.target===backdrop)closePanel(true)});
   panel.addEventListener("click",e=>{
     const suggestion=e.target.closest("[data-search-suggestion]");
-    if(!suggestion)return;
-    input.value=suggestion.dataset.searchSuggestion||"";
-    input.focus();
+    if(suggestion){
+      input.value=suggestion.dataset.searchSuggestion||"";
+      input.focus();
+      scheduleSearch(input.value);
+      return;
+    }
+    const result=e.target.closest("[data-search-target]");
+    if(!result)return;
+    const target=result.dataset.searchTarget||"";
+    closePanel(false);
+    if(target.startsWith("style:"))location.hash="style/"+target.slice(6);
+    else if(target.startsWith("#"))location.hash=target.slice(1);
   });
   document.addEventListener("keydown",e=>{
     if(!backdrop.classList.contains("is-open"))return;
     if(e.key==="Escape"){e.preventDefault();closePanel(true);return}
     if(e.key==="Tab"){
-      const focusable=[closeBtn,input,...panel.querySelectorAll("button[data-search-suggestion]")];
+      const focusable=[closeBtn,input,...panel.querySelectorAll("button[data-search-suggestion],button[data-search-target]")];
       const first=focusable[0],last=focusable[focusable.length-1];
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
