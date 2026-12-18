@@ -1,4 +1,6 @@
--- Preserve client cancellation notifications when the client removes their booking.
+-- Preserve client cancellation notifications and admin-written approval instructions.
+alter table public.bookings add column if not exists confirmation_message text;
+
 alter table public.booking_email_outbox
   drop constraint if exists booking_email_outbox_notification_type_check;
 
@@ -95,7 +97,8 @@ begin
     'town', new.town,
     'booking_date', new.booking_date,
     'booking_time', new.booking_time,
-    'notes', new.notes
+    'notes', new.notes,
+    'confirmation_message', new.confirmation_message
   );
 
   if tg_op = 'INSERT' then
