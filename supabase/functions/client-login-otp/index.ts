@@ -126,7 +126,7 @@ Deno.serve(async (req: Request) => {
       await sendOtpEmail(data.email, otp, data.challenge_id);
     } catch (err) {
       await supabase.rpc("client_login_otp_cancel", { p_challenge_id: data.challenge_id });
-      console.error("OTP email delivery failed", err instanceof Error ? err.message : "Unknown SMTP error");
+      console.error("OTP email delivery failed", err instanceof Error ? err.message : "Unknown email delivery error");
       return json({ error: "We could not send the verification email. Please try again shortly.", code: "email_delivery_failed" }, 503);
     }
     return json({
