@@ -4424,7 +4424,7 @@ async function submitConfirmDialog(e){
   try{
     const ok=await setStatus(pendingConfirmItem.id,"confirmed",message);
     clearBtnLoader(btn,orig);
-    if(ok)closeConfirmDialog();
+    if(ok)closeConfirmDialog();else msg("#stConfirmErr","Could not confirm this booking. Please review the error and try again.",1);
   }catch(_err){
     clearBtnLoader(btn,orig);
     msg("#stConfirmErr","Network error while confirming the booking. Please try again.",1);
