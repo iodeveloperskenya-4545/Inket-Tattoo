@@ -1,18 +1,3 @@
--- Keep public site details synchronized for visitors with an open page.
-do $$
-begin
-  if not exists (
-    select 1
-    from pg_publication_tables
-    where pubname = 'supabase_realtime'
-      and schemaname = 'public'
-      and tablename = 'site_settings'
-  ) then
-    alter publication supabase_realtime add table public.site_settings;
-  end if;
-end
-$$;
-
 -- Cover the two foreign keys identified by the Supabase performance advisor.
 create index if not exists booking_change_requests_accepted_by_idx
   on public.booking_change_requests (accepted_by)
