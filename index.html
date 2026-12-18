@@ -5660,10 +5660,17 @@ $("#revForm").onsubmit=async e=>{
     }
   }
 
-  let positionAnimating=false;
+  let positionAnimation=null;
   function moveButton(toNav){
-    if(positionAnimating)return;
+    /* FLIP animation: measure the button's current visual box, move it into
+       its final flex slot, then animate from the old box to the exact new box.
+       This avoids fixed-position offsets and end-of-animation snapping. */
     const from=btn.getBoundingClientRect();
+    if(positionAnimation){
+      positionAnimation.cancel();
+      positionAnimation=null;
+    }
+
     if(toNav){
       btn.classList.add("is-nav-position");
       if(acctBtn&&acctBtn.parentNode===navAct)navAct.insertBefore(btn,acctBtn);
@@ -5676,35 +5683,37 @@ $("#revForm").onsubmit=async e=>{
       btn.classList.remove("is-nav-position");
       if(originalParent)originalParent.insertBefore(btn,originalNextSibling&&originalNextSibling.parentNode===originalParent?originalNextSibling:null);
     }
+
     const to=btn.getBoundingClientRect();
-    if(reduce||!from.width||!to.width){
+    if(reduce||!from.width||!from.height||!to.width||!to.height){
       if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
       return;
     }
-    positionAnimating=true;
-    const dx=from.left-to.left,dy=from.top-to.top;
-    btn.style.setProperty("position","fixed","important");
-    btn.style.setProperty("left",from.left+"px","important");
-    btn.style.setProperty("top",from.top+"px","important");
-    btn.style.setProperty("right","auto","important");
-    btn.style.setProperty("bottom","auto","important");
-    btn.style.setProperty("width",from.width+"px","important");
-    btn.style.setProperty("margin","0","important");
-    btn.style.setProperty("z-index","80","important");
-    btn.style.setProperty("transition","none","important");
-    btn.style.setProperty("transform","translate(0,0)","important");
-    btn.classList.add("is-visible");
-    requestAnimationFrame(()=>{
-      requestAnimationFrame(()=>{
-        btn.style.setProperty("transition","transform 620ms cubic-bezier(.22,.8,.24,1)","important");
-        btn.style.setProperty("transform","translate("+(-dx)+"px,"+(-dy)+"px)","important");
-        window.setTimeout(()=>{
-          for(const prop of ["position","left","top","right","bottom","width","margin","z-index","transition","transform"])btn.style.removeProperty(prop);
-          positionAnimating=false;
-          if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
-        },660);
-      });
-    });
+
+    const dx=from.left-to.left;
+    const dy=from.top-to.top;
+    const sx=from.width/to.width;
+    const sy=from.height/to.height;
+    if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<0.01&&Math.abs(sy-1)<0.01){
+      if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
+      return;
+    }
+
+    if(typeof btn.animate==="function"){
+      positionAnimation=btn.animate([
+        {transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")",transformOrigin:"top left"},
+        {transform:"translate(0,0) scale(1,1)",transformOrigin:"top left"}
+      ],{duration:620,easing:"cubic-bezier(.22,.8,.24,1)",fill:"both"});
+      positionAnimation.onfinish=()=>{
+        if(positionAnimation){
+          positionAnimation.cancel();
+          positionAnimation=null;
+        }
+        if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
+      };
+    }else if(!toNav&&ready&&!hasBlockingOverlay()){
+      enterSearch();
+    }
   }
 
   function syncPosition(){
