@@ -6,9 +6,6 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const encoder = new TextEncoder();
-const decoder = new TextDecoder();
-
 function htmlEscape(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -33,38 +30,6 @@ function formatDetails(payload: Record<string, unknown>): string {
   ];
   return fields.filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== "")
     .map(([label, value]) => `${label}: ${String(value)}`).join("\n");
-}
-
-async function smtpReadResponse(conn: Deno.Conn): Promise<string> {
-  let response = "";
-  while (true) {
-    let line = "";
-    while (true) {
-      const one = new Uint8Array(1);
-      const n = await conn.read(one);
-      if (n === null) throw new Error("SMTP server closed the connection");
-      if (one[0] === 10) break;
-      if (one[0] !== 13) line += String.fromCharCode(one[0]);
-      if (line.length > 10000) throw new Error("SMTP response line too long");
-    }
-    response += (response ? "\n" : "") + line;
-    if (line.length >= 4 && line[3] === " ") return response;
-    if (line.length < 4 || !/^\d{3}[- ]/.test(line)) throw new Error("Invalid SMTP response: " + line);
-  }
-}
-
-async function smtpCommand(conn: Deno.Conn, command: string, expected: number[]): Promise<string> {
-  await conn.write(encoder.encode(command + "\r\n"));
-  const response = await smtpReadResponse(conn);
-  const code = Number(response.slice(-response.split("\n").at(-1)!.length, -response.split("\n").at(-1)!.length + 3));
-  const finalLine = response.split("\n").at(-1) ?? response;
-  const finalCode = Number(finalLine.slice(0, 3));
-  if (!expected.includes(finalCode)) throw new Error(`SMTP command failed (${finalCode}): ${response}`);
-  return response;
-}
-
-function base64(value: string): string {
-  return btoa(value);
 }
 
 async function sendResendEmail(to: string, subject: string, textBody: string, htmlBody: string, idempotencyKey: string): Promise<void> {
