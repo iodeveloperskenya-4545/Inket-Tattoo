@@ -5660,11 +5660,11 @@ $("#revForm").onsubmit=async e=>{
     }
   }
 
-  function syncPosition(){
-    const shouldUseNav=(window.scrollY||0)>120;
-    if(shouldUseNav===navPosition)return;
-    navPosition=shouldUseNav;
-    if(navPosition&&navAct){
+  let positionAnimating=false;
+  function moveButton(toNav){
+    if(positionAnimating)return;
+    const from=btn.getBoundingClientRect();
+    if(toNav){
       btn.classList.add("is-nav-position");
       if(acctBtn&&acctBtn.parentNode===navAct)navAct.insertBefore(btn,acctBtn);
       else navAct.appendChild(btn);
@@ -5675,8 +5675,43 @@ $("#revForm").onsubmit=async e=>{
     }else{
       btn.classList.remove("is-nav-position");
       if(originalParent)originalParent.insertBefore(btn,originalNextSibling&&originalNextSibling.parentNode===originalParent?originalNextSibling:null);
-      if(ready&&!hasBlockingOverlay())enterSearch();
     }
+    const to=btn.getBoundingClientRect();
+    if(reduce||!from.width||!to.width){
+      if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
+      return;
+    }
+    positionAnimating=true;
+    const dx=from.left-to.left,dy=from.top-to.top;
+    btn.style.setProperty("position","fixed","important");
+    btn.style.setProperty("left",from.left+"px","important");
+    btn.style.setProperty("top",from.top+"px","important");
+    btn.style.setProperty("right","auto","important");
+    btn.style.setProperty("bottom","auto","important");
+    btn.style.setProperty("width",from.width+"px","important");
+    btn.style.setProperty("margin","0","important");
+    btn.style.setProperty("z-index","80","important");
+    btn.style.setProperty("transition","none","important");
+    btn.style.setProperty("transform","translate(0,0)","important");
+    btn.classList.add("is-visible");
+    requestAnimationFrame(()=>{
+      requestAnimationFrame(()=>{
+        btn.style.setProperty("transition","transform 620ms cubic-bezier(.22,.8,.24,1)","important");
+        btn.style.setProperty("transform","translate("+(-dx)+"px,"+(-dy)+"px)","important");
+        window.setTimeout(()=>{
+          for(const prop of ["position","left","top","right","bottom","width","margin","z-index","transition","transform"])btn.style.removeProperty(prop);
+          positionAnimating=false;
+          if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
+        },660);
+      });
+    });
+  }
+
+  function syncPosition(){
+    const shouldUseNav=(window.scrollY||0)>120;
+    if(shouldUseNav===navPosition||!navAct)return;
+    navPosition=shouldUseNav;
+    moveButton(navPosition);
   }
 
   function syncVisibility(){
