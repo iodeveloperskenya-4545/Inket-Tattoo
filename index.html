@@ -3036,7 +3036,7 @@ function renderAccount(){
             if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
           }
         }catch(err){
-          clearBtnLoader(uBtn,"Verify email");if(err.code==="invalid_otp"){showOtpInvalid();}else{msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);}
+          clearBtnLoader(uBtn,"Verify email");if(err.code==="invalid_otp"||err.code==="invalid_code"){showOtpInvalid();}else{msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);}
           if(signupOtpResendButton)$("#uMsg").appendChild(signupOtpResendButton);
         }
         return;
