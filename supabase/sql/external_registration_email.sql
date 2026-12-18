@@ -230,7 +230,7 @@ begin
   if v_row.expires_at <= now() then
     return jsonb_build_object('status', 'expired');
   end if;
-  if v_row.attempts >= 5 then
+  if v_row.attempts >= 5 and v_row.verified_at is null then
     return jsonb_build_object('status', 'attempts_exceeded');
   end if;
 
