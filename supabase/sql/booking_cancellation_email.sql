@@ -137,15 +137,8 @@ create trigger bookings_queue_email_notifications
 after insert or update of status or delete on public.bookings
 for each row execute function public.queue_booking_email_notifications();
 
--- Clients may delete their own active booking; studio staff retain their existing admin update access.
-drop policy if exists bookings_update on public.bookings;
-create policy bookings_update
-on public.bookings
-for update
-to authenticated
-using (public.is_admin())
-with check (public.is_admin());
-
+-- Preserve the existing bookings_update policy during rollout so the currently
+-- deployed frontend remains compatible. The updated client portal uses DELETE.
 drop policy if exists bookings_client_delete on public.bookings;
 create policy bookings_client_delete
 on public.bookings
