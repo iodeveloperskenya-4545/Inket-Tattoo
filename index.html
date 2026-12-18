@@ -100,7 +100,17 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 *,*::before,*::after{text-shadow:none!important}
 .nav-stage>#canvas,.nav-stage>.goo-canvas,.goo-stage>.goo-canvas{filter:none!important;box-shadow:none!important}
 .nav-stage .list--active span,.nav-stage .goo-overlay .goo-clone,.goo-stage .goo-overlay .goo-clone{box-shadow:none!important;filter:none!important;text-shadow:none!important}
-.nav-act{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-act{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.glass-search-btn.is-nav-position{position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;min-height:40px;padding:0 14px;gap:8px;transform:none;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--ink);font:600 13px/1 var(--fb);letter-spacing:0;animation:none!important;text-shadow:none}
+.glass-search-btn.is-nav-position.is-visible{opacity:1;visibility:visible;pointer-events:auto}
+.glass-search-btn.is-nav-position::after{display:none}
+.glass-search-btn.is-nav-position svg{width:15px;height:15px;opacity:1;transform:none;color:var(--acc);animation:none}
+.glass-search-btn.is-nav-position span{opacity:1;transform:none}
+.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible{transform:translateY(-1px);border-color:var(--acc);background:rgba(169,138,77,.08);box-shadow:0 4px 14px rgba(0,0,0,.08);animation:none}
+:root[data-theme="dark"] .glass-search-btn.is-nav-position{background:transparent;border-color:var(--line);color:var(--ink);box-shadow:none}
+:root[data-theme="dark"] .glass-search-btn.is-nav-position:hover,:root[data-theme="dark"] .glass-search-btn.is-nav-position:focus-visible{background:rgba(217,199,158,.08);border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.22)}
+@media(max-width:520px){.glass-search-btn.is-nav-position{min-height:38px;padding:0 10px;gap:6px;font-size:12px}.glass-search-btn.is-nav-position svg{width:14px;height:14px}}
+
 .pill{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .16s ease,background-color .16s ease}
 .pill:hover{border-color:var(--ink)}
 .pill.in{background:var(--acc);color:var(--accink)!important;border-color:var(--acc)}
@@ -1044,6 +1054,36 @@ textarea{min-height:92px;resize:vertical}
 :root[data-theme="dark"] .glass-search-btn::after{background:linear-gradient(112deg,transparent 24%,rgba(217,199,158,.24) 50%,transparent 76%)}
 :root[data-theme="dark"] .glass-search-btn.is-visible:hover,:root[data-theme="dark"] .glass-search-btn.is-visible:focus-visible{background:linear-gradient(135deg,rgba(48,45,40,.88) 0%,rgba(23,22,20,.76) 100%);border-color:var(--acc);color:#F7F3E9;animation:searchHoverGlowDark 1.95s ease-in-out infinite}
 :root[data-theme="dark"] .glass-search-btn.is-visible.is-entering:hover,:root[data-theme="dark"] .glass-search-btn.is-visible.is-entering:focus-visible{animation:searchBounceIn .88s cubic-bezier(.22,1,.36,1) both,searchHoverGlowDark 1.95s ease-in-out infinite}
+/* ---- Centered Inket search panel: frontend presentation only ---- */
+.search-panel-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(11,11,11,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility .42s step-end}
+.search-panel-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility 0s}
+.search-panel{position:relative;width:min(100%,650px);padding:25px 28px 27px;border:1px solid rgba(169,138,77,.58);border-radius:25px;background:linear-gradient(145deg,rgba(36,35,33,.98),rgba(17,16,15,.98));color:#F7F3E9;box-shadow:0 30px 90px rgba(0,0,0,.58),inset 0 1px 0 rgba(247,243,233,.1);transform:translate3d(0,38vh,0) scale(.38,.72);transform-origin:center bottom;opacity:0;transition:transform .56s cubic-bezier(.19,1,.22,1),opacity .3s ease;will-change:transform,opacity}
+.search-panel-backdrop.is-open .search-panel{transform:translate3d(0,0,0) scale(1);opacity:1}
+.search-panel-brand{display:flex;align-items:center;justify-content:center;gap:15px;margin:0 54px 19px;color:#F7F3E9;font:500 27px/1 var(--fd);letter-spacing:.18em}
+.search-panel-brand::before,.search-panel-brand::after{content:"";height:1px;width:68px;background:linear-gradient(90deg,transparent,rgba(169,138,77,.95))}
+.search-panel-brand::after{transform:rotate(180deg)}
+.search-panel-brand small{display:block;margin-top:4px;text-align:center;font:500 8px/1 var(--fb);letter-spacing:.48em}
+.search-panel-close{position:absolute;top:18px;right:19px;width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(217,199,158,.45);border-radius:50%;background:rgba(247,243,233,.04);color:#F7F3E9;font-size:21px;line-height:1;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.search-panel-close:hover{background:rgba(169,138,77,.16);border-color:#D9C79E;transform:rotate(90deg)}
+.search-panel-field{display:flex;align-items:center;gap:13px;min-height:56px;padding:0 17px;border:1px solid rgba(217,199,158,.78);border-radius:99px;background:rgba(247,243,233,.07);box-shadow:inset 0 1px 0 rgba(247,243,233,.06);color:#F7F3E9}
+.search-panel-field svg{width:21px;height:21px;flex:none;color:#D9C79E}
+.search-panel-field input{width:100%;min-width:0;min-height:52px;padding:0;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#F7F3E9!important;font:400 16px/1.4 var(--fb)}
+.search-panel-field input::placeholder{color:rgba(247,243,233,.62)!important}
+.search-panel-hint{display:flex;align-items:center;gap:9px;margin:18px 0 12px;color:#D9C79E;font-size:12px;font-weight:600;letter-spacing:.015em}
+.search-panel-hint::before{content:"";width:16px;height:1px;background:#A98A4D}
+.search-panel-suggestions{display:flex;flex-wrap:wrap;gap:9px}
+.search-panel-suggestions button{min-height:36px;padding:0 14px;border:1px solid rgba(217,199,158,.34);border-radius:99px;background:rgba(247,243,233,.035);color:#F7F3E9;font:500 12px/1 var(--fb);cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease,transform .2s ease}
+.search-panel-suggestions button:hover,.search-panel-suggestions button:focus-visible{border-color:#D9C79E;background:rgba(169,138,77,.16);color:#F7F3E9;transform:translateY(-1px)}
+.search-panel-backdrop.is-open .search-panel-brand,.search-panel-backdrop.is-open .search-panel-field,.search-panel-backdrop.is-open .search-panel-hint,.search-panel-backdrop.is-open .search-panel-suggestions{animation:searchPanelContentIn .42s cubic-bezier(.19,1,.22,1) .13s both}
+.search-panel-backdrop.is-open .search-panel-field{animation-delay:.17s}
+.search-panel-backdrop.is-open .search-panel-hint{animation-delay:.21s}
+.search-panel-backdrop.is-open .search-panel-suggestions{animation-delay:.25s}
+.glass-search-btn.search-panel-open{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@keyframes searchPanelContentIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+:root[data-theme="light"] .search-panel{background:linear-gradient(145deg,rgba(36,35,33,.985),rgba(17,16,15,.985))}
+@media(max-width:600px){.search-panel{padding:23px 18px 21px;border-radius:21px}.search-panel-brand{margin:0 42px 17px;font-size:24px}.search-panel-brand::before,.search-panel-brand::after{width:38px}.search-panel-close{top:13px;right:13px;width:36px;height:36px}.search-panel-field{min-height:54px;padding:0 14px}.search-panel-field input{font-size:15px}.search-panel-suggestions{gap:8px}.search-panel-suggestions button{min-height:35px;padding:0 12px;font-size:11.5px}}
+@media(prefers-reduced-motion:reduce){.search-panel-backdrop,.search-panel,.search-panel-close,.search-panel-suggestions button{transition:none!important;animation:none!important}.search-panel{transform:none!important}.search-panel-backdrop.is-open .search-panel-brand,.search-panel-backdrop.is-open .search-panel-field,.search-panel-backdrop.is-open .search-panel-hint,.search-panel-backdrop.is-open .search-panel-suggestions{opacity:1!important;transform:none!important}}
+
 body.studio{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 
 body.studio .site-footer{display:none}
@@ -1640,6 +1680,24 @@ body.studio .site-footer{display:none}
 </footer>
 
 <button type="button" id="glassSearchBtn" class="glass-search-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
+<div id="searchPanelBackdrop" class="search-panel-backdrop" aria-hidden="true">
+  <section class="search-panel" role="dialog" aria-modal="true" aria-labelledby="searchPanelTitle">
+    <button type="button" id="searchPanelClose" class="search-panel-close" aria-label="Close search">×</button>
+    <div class="search-panel-brand" id="searchPanelTitle"><span>INKET<small>TATTOO</small></span></div>
+    <label class="search-panel-field" for="searchPanelInput">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchPanelInput" type="search" placeholder="Search Inket..." autocomplete="off" aria-label="Search Inket">
+    </label>
+    <p class="search-panel-hint">Popular searches</p>
+    <div class="search-panel-suggestions" aria-label="Popular search suggestions">
+      <button type="button" data-search-suggestion="Tribal Tattoos">Tribal Tattoos</button>
+      <button type="button" data-search-suggestion="Realism">Realism</button>
+      <button type="button" data-search-suggestion="Sleeve">Sleeve</button>
+      <button type="button" data-search-suggestion="Minimalist">Minimalist</button>
+      <button type="button" data-search-suggestion="Black &amp; Grey">Black &amp; Grey</button>
+    </div>
+  </section>
+</div>
 
 <div id="cc" class="cc" role="dialog" aria-label="Cookie preferences"><p>We use essential browser storage to remember this choice. Optionally, we can load nicer fonts from Google Fonts. No ads, no tracking. <a href="#privacy">Privacy policy</a></p><div class="cc-act"><button class="btn sm ghost" id="ccNo">Essential only</button> <button class="btn sm" id="ccYes">Accept all</button></div></div>
 
@@ -5543,8 +5601,12 @@ $("#revForm").onsubmit=async e=>{
   const btn=document.getElementById("glassSearchBtn");
   if(!btn)return;
   const cc=document.getElementById("cc");
+  const navAct=document.querySelector(".nav-act");
+  const acctBtn=document.getElementById("acctBtn");
+  const originalParent=btn.parentNode;
+  const originalNextSibling=btn.nextSibling;
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let enterTimer=0,exitTimer=0,idleTimer=0,scrollTicking=false,lastY=window.scrollY||0,scrollHidden=false,ready=false;
+  let enterTimer=0,exitTimer=0,scrollTicking=false,ready=false,navPosition=false;
 
   function hasBlockingOverlay(){
     if(document.documentElement.classList.contains("scroll-locked"))return true;
@@ -5598,15 +5660,41 @@ $("#revForm").onsubmit=async e=>{
     }
   }
 
+  function moveButton(toNav){
+    /* No travel animation: move the existing button directly into its
+       navigation slot, or restore it to its original bottom-of-page slot. */
+    if(toNav){
+      btn.classList.add("is-nav-position");
+      if(acctBtn&&acctBtn.parentNode===navAct)navAct.insertBefore(btn,acctBtn);
+      else navAct.appendChild(btn);
+      btn.classList.add("is-visible");
+      btn.classList.remove("is-entering","is-exiting");
+      btn.removeAttribute("aria-hidden");
+      btn.tabIndex=0;
+    }else{
+      btn.classList.remove("is-nav-position");
+      if(originalParent)originalParent.insertBefore(btn,originalNextSibling&&originalNextSibling.parentNode===originalParent?originalNextSibling:null);
+      if(ready&&!hasBlockingOverlay())enterSearch();
+    }
+  }
+  function syncPosition(){
+    const shouldUseNav=(window.scrollY||0)>120;
+    if(shouldUseNav===navPosition||!navAct)return;
+    navPosition=shouldUseNav;
+    moveButton(navPosition);
+  }
+
   function syncVisibility(){
     if(!ready)return;
-    const shouldShow=!hasBlockingOverlay()&&!scrollHidden;
+    syncPosition();
+    const shouldShow=!hasBlockingOverlay();
     const isShown=btn.classList.contains("is-visible");
     if(shouldShow&&!isShown)enterSearch();
     else if(!shouldShow&&isShown)exitSearch();
   }
 
   syncCookieLift();
+  syncPosition();
 
   if(typeof MutationObserver==="function"){
     const mo=new MutationObserver(()=>{
@@ -5626,21 +5714,9 @@ $("#revForm").onsubmit=async e=>{
 
   function onScrollFrame(){
     scrollTicking=false;
-    const y=window.scrollY||0;
-    const dy=y-lastY;
-    lastY=y;
-    const nearTop=y<100;
-    const nearBottom=window.innerHeight+y>=document.documentElement.scrollHeight-140;
-    clearTimeout(idleTimer);
-    if(nearTop||nearBottom||dy<-8){
-      if(scrollHidden){scrollHidden=false;syncVisibility()}
-    }else if(dy>10&&y>120){
-      if(!scrollHidden){scrollHidden=true;syncVisibility()}
-      idleTimer=setTimeout(()=>{
-        scrollHidden=false;
-        syncVisibility();
-      },720);
-    }
+    syncPosition();
+    if((window.scrollY||0)<=120&&btn.classList.contains("is-visible")&&!hasBlockingOverlay())return;
+    if((window.scrollY||0)>120&&!navPosition)syncPosition();
   }
 
   window.addEventListener("scroll",()=>{
@@ -5661,6 +5737,64 @@ $("#revForm").onsubmit=async e=>{
     });
   }
 })();
+
+/* ---- Inket centered search panel interaction (visual UI only; no search backend) ---- */
+(function(){
+  const trigger=document.getElementById("glassSearchBtn");
+  const backdrop=document.getElementById("searchPanelBackdrop");
+  const panel=document.querySelector(".search-panel");
+  const input=document.getElementById("searchPanelInput");
+  const closeBtn=document.getElementById("searchPanelClose");
+  if(!trigger||!backdrop||!panel||!input||!closeBtn)return;
+  let closeTimer=0;
+  let previousFocus=null;
+  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function openPanel(){
+    if(backdrop.classList.contains("is-open"))return;
+    previousFocus=document.activeElement;
+    trigger.classList.add("search-panel-open");
+    backdrop.classList.remove("is-closing");
+    backdrop.classList.add("is-open");
+    backdrop.setAttribute("aria-hidden","false");
+    if(window.setBgScrollLock)window.setBgScrollLock("searchPanel",true);
+    window.clearTimeout(closeTimer);
+    window.setTimeout(()=>input.focus({preventScroll:true}),reduce?0:180);
+  }
+
+  function closePanel(restoreFocus=true){
+    if(!backdrop.classList.contains("is-open"))return;
+    backdrop.classList.remove("is-open");
+    backdrop.setAttribute("aria-hidden","true");
+    trigger.classList.remove("search-panel-open");
+    if(window.setBgScrollLock)window.setBgScrollLock("searchPanel",false);
+    window.clearTimeout(closeTimer);
+    closeTimer=window.setTimeout(()=>{
+      if(restoreFocus&&previousFocus&&typeof previousFocus.focus==="function")previousFocus.focus({preventScroll:true});
+    },reduce?0:430);
+  }
+
+  trigger.addEventListener("click",openPanel);
+  closeBtn.addEventListener("click",()=>closePanel(true));
+  backdrop.addEventListener("click",e=>{if(e.target===backdrop)closePanel(true)});
+  panel.addEventListener("click",e=>{
+    const suggestion=e.target.closest("[data-search-suggestion]");
+    if(!suggestion)return;
+    input.value=suggestion.dataset.searchSuggestion||"";
+    input.focus();
+  });
+  document.addEventListener("keydown",e=>{
+    if(!backdrop.classList.contains("is-open"))return;
+    if(e.key==="Escape"){e.preventDefault();closePanel(true);return}
+    if(e.key==="Tab"){
+      const focusable=[closeBtn,input,...panel.querySelectorAll("button[data-search-suggestion]")];
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+    }
+  });
+  window.addEventListener("hashchange",()=>closePanel(false));
+})(); 
 </script>
 </body>
 </html>
