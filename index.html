@@ -4173,6 +4173,17 @@ function buildStudio(){
     +'<div id="stUpdateErr" class="msg"></div>'
     +'<div class="st-decline-act"><button type="button" class="btn ghost sm" id="stUpdateCancel">Cancel</button><button type="submit" class="btn sm" id="stUpdateConfirm">Send Change Request</button></div>'
     +'</form>'
+    +'</div>'
+    +'<div id="stConfirmWrap" class="st-decline-wrap hide" role="dialog" aria-modal="true" aria-labelledby="stConfirmTitle">'
+    +'<div class="st-decline-bg" id="stConfirmBg"></div>'
+    +'<form class="st-decline-card" id="stConfirmForm" novalidate>'
+    +'<div class="st-decline-top"><h3 id="stConfirmTitle">Confirm Booking</h3><button type="button" class="sp-close" id="stConfirmClose" aria-label="Close confirmation dialog">✕</button></div>'
+    +'<div class="st-decline-meta" id="stConfirmMeta"></div>'
+    +'<label>Message to Client<span class="reg-req" aria-hidden="true">*</span><textarea id="stConfirmMessage" rows="4" required maxlength="2000" placeholder="Write the studio instructions or information the client should receive…"></textarea></label>'
+    +'<p class="st-upd-bar">This message will be included in the booking approval email. The studio will also contact the client for further planning.</p>'
+    +'<div id="stConfirmErr" class="msg"></div>'
+    +'<div class="st-decline-act"><button type="button" class="btn ghost sm" id="stConfirmCancel">Cancel</button><button type="submit" class="btn sm" id="stConfirmSubmit">Confirm &amp; Email Client</button></div>'
+    +'</form>'
     +'</div>';
   $("#kpiPendingCard").onclick=()=>{tab="pending";switchStTab("bookings");drawStudio()};
   $("#kpiConfirmedCard").onclick=()=>{tab="confirmed";switchStTab("bookings");drawStudio()};
@@ -4200,6 +4211,10 @@ function buildStudio(){
     if(el){el.addEventListener("input",syncUpdateDiff);el.addEventListener("change",syncUpdateDiff)}
   });
   $("#stUpdateForm").onsubmit=submitUpdateDialog;
+  $("#stConfirmBg").onclick=closeConfirmDialog;
+  $("#stConfirmClose").onclick=closeConfirmDialog;
+  $("#stConfirmCancel").onclick=closeConfirmDialog;
+  $("#stConfirmForm").onsubmit=submitConfirmDialog;
   drawStMain();buildGalleryAdmin();buildSiteAdmin();drawGalAdmin();drawSiteAdmin();updateStudioStats();
 }
 async function loadStudio(){
@@ -4343,7 +4358,7 @@ function drawStudioList(){
       r.lastChild.appendChild(b);
     };
     if(it.status==="pending"){
-      act("Confirm",async b=>{msg("#stActionMsg","");b.disabled=true;b.textContent="Saving…";await setStatus(id,"confirmed")});
+      act("Confirm",()=>{msg("#stActionMsg","");openConfirmDialog(item)});
       act("Decline",()=>{msg("#stActionMsg","");openDeclineDialog(item)},1);
     }else if(it.status==="confirmed"){
       act("Update",()=>{msg("#stActionMsg","");openUpdateDialog(item)},1);
@@ -4351,7 +4366,7 @@ function drawStudioList(){
     box.appendChild(r);
   });
 }
-let pendingDeclineItem=null,pendingUpdateItem=null,updateMode="changes",updatingBooking=false;
+let pendingDeclineItem=null,pendingUpdateItem=null,pendingConfirmItem=null,updateMode="changes",updatingBooking=false;
 function openDeclineDialog(item){
   if(!staff||!user||!isEmailVerified(user)||!item)return;
   pendingDeclineItem=item;
@@ -4380,6 +4395,40 @@ function closeDeclineDialog(){
   const wrap=$("#stDeclineWrap");
   if(wrap)wrap.classList.add("hide");
   if(window.setBgScrollLock)window.setBgScrollLock("stDecline",false);
+}
+function openConfirmDialog(item){
+  if(!staff||!user||!isEmailVerified(user)||!item)return;
+  pendingConfirmItem=item;
+  const meta=$("#stConfirmMeta");
+  meta.innerHTML='<b>'+esc(item.name)+'</b>'+(item.email?' · '+esc(item.email):'')+(item.phone?' · '+esc(item.phone):'')+' · Ref '+esc(shortBookingRef(item.id))+'<br>'+esc(fmt(item.it.date))+' at '+esc(item.it.time)+' · '+esc(item.it.type)+' ('+esc(item.it.size)+') · '+esc(item.it.place);
+  $("#stConfirmMessage").value="";
+  msg("#stConfirmErr","");
+  $("#stConfirmWrap").classList.remove("hide");
+  if(window.setBgScrollLock)window.setBgScrollLock("stConfirm",true);
+  setTimeout(()=>$("#stConfirmMessage").focus(),40);
+}
+function closeConfirmDialog(){
+  pendingConfirmItem=null;
+  const wrap=$("#stConfirmWrap");
+  if(wrap)wrap.classList.add("hide");
+  if(window.setBgScrollLock)window.setBgScrollLock("stConfirm",false);
+}
+async function submitConfirmDialog(e){
+  e.preventDefault();
+  if(!staff||!user||!isEmailVerified(user)||!pendingConfirmItem)return;
+  const message=$("#stConfirmMessage").value.trim();
+  if(!message)return msg("#stConfirmErr","Please write the instructions or information for the client.",1);
+  const btn=$("#stConfirmSubmit"),orig=btn?btn.textContent:"Confirm & Email Client";
+  setBtnLoader(btn,"ring","Confirming…");
+  msg("#stConfirmErr","");
+  try{
+    const ok=await setStatus(pendingConfirmItem.id,"confirmed",message);
+    clearBtnLoader(btn,orig);
+    if(ok)closeConfirmDialog();
+  }catch(_err){
+    clearBtnLoader(btn,orig);
+    msg("#stConfirmErr","Network error while confirming the booking. Please try again.",1);
+  }
 }
 async function submitDeclineDialog(e){
   e.preventDefault();
@@ -4638,16 +4687,19 @@ async function submitUpdateDialog(e){
   }
 }
 
-async function setStatus(id,st){
-  if(!staff||!user||!isEmailVerified(user))return;
-  const r=await sb.from("bookings").update({status:st}).eq("id",id);
+async function setStatus(id,st,confirmationMessage){
+  if(!staff||!user||!isEmailVerified(user))return false;
+  const updates={status:st};
+  if(st==="confirmed")updates.confirmation_message=String(confirmationMessage||"").trim();
+  const r=await sb.from("bookings").update(updates).eq("id",id);
   if(r.error){
     msg("#stActionMsg",r.error.message||"Could not update booking status. Please try again.",1);
     await loadStudio();
-    return;
+    return false;
   }
   await loadStudio();
-  if(st==="confirmed")msg("#stActionMsg","Booking confirmed successfully.");
+  if(st==="confirmed")msg("#stActionMsg","Booking confirmed and the client approval email has been queued.");
+  return true;
 }
 const CONTACT={whatsapp:"",email:"inkettattooo@gmail.com",phone:""}; /* fill in: whatsapp as digits with country code, e.g. 2547XXXXXXXX */
 (function(){const fy=$("#fYear");if(fy)fy.textContent=String(new Date().getFullYear());
