@@ -211,7 +211,124 @@ as $$
 declare
   v_row private.pending_registrations%rowtype;
 begin
-  if p_challenge_id is null or coalesce(p_code, '') !~ '^[0-9]{6}$' then
+  if p_challenge_id is null or coalesce(p_code_hash, '') !~ '^[0-9a-f]{64}
+    return jsonb_build_object('status', 'invalid_code');
+  end if;
+
+  select * into v_row
+  from private.pending_registrations
+  where id = p_challenge_id
+  for update;
+
+  if not found then
+    return jsonb_build_object('status', 'invalid_challenge');
+  end if;
+  if v_row.verified_at is not null then
+    return jsonb_build_object(
+      'status', 'verified',
+      'email', v_row.email,
+      'password_ciphertext', v_row.password_ciphertext,
+      'password_iv', v_row.password_iv
+    );
+  end if;
+  if v_row.expires_at <= now() then
+    return jsonb_build_object('status', 'expired');
+  end if;
+  if v_row.attempts >= 5 then
+    return jsonb_build_object('status', 'attempts_exceeded');
+  end if;
+
+  if p_code_hash <> v_row.otp_hash then
+    update private.pending_registrations
+    set attempts = attempts + 1, updated_at = now()
+    where id = p_challenge_id;
+    return jsonb_build_object('status', 'invalid_code');
+  end if;
+
+  update private.pending_registrations
+  set verified_at = now(), updated_at = now()
+  where id = p_challenge_id;
+
+  return jsonb_build_object(
+    'status', 'verified',
+    'email', v_row.email,
+    'password_ciphertext', v_row.password_ciphertext,
+    'password_iv', v_row.password_iv
+  );
+end;
+$$;
+
+create or replace function public.registration_finish(p_challenge_id uuid)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  delete from private.pending_registrations
+  where id = p_challenge_id and verified_at is not null;
+  return found;
+end;
+$$;
+
+create or replace function public.registration_auth_user_confirmed(p_email text)
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from auth.users
+    where lower(email) = lower(btrim(p_email))
+      and email_confirmed_at is not null
+  );
+$$;
+
+create or replace function public.registration_allow_password_reset(
+  p_email_hash text,
+  p_ip_hash text
+) returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_email_count integer;
+  v_ip_count integer;
+begin
+  if coalesce(p_email_hash, '') !~ '^[0-9a-f]{64}$'
+     or coalesce(p_ip_hash, '') !~ '^[0-9a-f]{64}$' then
+    return false;
+  end if;
+
+  delete from private.registration_attempts where created_at < now() - interval '24 hours';
+  insert into private.registration_attempts(email_hash, ip_hash, purpose)
+  values (p_email_hash, p_ip_hash, 'password_reset');
+
+  select count(*) filter (where email_hash = p_email_hash),
+         count(*) filter (where ip_hash = p_ip_hash)
+    into v_email_count, v_ip_count
+  from private.registration_attempts
+  where purpose = 'password_reset' and created_at > now() - interval '15 minutes';
+
+  return v_email_count <= 3 and v_ip_count <= 20;
+end;
+$$;
+
+revoke all on function public.registration_begin(text,text,text,text,text,text,text) from public, anon, authenticated;
+revoke all on function public.registration_resend(uuid,text,text,text) from public, anon, authenticated;
+revoke all on function public.registration_verify(uuid,text) from public, anon, authenticated;
+revoke all on function public.registration_finish(uuid) from public, anon, authenticated;
+revoke all on function public.registration_auth_user_confirmed(text) from public, anon, authenticated;
+revoke all on function public.registration_allow_password_reset(text,text) from public, anon, authenticated;
+
+grant execute on function public.registration_begin(text,text,text,text,text,text,text) to service_role;
+grant execute on function public.registration_resend(uuid,text,text,text) to service_role;
+grant execute on function public.registration_verify(uuid,text) to service_role;
+grant execute on function public.registration_finish(uuid) to service_role;
+grant execute on function public.registration_auth_user_confirmed(text) to service_role;
+grant execute on function public.registration_allow_password_reset(text,text) to service_role;
+ then
     return jsonb_build_object('status', 'invalid_code');
   end if;
 
