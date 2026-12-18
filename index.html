@@ -1679,7 +1679,7 @@ const TIMES=["10:00","12:00","14:00","16:00"];
 const _urlP=new URLSearchParams(location.search),_hashRaw=(location.hash||"").replace(/^#/,""),_hashQ=_hashRaw.includes("?")?_hashRaw.slice(_hashRaw.indexOf("?")+1):"",_hashP=new URLSearchParams(_hashQ||_hashRaw);
 const _authType=_hashP.get("type")||_urlP.get("type")||"",_authErr=_hashP.get("error_code")||_urlP.get("error_code")||_hashP.get("error")||_urlP.get("error")||"",_authErrDesc=_hashP.get("error_description")||_urlP.get("error_description")||"";
 const SITE=location.origin+location.pathname;
-let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",poll=null,authArtRaf=0,loadSeq=0,skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
+let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",poll=null,authArtRaf=0,loadSeq=0,authLoadPromise=null,authLoadUserId="",skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
 try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const isEmailVerified=u=>Boolean(u&&u.email_confirmed_at);
 async function silentSignOut(){
@@ -1764,69 +1764,80 @@ function loadPublic(){
   if(!pubLoaded){pubLoaded=true;loadGallery();loadSettings()}
 }
 
-async function load(){
+function load(authenticatedUser=null){
+  const requestedUserId=authenticatedUser&&authenticatedUser.id?authenticatedUser.id:"";
+  if(authLoadPromise&&authLoadUserId===requestedUserId)return authLoadPromise;
   const seq=++loadSeq;
-  try{
-    if(!sb){clearAuthState();refresh();return}
-    const s=await sb.auth.getSession();
-    if(seq!==loadSeq)return;
-    if(s.error)throw s.error;
-    const sess=s.data&&s.data.session;
-    if(!sess||!sess.user){
-      clearAuthState();
-      if(_authErr&&location.search)history.replaceState(null,"",SITE+"#account");
-      refresh();
-      return;
-    }
-    let authUser=sess.user;
-    const uRes=await sb.auth.getUser();
-    if(seq!==loadSeq)return;
-    if(uRes.error){
-      const em=(uRes.error.message||"").toLowerCase();
-      if(/jwt|session|token|user from sub claim|invalid|expired|refresh/i.test(em)||uRes.error.status===401||uRes.error.status===403){
-        await silentSignOut();
+  authLoadUserId=requestedUserId;
+  const task=(async()=>{
+    try{
+      if(!sb){clearAuthState();refresh();return}
+      let authUser=authenticatedUser;
+      if(!authUser){
+        const s=await sb.auth.getSession();
         if(seq!==loadSeq)return;
-        clearAuthState("Your session has expired. Please sign in again.");
-        refresh();
-        return;
+        if(s.error)throw s.error;
+        const sess=s.data&&s.data.session;
+        if(!sess||!sess.user){
+          clearAuthState();
+          if(_authErr&&location.search)history.replaceState(null,"",SITE+"#account");
+          refresh();
+          return;
+        }
+        authUser=sess.user;
+        const uRes=await sb.auth.getUser();
+        if(seq!==loadSeq)return;
+        if(uRes.error){
+          const em=(uRes.error.message||"").toLowerCase();
+          if(/jwt|session|token|user from sub claim|invalid|expired|refresh/i.test(em)||uRes.error.status===401||uRes.error.status===403){
+            await silentSignOut();
+            if(seq!==loadSeq)return;
+            clearAuthState("Your session has expired. Please sign in again.");
+            refresh();
+            return;
+          }
+          if(!authUser.email_confirmed_at){
+            const addr=authUser.email||"";
+            await silentSignOut();
+            if(seq!==loadSeq)return;
+            clearAuthState("Please verify your email address before signing in. Check your inbox and spam folder for the confirmation link.",addr);
+            refresh();
+            return;
+          }
+        }else if(uRes.data&&uRes.data.user){
+          authUser=uRes.data.user;
+        }
       }
       if(!authUser.email_confirmed_at){
         const addr=authUser.email||"";
         await silentSignOut();
         if(seq!==loadSeq)return;
-        clearAuthState("Please verify your email address before signing in. Check your inbox and spam folder for the confirmation link.",addr);
+        clearAuthState("Please verify your email address before accessing your account. Check your inbox and spam folder for the confirmation link.",addr);
         refresh();
         return;
       }
-    }else if(uRes.data&&uRes.data.user){
-      authUser=uRes.data.user;
-    }
-    if(!authUser.email_confirmed_at){
-      const addr=authUser.email||"";
-      await silentSignOut();
+      user=authUser;
+      unverifiedEmail="";
+      const [p,a]=await Promise.all([sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),sb.rpc("is_admin")]);
       if(seq!==loadSeq)return;
-      clearAuthState("Please verify your email address before accessing your account. Check your inbox and spam folder for the confirmation link.",addr);
-      refresh();
-      return;
+      if(p.error)throw p.error;
+      profile=p.data;staff=a.error?false:(a.data===true);state=(profile&&isProfileComplete(profile))?"client":"noprofile";
+      if(justConfirmed&&!recovering){
+        justConfirmed=false;
+        notice="";
+        if(location.search||/access_token=|type=signup|type=email/.test(location.hash))history.replaceState(null,"",SITE+"#account");
+        if(state==="noprofile")notice="Email confirmed! Finish setting up your account below.";
+      }
+    }catch(e){
+      if(seq!==loadSeq)return;
+      const em=(e&&e.message?e.message:"").toLowerCase();
+      clearAuthState(/network|fetch|timeout/i.test(em)?"Could not verify your sign-in right now due to a network error. Please check your connection and try again.":"");
     }
-    user=authUser;
-    unverifiedEmail="";
-    const [p,a]=await Promise.all([sb.from("profiles").select("*").eq("id",user.id).maybeSingle(),sb.rpc("is_admin")]);
-    if(seq!==loadSeq)return;
-    if(p.error)throw p.error;
-    profile=p.data;staff=a.error?false:(a.data===true);state=(profile&&isProfileComplete(profile))?"client":"noprofile";
-    if(justConfirmed&&!recovering){
-      justConfirmed=false;
-      notice="";
-      if(location.search||/access_token=|type=signup|type=email/.test(location.hash))history.replaceState(null,"",SITE+"#account");
-      if(state==="noprofile")notice="Email confirmed! Finish setting up your account below.";
-    }
-  }catch(e){
-    if(seq!==loadSeq)return;
-    const em=(e&&e.message?e.message:"").toLowerCase();
-    clearAuthState(/network|fetch|timeout/i.test(em)?"Could not verify your sign-in right now due to a network error. Please check your connection and try again.":"");
-  }
-  refresh();
+    refresh();
+  })();
+  authLoadPromise=task;
+  task.then(()=>{if(authLoadPromise===task){authLoadPromise=null;authLoadUserId=""}},()=>{if(authLoadPromise===task){authLoadPromise=null;authLoadUserId=""}});
+  return task;
 }
 
 function gate(text){return '<div class="card gate"><h3>'+(state==="guest"?"Sign in to continue":"Finish your profile")+'</h3><p>'+text+'</p><p style="margin-top:14px"><a class="btn" href="#account">'+(state==="guest"?"Sign in / create account":"Complete mandatory details")+'</a></p></div>'}
@@ -2304,7 +2315,7 @@ function route(){
   }
   if(["work","styles","sizes","reviews","book"].includes(h)){const e=document.getElementById(h);e&&e.scrollIntoView()}else window.scrollTo(0,0);
 }
-if(sb){loadPublic();route();load();sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"&&skipNextSignOut>0){skipNextSignOut--;return}if(ev==="PASSWORD_RECOVERY")recovering=true;if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="PASSWORD_RECOVERY"||ev==="USER_UPDATED"||ev==="TOKEN_REFRESHED")setTimeout(load,0)})}else{state="guest";route()}
+if(sb){loadPublic();route();load();sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_OUT"&&skipNextSignOut>0){skipNextSignOut--;return}if(ev==="PASSWORD_RECOVERY")recovering=true;if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="PASSWORD_RECOVERY"||ev==="USER_UPDATED"||ev==="TOKEN_REFRESHED")setTimeout(()=>load(session&&session.user?session.user:null),0)})}else{state="guest";route()}
 window.addEventListener("hashchange",route);
 
 const THEME_KEY="inket-theme";
@@ -2853,7 +2864,7 @@ function renderAccount(){
           }
           await playOtpSuccess();resetOtpStep();otpPassword="";
           if(authForm)authForm.reset();if(emailIn)emailIn.value="";if(pwIn)pwIn.value="";resetEye();
-          await load();if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
+          await load(signed);if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
         }catch(err){
           clearBtnLoader(uBtn,"Verify code");
           if(err.code==="expired"||err.code==="attempts_exceeded"){
@@ -2923,7 +2934,7 @@ function renderAccount(){
           if(emailIn)emailIn.value="";
           if(pwIn)pwIn.value="";
           resetEye();
-          await load();
+          await load(signedUser);
           if(document.body.contains(uBtn))clearBtnLoader(uBtn,idleTxt);
           return;
         }
