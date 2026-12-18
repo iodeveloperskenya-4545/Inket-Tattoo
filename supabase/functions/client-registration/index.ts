@@ -263,10 +263,12 @@ Deno.serve(async (req: Request) => {
         p_ip_hash: ipHash,
       });
       if (rateError || allowed !== true) return json({ status: "accepted" });
+      const resetRedirect = new URL(siteUrl);
+      resetRedirect.searchParams.set("flow", "reset-password");
       const { data, error } = await supabase.auth.admin.generateLink({
         type: "recovery",
         email,
-        options: { redirectTo: siteUrl },
+        options: { redirectTo: resetRedirect.toString() },
       });
       if (!error && data?.properties?.action_link) {
         try {
