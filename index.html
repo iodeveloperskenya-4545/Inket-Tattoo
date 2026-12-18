@@ -1412,7 +1412,7 @@ body.studio .site-footer{display:none}
     <div class="size-info">
       <div class="size-top"><h3>Small</h3><span class="size-dim">Up to 5 cm</span></div>
       <p class="size-time">45–60 min · Single session</p>
-      <div class="size-price-row"><span class="size-cost">$200</span><span class="size-cost-sub">Flat starting rate</span></div>
+      <div class="size-price-row"><span class="size-cost" data-default-price="$200">$200</span><span class="size-cost-sub">Flat starting rate</span></div>
       <p class="price hide" id="pr_small"></p>
       <p class="size-where">Inner wrist, ankle, behind the ear, collarbone, or forearm accent.</p>
       <div class="size-foot"><span class="size-hc">Studio only</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
@@ -1423,7 +1423,7 @@ body.studio .site-footer{display:none}
     <div class="size-info">
       <div class="size-top"><h3>Medium</h3><span class="size-dim">5–12 cm</span></div>
       <p class="size-time">2–3 hours · Single session</p>
-      <div class="size-price-row"><span class="size-cost">$350</span><span class="size-cost-sub">Standard session</span></div>
+      <div class="size-price-row"><span class="size-cost" data-default-price="$350">$350</span><span class="size-cost-sub">Standard session</span></div>
       <p class="price hide" id="pr_medium"></p>
       <p class="size-where">Outer or inner forearm, bicep, calf, shoulder blade, or ribcage.</p>
       <div class="size-foot"><span class="size-hc">Studio only</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
@@ -1434,7 +1434,7 @@ body.studio .site-footer{display:none}
     <div class="size-info">
       <div class="size-top"><h3>Large</h3><span class="size-dim">12–25 cm</span></div>
       <p class="size-time">4–6 hours · Full session</p>
-      <div class="size-price-row"><span class="size-cost">$500</span><span class="size-cost-sub">Full-day sitting</span></div>
+      <div class="size-price-row"><span class="size-cost" data-default-price="$500">$500</span><span class="size-cost-sub">Full-day sitting</span></div>
       <p class="price hide" id="pr_large"></p>
       <p class="size-where">Full forearm, upper arm half-sleeve, thigh, chest panel, or upper back.</p>
       <div class="size-foot"><span class="size-hc yes">Studio &amp; house calls</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
@@ -1445,7 +1445,7 @@ body.studio .site-footer{display:none}
     <div class="size-info">
       <div class="size-top"><h3>Extra large</h3><span class="size-dim">25+ cm</span></div>
       <p class="size-time">Sleeves, back pieces · Multiple sessions</p>
-      <div class="size-price-row"><span class="size-cost">$800–$1,000</span><span class="size-cost-sub">By body location</span></div>
+      <div class="size-price-row"><span class="size-cost" data-default-price="$800–$1,000">$800–$1,000</span><span class="size-cost-sub">By body location</span></div>
       <p class="price hide" id="pr_xl"></p>
       <p class="size-where">Full arm or leg sleeves, full back pieces, chest wraps, and torso work.</p>
       <div class="size-foot"><span class="size-hc yes">Studio &amp; house calls</span><span class="size-cue"><span class="cue-hover">Hover for brief</span><span class="cue-tap">Tap for brief</span></span></div>
@@ -2119,9 +2119,22 @@ const STYLES_DATA={
   }
 };
 
+const DEFAULT_SIZE_PRICES={small:"$200",medium:"$350",large:"$500",xl:"$800–$1,000"};
+function getSizePrice(key,fallback){const saved=String(sm["price_"+key]??"").trim();return saved||fallback||DEFAULT_SIZE_PRICES[key]||""}
+function getPriceForBookingOption(option,fallback){
+  const value=String(option||"").toLowerCase();
+  const key=value.startsWith("small")?"small":value.startsWith("medium")?"medium":value.startsWith("large")?"large":value.startsWith("extra large")?"xl":"";
+  return key?getSizePrice(key,fallback):fallback;
+}
 function stylePriceBadge(data){
-  const notes=(data.sizeKeys||[]).map(k=>sm["price_"+k]?((k==="xl"?"XL":k[0].toUpperCase()+k.slice(1))+": "+sm["price_"+k]):"").filter(Boolean);
+  const notes=(data.sizeKeys||[]).map(k=>sm["price_"+k]?((k==="xl"?"XL":k[0].toUpperCase()+k.slice(1))+": "+getSizePrice(k)): "").filter(Boolean);
   return notes.length?notes.join(" · "):"";
+}
+function stylePriceSummary(data){
+  const keys=data.sizeKeys||[];
+  if(!keys.some(k=>String(sm["price_"+k]??"").trim()))return data.roughCost;
+  const prices=keys.map(k=>getSizePrice(k));
+  return prices.length===1?prices[0]:prices[0]+" – "+prices[prices.length-1];
 }
 
 function renderStylePage(slug){
@@ -2134,6 +2147,7 @@ function renderStylePage(slug){
   const nextSlug=STYLES_ORDER[(idx+1)%STYLES_ORDER.length];
   const prev=STYLES_DATA[prevSlug],next=STYLES_DATA[nextSlug];
   const customPrice=stylePriceBadge(data);
+  const publicPriceSummary=stylePriceSummary(data);
 
   inner.innerHTML=''
     +'<div class="style-top-bar">'
@@ -2147,7 +2161,7 @@ function renderStylePage(slug){
     +'<p class="style-hero-lead">'+esc(data.overview)+'</p>'
     +'<div class="style-specs">'
     +'<div class="style-spec-item"><span class="style-spec-lbl">Recommended size</span><span class="style-spec-val">'+esc(data.sizeRange)+'</span></div>'
-    +'<div class="style-spec-item"><span class="style-spec-lbl">Rough cost</span><span class="style-spec-val">'+esc(data.roughCost)+'</span>'+(customPrice?'<span class="style-tier-note" style="margin-top:4px">'+esc(customPrice)+'</span>':'')+'</div>'
+    +'<div class="style-spec-item"><span class="style-spec-lbl">Rough cost</span><span class="style-spec-val">'+esc(publicPriceSummary)+'</span>'+(customPrice?'<span class="style-tier-note" style="margin-top:4px">'+esc(customPrice)+'</span>':'')+'</div>'
     +'<div class="style-spec-item"><span class="style-spec-lbl">Typical session</span><span class="style-spec-val">'+esc(data.sessionTime)+'</span></div>'
     +'<div class="style-spec-item"><span class="style-spec-lbl">House calls</span><span class="style-spec-val">'+esc(data.houseCall)+'</span></div>'
     +'</div>'
@@ -2173,7 +2187,7 @@ function renderStylePage(slug){
     +'<p class="style-card-kicker">Scale, pricing &amp; deposit</p>'
     +'<h2>Size &amp; rough cost</h2>'
     +'<p>Final pricing depends on placement curvature, detail density, and custom artwork time. Select any tier below to pre-fill your booking request.</p>'
-    +'<div class="style-tiers">'+data.tiers.map(([name,dim,cost,opt,note])=>'<button type="button" class="style-tier" data-book-size="'+esc(opt)+'"><span class="style-tier-left"><span class="style-tier-name">'+esc(name)+'</span><span class="style-tier-dim">'+esc(dim)+'</span><span class="style-tier-note">'+esc(note)+'</span></span><span class="style-tier-right"><span class="style-tier-cost">'+esc(cost)+'</span><span class="style-tier-cta">Book tier →</span></span></button>').join("")+'</div>'
+    +'<div class="style-tiers">'+data.tiers.map(([name,dim,cost,opt,note])=>'<button type="button" class="style-tier" data-book-size="'+esc(opt)+'"><span class="style-tier-left"><span class="style-tier-name">'+esc(name)+'</span><span class="style-tier-dim">'+esc(dim)+'</span><span class="style-tier-note">'+esc(note)+'</span></span><span class="style-tier-right"><span class="style-tier-cost">'+esc(getPriceForBookingOption(opt,cost))+'</span><span class="style-tier-cta">Book tier →</span></span></button>').join("")+'</div>'
     +'<div class="style-caution"><b>Deposit policy:</b> A minimum 60% deposit secures your date once the studio personally reviews your placement and design brief.</div>'
     +'</article>'
     +'<article class="style-card">'
@@ -4467,7 +4481,13 @@ function drawGallery(){
   const g=$(".work");if(!gal.length){g.innerHTML=PH;syncLoadedImages(g);return}
   g.innerHTML="";gal.forEach(x=>{const f=document.createElement("figure"),i=document.createElement("img"),url=photoUrl(x.path);f.className="has-img is-loading";f.tabIndex=0;f.setAttribute("role","button");f.setAttribute("aria-label","View tattoo photo"+(x.caption?": "+x.caption:""));i.decoding="async";i.loading="lazy";i.width=800;i.height=1000;i.referrerPolicy="no-referrer";i.alt=x.caption||"Tattoo by Inket Tattoo Studio";i.onload=()=>markImgBox(i,false);i.onerror=()=>markImgBox(i,true);i.src=url;if(i.complete&&i.naturalWidth>0)markImgBox(i,false);f.appendChild(i);if(x.caption){const fc=document.createElement("figcaption");fc.textContent=x.caption;f.appendChild(fc)}g.appendChild(f)});
 }
-async function loadSettings(){const r=await sb.from("site_settings").select("*");if(r.error)return;sm={};r.data.forEach(x=>sm[x.key]=x.value);applySettings();drawSiteAdmin()}
+async function loadSettings(){
+  if(!sb)return false;
+  const r=await sb.from("site_settings").select("*");
+  if(r.error){console.error("Could not load site settings:",r.error);return false}
+  sm={};(r.data||[]).forEach(x=>sm[x.key]=x.value);
+  applySettings();drawSiteAdmin();return true;
+}
 function applySettings(){
   const wa=(sm.whatsapp||CONTACT.whatsapp||"").replace(/\D/g,"");
   if(wa){$("#waLink").href="https://wa.me/"+wa;$("#altContact").classList.remove("hide");if($("#fWa"))$("#fWa").href="https://wa.me/"+wa;if($("#fWaRow"))$("#fWaRow").classList.remove("hide")}else{$("#altContact").classList.add("hide");if($("#fWaRow"))$("#fWaRow").classList.add("hide")}
@@ -4475,7 +4495,12 @@ function applySettings(){
   if(em){const l='<a href="mailto:'+esc(em)+'" style="color:var(--acc)">'+esc(em)+'</a>';$("#pc").innerHTML=l;$("#fc").innerHTML='<a href="mailto:'+esc(em)+'">'+esc(em)+'</a>'}
   const ph=sm.phone||CONTACT.phone||"";
   if(ph&&$("#fPhone")&&$("#fPhoneRow")){$("#fPhone").textContent=ph;$("#fPhone").href="tel:"+ph.replace(/\s+/g,"");$("#fPhoneRow").classList.remove("hide")}else if($("#fPhoneRow")){$("#fPhoneRow").classList.add("hide")}
-  [["small"],["medium"],["large"],["xl"]].forEach(([k])=>{const e=$("#pr_"+k),v=sm["price_"+k];e.textContent=v||"";e.classList.toggle("hide",!v)});
+  ["small","medium","large","xl"].forEach(k=>{
+    const e=$("#pr_"+k),v=sm["price_"+k];
+    if(e){e.textContent=v||"";e.classList.toggle("hide",!v)}
+    const card=document.querySelector('.size-card[data-size="'+k+'"] .size-cost');
+    if(card)card.textContent=getSizePrice(k,card.dataset.defaultPrice||DEFAULT_SIZE_PRICES[k]);
+  });
   $("#vAddr").textContent=sm.address?"📍 "+sm.address:"";$("#vHours").textContent=sm.hours?"🕑 "+sm.hours:"";$("#vPhone").textContent=sm.phone?"📞 "+sm.phone:"";$("#vNote").textContent=sm.note||"";
   $("#visit").classList.toggle("hide",!(sm.address||sm.hours||sm.phone||sm.note));
   if(currentStyleSlug&&$("#styleView")&&!$("#styleView").classList.contains("hide"))renderStylePage(currentStyleSlug);
@@ -4545,20 +4570,30 @@ function buildSiteAdmin(){
   const fieldHtml=([k,l])=>'<label>'+esc(l)+'<input data-k="'+k+'" maxlength="400"></label>';
   const contactFields=FIELDS.filter(([k])=>contactKeys.has(k)).map(fieldHtml).join("");
   const priceFields=FIELDS.filter(([k])=>!contactKeys.has(k)).map(fieldHtml).join("");
-  $("#stSite").innerHTML='<div class="st-panel"><h2>Site details</h2><p class="st-panel-sub">Fill in what you want visitors to see on the public landing page. Leave any box empty to hide it.</p>'
+  $("#stSite").innerHTML='<div class="st-panel"><h2>Site details</h2><p class="st-panel-sub">Fill in the information you want visitors to see. Leave a box empty to keep the original site default wherever one exists.</p>'
     +'<form id="siteForm" class="st-site-form">'
     +'<div class="st-fieldset"><div class="st-fieldset-head"><h3>Contact &amp; studio hours</h3><p>Shown in the Visit &amp; hours section and booking contact links.</p></div><div class="st-fields">'+contactFields+'</div></div>'
-    +'<div class="st-fieldset"><div class="st-fieldset-head"><h3>Custom price notes</h3><p>Optional currency overrides shown on size cards and session briefs.</p></div><div class="st-fields">'+priceFields+'</div></div>'
+    +'<div class="st-fieldset"><div class="st-fieldset-head"><h3>Tattoo pricing</h3><p>Prices shown on public size cards, style guides and session briefs.</p></div><div class="st-fields">'+priceFields+'</div></div>'
     +'<div class="st-form-foot"><button class="btn" type="submit">Save details</button><div id="sMsg" class="msg"></div></div>'
     +'</form></div>';
   $("#siteForm").onsubmit=async e=>{
-    e.preventDefault();if(!staff||!user||!isEmailVerified(user))return;const rows=[],empty=[];
+    e.preventDefault();
+    if(!user)return msg("#sMsg","Your session has expired. Please sign in again.",1);
+    if(!staff)return msg("#sMsg","Admin access was not detected. Please sign out and sign in again.",1);
+    if(!isEmailVerified(user))return msg("#sMsg","Your admin email is not verified. Please verify it before saving.",1);
+    const rows=[],empty=[];
     document.querySelectorAll("#siteForm input").forEach(i=>{const v=i.value.trim();(v?rows:empty).push(v?{key:i.dataset.k,value:v}:i.dataset.k)});
-    let err=null;
-    if(rows.length){const r=await sb.from("site_settings").upsert(rows);err=err||r.error}
-    if(empty.length){const r=await sb.from("site_settings").delete().in("key",empty);err=err||r.error}
-    if(err)return msg("#sMsg","Could not save. Please try again.",1);
-    msg("#sMsg","Saved. The home page is updated.");loadSettings();
+    const saveBtn=$("#siteForm button[type=submit]");saveBtn.disabled=true;
+    try{
+      if(rows.length){const r=await sb.from("site_settings").upsert(rows,{onConflict:"key"});if(r.error)throw r.error}
+      if(empty.length){const r=await sb.from("site_settings").delete().in("key",empty);if(r.error)throw r.error}
+      const refreshed=await loadSettings();
+      if(!refreshed)throw new Error("Your changes were saved, but the latest settings could not be reloaded. Refresh the page and check the public site.");
+      msg("#sMsg","Saved successfully. Refresh the public site to see the updated details.");
+    }catch(err){
+      console.error("Site details save failed:",err);
+      msg("#sMsg","Save failed: "+(err.message||err.code||"Unknown database error"),1);
+    }finally{saveBtn.disabled=false}
   };
 }
 function drawSiteAdmin(){const f=$("#siteForm");if(!f)return;f.querySelectorAll("input").forEach(i=>{if(document.activeElement!==i)i.value=sm[i.dataset.k]||""})}
@@ -4997,8 +5032,9 @@ $("#revForm").onsubmit=async e=>{
     }
     titleEl.textContent=d.title;
     sessEl.textContent=d.session;
-    priceEl.textContent=d.price;
-    priceNoteEl.textContent=liveNote?("Studio note: "+liveNote):d.priceNote;
+    const livePrice=getSizePrice(key,d.price);
+    priceEl.textContent=livePrice;
+    priceNoteEl.textContent=liveNote?("Studio note: "+liveNote):(sm["price_"+key]?"Studio price set by Inket.":d.priceNote);
     rowsEl.innerHTML=d.rows.map(([lbl,val],idx)=>'<div class="sp-row"><div class="sp-lbl">'+esc(lbl)+'</div><div class="sp-val'+(idx===1&&d.hcOk?' hc-ok':'')+'">'+esc(val)+'</div></div>').join("");
     bookBtn.dataset.opt=d.bookOpt;
     bookBtn.textContent="Book "+d.title.toLowerCase();
