@@ -25,13 +25,13 @@
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + var(--nav-h) + 12px);scroll-behavior:smooth;overflow-x:clip}
 html.scroll-locked,body.scroll-locked{overflow:hidden!important;overscroll-behavior:none}
 body.scroll-locked{padding-right:var(--sbw,0px)}
-html.theme-switching body,html.theme-switching nav.site,html.theme-switching .nav-drawer,html.theme-switching .sbar,html.theme-switching .site-footer,html.theme-switching .card,html.theme-switching .row,html.theme-switching .st-kpi,html.theme-switching .st-row,html.theme-switching .gal-card,html.theme-switching .st-drop,html.theme-switching .st-panel,html.theme-switching .style-row,html.theme-switching .styles-list,html.theme-switching .style-card,html.theme-switching .style-hero-media,html.theme-switching .style-pager-link,html.theme-switching .visit-strip,html.theme-switching .auth-panel,html.theme-switching .auth-aside,html.theme-switching .sp-card,html.theme-switching .cc,html.theme-switching .btn,html.theme-switching .pill,html.theme-switching .slot,html.theme-switching .tabs button,html.theme-switching .theme-switch,html.theme-switching .theme-thumb,html.theme-switching .pref-row,html.theme-switching input,html.theme-switching select,html.theme-switching textarea,html.theme-switching .hero-media,html.theme-switching .size-shot,html.theme-switching .work figure,html.theme-switching img{transition:background-color .36s cubic-bezier(.16,1,.3,1),color .28s ease,border-color .32s ease,box-shadow .36s ease,filter .36s ease}
+html.theme-switching body,html.theme-switching nav.site,html.theme-switching .nav-drawer,html.theme-switching .sbar,html.theme-switching .site-footer,html.theme-switching .card,html.theme-switching .row,html.theme-switching .st-kpi,html.theme-switching .st-row,html.theme-switching .gal-card,html.theme-switching .st-drop,html.theme-switching .st-panel,html.theme-switching .style-row,html.theme-switching .styles-list,html.theme-switching .style-card,html.theme-switching .style-hero-media,html.theme-switching .style-pager-link,html.theme-switching .visit-item,html.theme-switching .visit-note,html.theme-switching .visit-ico,html.theme-switching .auth-panel,html.theme-switching .auth-aside,html.theme-switching .sp-card,html.theme-switching .cc,html.theme-switching .btn,html.theme-switching .pill,html.theme-switching .slot,html.theme-switching .tabs button,html.theme-switching .theme-switch,html.theme-switching .theme-thumb,html.theme-switching .pref-row,html.theme-switching input,html.theme-switching select,html.theme-switching textarea,html.theme-switching .hero-media,html.theme-switching .size-shot,html.theme-switching .work figure,html.theme-switching img{transition:background-color .36s cubic-bezier(.16,1,.3,1),color .28s ease,border-color .32s ease,box-shadow .36s ease,filter .36s ease}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 var(--t-md)/1.6 var(--fb);overflow-x:clip;-webkit-text-size-adjust:100%}
 :root[data-theme="dark"] body{background-image:radial-gradient(ellipse 85% 44% at 50% 0%,rgba(44,58,98,.24) 0%,transparent 72%);letter-spacing:.012em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 :root[data-theme="dark"] h1,:root[data-theme="dark"] h2,:root[data-theme="dark"] h3,:root[data-theme="dark"] b,:root[data-theme="dark"] strong{color:#F7F3E9}
 :root[data-theme="dark"] .hero-lead,:root[data-theme="dark"] .sec-sub,:root[data-theme="dark"] .styles-copy,:root[data-theme="dark"] .style-hero-lead,:root[data-theme="dark"] .style-card p,:root[data-theme="dark"] .card p,:root[data-theme="dark"] .st-sub,:root[data-theme="dark"] .st-panel-sub,:root[data-theme="dark"] .auth-sub,:root[data-theme="dark"] .pol p,:root[data-theme="dark"] .pol li,:root[data-theme="dark"] .book-steps,:root[data-theme="dark"] .style-points,:root[data-theme="dark"] .gate ol,:root[data-theme="dark"] #revList .row div div{color:#D9C79E}
-:root[data-theme="dark"] .card p.size-where,:root[data-theme="dark"] .style-body p,:root[data-theme="dark"] .style-spec-val,:root[data-theme="dark"] .style-tier-cost,:root[data-theme="dark"] .sp-val,:root[data-theme="dark"] #visit p{color:#F7F3E9!important}
+:root[data-theme="dark"] .card p.size-where,:root[data-theme="dark"] .style-body p,:root[data-theme="dark"] .style-spec-val,:root[data-theme="dark"] .style-tier-cost,:root[data-theme="dark"] .sp-val,:root[data-theme="dark"] #visit .visit-v{color:#F7F3E9!important}
 :root[data-theme="dark"] .card p.price{color:var(--acc)!important}
 :root[data-theme="dark"] .card p.size-time,:root[data-theme="dark"] .row small,:root[data-theme="dark"] .size-dim,:root[data-theme="dark"] .size-cost-sub,:root[data-theme="dark"] .style-note,:root[data-theme="dark"] .style-spec-lbl,:root[data-theme="dark"] .style-tier-dim,:root[data-theme="dark"] .style-tier-note,:root[data-theme="dark"] .style-pager-lbl,:root[data-theme="dark"] .sp-lbl,:root[data-theme="dark"] .sp-sub,:root[data-theme="dark"] .sp-price-note,:root[data-theme="dark"] .sp-policy,:root[data-theme="dark"] .st-contact,:root[data-theme="dark"] .st-note,:root[data-theme="dark"] .st-kpi-lbl,:root[data-theme="dark"] .st-kpi-sub,:root[data-theme="dark"] .gal-hint,:root[data-theme="dark"] footer{color:#D9C79E}
 :root[data-theme="dark"] label{color:#D9C79E;font-weight:600}
@@ -381,8 +381,26 @@ section{padding:var(--s-8) 0;border-top:1px solid var(--line)}
 .stars{color:var(--acc);letter-spacing:.1em}
 
 /* ---- Visit & Hours Architectural Band ---- */
-.visit-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--s-3) var(--s-6);padding:var(--s-5) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-#visit p{margin:0;color:var(--ink);font-size:15px;line-height:1.55}#visit p:empty{display:none}
+.visit-stack{display:grid;gap:var(--s-5)}
+.visit-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:var(--s-5) var(--s-6)}
+.visit-item{position:relative;display:flex;flex-direction:column;gap:12px;padding:20px 0 4px;border-top:1px solid var(--line);min-width:0;transition:border-color .2s ease}
+.visit-item::before{content:"";position:absolute;left:0;top:-1px;width:36px;height:2px;background:var(--acc);transition:width .24s cubic-bezier(.16,1,.3,1)}
+.visit-item:hover{border-top-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.visit-item:hover::before{width:64px}
+.visit-head{display:flex;align-items:center;gap:12px;min-width:0}
+.visit-ico{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--acc) 36%,var(--line));background:color-mix(in srgb,var(--acc) 10%,var(--bg));color:var(--acc)}
+.visit-ico svg{width:18px;height:18px;display:block;flex:none}
+.visit-k{font-size:11.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--mute);line-height:1.25}
+.visit-v{margin:0;color:var(--ink);font-size:15.5px;font-weight:500;line-height:1.55;overflow-wrap:anywhere}
+.visit-link{color:inherit;text-decoration:none;transition:color .16s ease}
+.visit-link:hover,.visit-link:focus-visible{color:var(--acc);text-decoration:underline;text-underline-offset:4px}
+.visit-note{display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border-radius:var(--r-md);border:1px solid var(--line);border-left:3px solid var(--acc);background:var(--card);box-shadow:var(--shadow-card);min-width:0}
+.visit-note-body{display:grid;gap:4px;min-width:0}
+:root[data-theme="dark"] .visit-item{border-top-color:#514735}
+:root[data-theme="dark"] .visit-item:hover{border-top-color:var(--acc)}
+:root[data-theme="dark"] .visit-note{background:#171614;border-color:#514735;border-left-color:var(--acc);box-shadow:var(--shadow-card)}
+:root[data-theme="dark"] .visit-ico{background:rgba(169,138,77,.12);border-color:rgba(217,199,158,.32);color:#D9C79E}
+:root[data-theme="dark"] .visit-k{color:#D9C79E}
 
 /* ---- Booking Section Layout ---- */
 .book-layout{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:clamp(24px,4.5vw,56px);align-items:start}
@@ -1170,7 +1188,7 @@ body.studio .site-footer{display:none}
 .lb-card.is-loading .lb-wait{display:grid;align-content:center;justify-items:center}
 .lb-card.is-loading img{opacity:0;min-width:240px;min-height:200px}
 
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.needle path,.auth-wave path,.auth-ink,.hb-ecg{stroke-dashoffset:0!important;animation:none!important}.hb-ecg{opacity:1!important}.pr-arc{stroke-dasharray:28 58!important}.ink-ch{opacity:1!important;transition:none}.tattoo-pen,#authPen,#authSpark{display:none!important}.auth-dot{opacity:1!important;transform:none!important}.nav-drawer-head,.nav-drawer-links a,.nav-drawer-foot{opacity:1!important;transform:none!important}.glass-search-btn:not(.is-nav-position).is-visible,.glass-search-btn:not(.is-nav-position).is-visible:hover,.glass-search-btn:not(.is-nav-position).is-visible:focus-visible,.glass-search-btn:not(.is-nav-position).is-visible:active{transform:translate3d(-50%,0,0)!important;animation:none!important}.glass-search-btn.is-nav-position,.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible,.glass-search-btn.is-nav-position:active,.nav-drawer-search:hover,.nav-drawer-search:focus-visible,.nav-drawer-search:active,.nav-drawer-search:hover svg,.nav-drawer-search:focus-visible svg{transform:none!important;animation:none!important}.glass-search-btn.is-visible svg,.glass-search-btn.is-visible span,.glass-search-btn.is-visible:hover svg,.glass-search-btn.is-visible:focus-visible svg{opacity:1!important;transform:none!important;animation:none!important}.glass-search-btn.is-exiting{animation:none!important;opacity:0!important;visibility:hidden!important}.glass-search-btn::after{display:none!important;animation:none!important}.work figure.has-img:hover,.size-card:hover,.size-card:focus-visible,.size-card.is-open,.size-card:hover .size-shot img,.size-card.is-open .size-shot img,.hero-media:hover img,.work figure.has-img:hover img,.styles-list.has-reveal .style-row,.styles-list.has-reveal .style-row.is-vis,.styles-list .style-row:hover,.styles-list .style-row:focus-visible,.style-row:hover,.style-row:focus-visible,.style-row::before,.style-row:hover .style-ico,.style-row:hover .style-cue,.style-hero-media:hover img,.style-pager-link:hover,.st-kpi:hover,.st-kpi:focus-visible,.gal-thumb:hover img,.theme-switch button[aria-pressed="true"] svg,.theme-switch .goo-clone.is-on svg{transform:none!important;opacity:1!important}.glass-search-btn,.glass-search-btn svg,.glass-search-btn span,.nav-drawer-search,.nav-drawer-search svg,.nav-backdrop,.nav-drawer,.nav-drawer-head,.nav-drawer-links a,.nav-drawer-links a::before,.nav-drawer-foot,.nav-toggle,.nav-toggle-bars i,.nav-drawer-close,.drawer-link-arrow,.list a,.tabs button,.tabs .goo-row button::before,.auth-tabs button,.theme-switch button,.theme-switch svg,.sp-card,.size-shot img,.hero-media img,.work figure img,.style-row,.style-row::before,.style-head h3,.style-ico,.style-cue,.style-hero-media img,.style-pager-link,.st-kpi,.gal-thumb img,.route-bar{transition:none!important}.view:not(.hide),.auth-aside,.auth-panel,.auth-ring,.auth-swap,.auth-submit.busy,.btn.busy,.nc-p.nc-l,.nc-p.nc-r,.pr-svg,.pr-arc,.hb-halo,.hb-heart,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4,.route-bar.is-active,.hero-media.is-loading::before,.work figure.is-loading::before,.size-shot.is-loading::before,.gal-thumb.is-loading::before,.style-hero-media.is-loading::before,.sk{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.needle path,.auth-wave path,.auth-ink,.hb-ecg{stroke-dashoffset:0!important;animation:none!important}.hb-ecg{opacity:1!important}.pr-arc{stroke-dasharray:28 58!important}.ink-ch{opacity:1!important;transition:none}.tattoo-pen,#authPen,#authSpark{display:none!important}.auth-dot{opacity:1!important;transform:none!important}.nav-drawer-head,.nav-drawer-links a,.nav-drawer-foot{opacity:1!important;transform:none!important}.glass-search-btn:not(.is-nav-position).is-visible,.glass-search-btn:not(.is-nav-position).is-visible:hover,.glass-search-btn:not(.is-nav-position).is-visible:focus-visible,.glass-search-btn:not(.is-nav-position).is-visible:active{transform:translate3d(-50%,0,0)!important;animation:none!important}.glass-search-btn.is-nav-position,.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible,.glass-search-btn.is-nav-position:active,.nav-drawer-search:hover,.nav-drawer-search:focus-visible,.nav-drawer-search:active,.nav-drawer-search:hover svg,.nav-drawer-search:focus-visible svg{transform:none!important;animation:none!important}.glass-search-btn.is-visible svg,.glass-search-btn.is-visible span,.glass-search-btn.is-visible:hover svg,.glass-search-btn.is-visible:focus-visible svg{opacity:1!important;transform:none!important;animation:none!important}.glass-search-btn.is-exiting{animation:none!important;opacity:0!important;visibility:hidden!important}.glass-search-btn::after{display:none!important;animation:none!important}.work figure.has-img:hover,.size-card:hover,.size-card:focus-visible,.size-card.is-open,.size-card:hover .size-shot img,.size-card.is-open .size-shot img,.hero-media:hover img,.work figure.has-img:hover img,.styles-list.has-reveal .style-row,.styles-list.has-reveal .style-row.is-vis,.styles-list .style-row:hover,.styles-list .style-row:focus-visible,.style-row:hover,.style-row:focus-visible,.style-row::before,.style-row:hover .style-ico,.style-row:hover .style-cue,.style-hero-media:hover img,.style-pager-link:hover,.st-kpi:hover,.st-kpi:focus-visible,.gal-thumb:hover img,.theme-switch button[aria-pressed="true"] svg,.theme-switch .goo-clone.is-on svg{transform:none!important;opacity:1!important}.glass-search-btn,.glass-search-btn svg,.glass-search-btn span,.nav-drawer-search,.nav-drawer-search svg,.nav-backdrop,.nav-drawer,.nav-drawer-head,.nav-drawer-links a,.nav-drawer-links a::before,.nav-drawer-foot,.nav-toggle,.nav-toggle-bars i,.nav-drawer-close,.drawer-link-arrow,.list a,.tabs button,.tabs .goo-row button::before,.auth-tabs button,.theme-switch button,.theme-switch svg,.sp-card,.size-shot img,.hero-media img,.work figure img,.style-row,.style-row::before,.style-head h3,.style-ico,.style-cue,.style-hero-media img,.style-pager-link,.st-kpi,.gal-thumb img,.visit-item,.visit-item::before,.route-bar{transition:none!important}.view:not(.hide),.auth-aside,.auth-panel,.auth-ring,.auth-swap,.auth-submit.busy,.btn.busy,.nc-p.nc-l,.nc-p.nc-r,.pr-svg,.pr-arc,.hb-halo,.hb-heart,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4,.route-bar.is-active,.hero-media.is-loading::before,.work figure.is-loading::before,.size-shot.is-loading::before,.gal-thumb.is-loading::before,.style-hero-media.is-loading::before,.sk{animation:none!important}}
 
 /* ---- Tablet & Small Desktop (900px – 1199px) ---- */
 @media (max-width:1080px){
@@ -1265,6 +1283,12 @@ body.studio .site-footer{display:none}
   .cue-hover{display:none}.cue-tap{display:inline}
   .work,.work:has(> figure:nth-child(4)){gap:var(--s-3)}
   .card,#bookForm,#revForm,#acctForm,.card.gate,.auth-panel,.auth-aside,.st-panel,.portal-folio,.portal-card{padding:var(--s-4)}
+  .visit-stack,.visit-details{gap:var(--s-4)}
+  .visit-item{padding:16px 0 2px;gap:10px}
+  .visit-note{padding:14px 16px;gap:12px}
+  .visit-ico{width:34px;height:34px;border-radius:9px}
+  .visit-ico svg{width:16px;height:16px}
+  .visit-v{font-size:14.5px}
   .dep h3,.reg-inbox h3,.reg-sec-title,.prof-sec-head h3,.portal-rail-sec h3,.mine-title{font-size:19px}
   .portal-id{align-items:flex-start;gap:14px}
   .portal-name{font-size:clamp(24px,6.8vw,30px)}
@@ -1576,7 +1600,38 @@ body.studio .site-footer{display:none}
 </section>
 <section id="visit" class="hide">
 <div class="sec-head"><h2>Visit &amp; hours</h2><p class="sec-sub">Private studio appointments and verified details.</p></div>
-<div class="visit-strip"><p id="vAddr"></p><p id="vHours"></p><p id="vPhone"></p><p id="vNote"></p></div>
+<div class="visit-stack">
+  <div class="visit-details" id="visitDetails">
+    <div class="visit-item hide" id="vAddrCard">
+      <div class="visit-head">
+        <span class="visit-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <span class="visit-k">Studio location</span>
+      </div>
+      <p class="visit-v" id="vAddr"></p>
+    </div>
+    <div class="visit-item hide" id="vHoursCard">
+      <div class="visit-head">
+        <span class="visit-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+        <span class="visit-k">Opening hours</span>
+      </div>
+      <p class="visit-v" id="vHours"></p>
+    </div>
+    <div class="visit-item hide" id="vPhoneCard">
+      <div class="visit-head">
+        <span class="visit-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+        <span class="visit-k">Direct line</span>
+      </div>
+      <p class="visit-v"><a class="visit-link" id="vPhone" href="#book"></a></p>
+    </div>
+  </div>
+  <aside class="visit-note hide" id="vNoteCard">
+    <span class="visit-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+    <div class="visit-note-body">
+      <span class="visit-k">Visitor note</span>
+      <p class="visit-v" id="vNote"></p>
+    </div>
+  </aside>
+</div>
 </section>
 <section id="book">
 <div class="sec-head"><h2>Book a session</h2><p class="sec-sub">Choose your style, size, and preferred day — every request is confirmed personally.</p></div>
@@ -4638,8 +4693,13 @@ function applySettings(){
     const card=document.querySelector('.size-card[data-size="'+k+'"] .size-cost');
     if(card)card.textContent=getSizePrice(k,card.dataset.defaultPrice||DEFAULT_SIZE_PRICES[k]);
   });
-  $("#vAddr").textContent=sm.address?"📍 "+sm.address:"";$("#vHours").textContent=sm.hours?"🕑 "+sm.hours:"";$("#vPhone").textContent=sm.phone?"📞 "+sm.phone:"";$("#vNote").textContent=sm.note||"";
-  $("#visit").classList.toggle("hide",!(sm.address||sm.hours||sm.phone||sm.note));
+  const vAddr=sm.address||"",vHours=sm.hours||"",vPhone=sm.phone||"",vNote=sm.note||"";
+  $("#vAddr").textContent=vAddr;if($("#vAddrCard"))$("#vAddrCard").classList.toggle("hide",!vAddr);
+  $("#vHours").textContent=vHours;if($("#vHoursCard"))$("#vHoursCard").classList.toggle("hide",!vHours);
+  $("#vPhone").textContent=vPhone;if($("#vPhone").tagName==="A")$("#vPhone").href=vPhone?"tel:"+vPhone.replace(/\s+/g,""):"#book";if($("#vPhoneCard"))$("#vPhoneCard").classList.toggle("hide",!vPhone);
+  if($("#visitDetails"))$("#visitDetails").classList.toggle("hide",!(vAddr||vHours||vPhone));
+  $("#vNote").textContent=vNote;if($("#vNoteCard"))$("#vNoteCard").classList.toggle("hide",!vNote);
+  $("#visit").classList.toggle("hide",!(vAddr||vHours||vPhone||vNote));
   if(currentStyleSlug&&$("#styleView")&&!$("#styleView").classList.contains("hide"))renderStylePage(currentStyleSlug);
 }
 
