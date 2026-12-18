@@ -1867,7 +1867,7 @@ const TIMES=["10:00","12:00","14:00","16:00"];
 const _urlP=new URLSearchParams(location.search),_hashRaw=(location.hash||"").replace(/^#/,""),_hashQ=_hashRaw.includes("?")?_hashRaw.slice(_hashRaw.indexOf("?")+1):"",_hashP=new URLSearchParams(_hashQ||_hashRaw);
 const _authType=_hashP.get("type")||_urlP.get("type")||"",_authErr=_hashP.get("error_code")||_urlP.get("error_code")||_hashP.get("error")||_urlP.get("error")||"",_authErrDesc=_hashP.get("error_description")||_urlP.get("error_description")||"";
 const SITE=location.origin+location.pathname;
-let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",poll=null,authArtRaf=0,loadSeq=0,authLoadPromise=null,authLoadUserId="",skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
+let sb=null,user=null,profile=null,staff=false,state="loading",editing=false,chosen=null,all=[],clients=[],tab="pending",studioBuilt=false,mode="in",revs=[],revLoaded=false,pubLoaded=false,gal=[],sm={},stView="bookings",stClientQuery="",poll=null,authArtRaf=0,loadSeq=0,authLoadPromise=null,authLoadUserId="",skipNextSignOut=0,unverifiedEmail="",justConfirmed=(_authType==="signup"||_authType==="email"||_urlP.has("code"))&&!_authErr,recovering=_authType==="recovery",resetRequested=_urlP.get("flow")==="reset-password"||_hashP.get("flow")==="reset-password",notice=_authErr?(/otp_expired|access_denied|expired|invalid/i.test(_authErr+" "+_authErrDesc)?"That confirmation or reset link has expired or was already used. Request a new one.":(_authErrDesc||"That authentication link could not be completed. Please try again.")):"";
 try{sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
 const isEmailVerified=u=>Boolean(u&&u.email_confirmed_at);
 async function silentSignOut(){
@@ -2450,7 +2450,8 @@ function route(){
   closeDrawer();
   setRouteBar(true,state==="loading"?1400:360);
   const rawHash=(location.hash||"").slice(1);
-  const h=(recovering||notice)?"account":(rawHash||"home");
+  if(rawHash==="reset-password")resetRequested=true;else if(rawHash==="account"&&!recovering)resetRequested=false;
+  const h=(recovering||resetRequested||notice)?"account":(rawHash||"home");
   let styleSlug="";
   if(h==="style")styleSlug="fine-line";
   else if(h.startsWith("style/"))styleSlug=h.slice(6).toLowerCase();
@@ -2670,21 +2671,35 @@ function renderAccount(){
       +'</div></div></div>';
     return;
   }
+  if(resetRequested&&!recovering&&!user){
+    const resetMessage=notice||"This password reset link could not be verified. Please return to sign in and request a fresh link.";
+    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>Reset link needs attention</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">'+esc(resetMessage)+'</p><p class="auth-sub">For your security, password reset links can only be used once. Request a fresh link if this one has expired.</p><div class="auth-foot"><button type="button" class="btn" id="resetBackSignIn">Back to sign in</button><div class="auth-foot-right">'+themeSwitchHtml()+'</div></div></div></div>';
+    wireThemeSwitches(v);
+    $("#resetBackSignIn").onclick=()=>{resetRequested=false;notice="";location.hash="account";refresh()};
+    notice="";
+    return;
+  }
   if(recovering&&user){
-    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>Choose a new password</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">Enter a fresh password with at least 8 characters to secure your Inket client account.</p><form id="pwForm" class="auth-form"><label>New password<input id="nPass" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label><button class="btn auth-submit" type="submit" id="pwGo">Save password</button><div id="pMsg" class="msg"></div></form><div class="auth-foot"><a class="btn ghost sm" href="#home">Home</a><div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
+    v.innerHTML='<div class="auth-single"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>Choose a new password</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg><p class="auth-sub">Enter a fresh password with at least 8 characters to secure your Inket client account.</p><form id="pwForm" class="auth-form"><label>New password<input id="nPass" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="At least 8 characters"></label><label>Confirm new password<input id="nPassConfirm" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Enter the same password again"></label><button class="btn auth-submit" type="submit" id="pwGo">Save password</button><div id="pMsg" class="msg"></div></form><div class="auth-foot"><a class="btn ghost sm" href="#home">Home</a><div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
     wireThemeSwitches(v);
     $("#pwForm").onsubmit=async e=>{
       e.preventDefault();
       if(!sb)return msg("#pMsg","The sign-in service could not load. Check your connection and reload.",1);
-      const pwBtn=$("#pwGo");
+      const pwBtn=$("#pwGo"),newPassword=$("#nPass").value,confirmPassword=$("#nPassConfirm").value;
+      if(newPassword.length<8||newPassword.length>72){return msg("#pMsg","Password must be between 8 and 72 characters.",1)}
+      if(newPassword!==confirmPassword){return msg("#pMsg","The passwords do not match. Please check both fields.",1)}
       setBtnLoader(pwBtn,"ring","Updating password…");
       try{
-        const r=await sb.auth.updateUser({password:$("#nPass").value});
+        const r=await sb.auth.updateUser({password:newPassword});
         if(r.error){clearBtnLoader(pwBtn,"Save password");return msg("#pMsg",r.error.message,1)}
-        recovering=false;history.replaceState(null,"",SITE+"#account");await load();location.hash="account";msg("#dMsg","Password updated.");
+        await silentSignOut();
+        recovering=false;resetRequested=false;
+        history.replaceState(null,"",SITE+"#account");
+        clearAuthState("Your password has been updated successfully. Please sign in with your new password and complete the separate email login code.");
+        refresh();
       }catch(err){
         clearBtnLoader(pwBtn,"Save password");
-        msg("#pMsg","Network error while updating password. Please try again.",1);
+        msg("#pMsg",err.message||"Network error while updating your password. Please try again.",1);
       }
     };
     return;
