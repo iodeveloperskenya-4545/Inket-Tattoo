@@ -151,7 +151,7 @@ Deno.serve(async (req: Request) => {
       const otp = makeCode();
       const saltBytes = crypto.getRandomValues(new Uint8Array(16));
       const salt = hex(saltBytes.buffer);
-      const otpHash = await sha256(salt + ":" + otp);
+      const otpHash = await hmac(salt + ":" + otp, serviceKey);
       const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ("email:" + email)).split(",")[0].trim();
       const ipHash = await hmac(ip, serviceKey);
       const emailHash = await hmac(email, serviceKey);
@@ -187,7 +187,7 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f-]{36}$/i.test(challengeId)) return json({ error: "Registration session is invalid. Start again.", code: "invalid_challenge" }, 400);
       const otp = makeCode();
       const salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
-      const otpHash = await sha256(salt + ":" + otp);
+      const otpHash = await hmac(salt + ":" + otp, serviceKey);
       const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "registration-resend").split(",")[0].trim();
       const ipHash = await hmac(ip, serviceKey);
       const { data, error } = await supabase.rpc("registration_resend", {
@@ -220,7 +220,7 @@ Deno.serve(async (req: Request) => {
       }
       const { data, error } = await supabase.rpc("registration_verify", {
         p_challenge_id: challengeId,
-        p_code: code,
+        p_code_hash: await hmac(String(data.otp_salt || "") + ":" + code, serviceKey),
       });
       if (error) {
         console.error("Registration verification failed", error.message);
