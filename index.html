@@ -4822,6 +4822,7 @@ $("#revForm").onsubmit=async e=>{
 
   window.playPenAnimation=function(){
     if(document.body.classList.contains("studio")||document.querySelector('[data-v="home"]').classList.contains("hide"))return;
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){finishAll();return;}
     cancelAnimationFrame(raf);
     path.style.strokeDashoffset=String(totalLen);
     chars.forEach(c=>c.classList.remove("on"));
@@ -4885,8 +4886,15 @@ $("#revForm").onsubmit=async e=>{
   window.addEventListener("resize",()=>{if(pen.classList.contains("active"))measure()});
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(pen.classList.contains("active"))measure()});
   let played=false;
-  const trigger=()=>{if(!played&&!document.querySelector('[data-v="home"]').classList.contains("hide")){played=true;setTimeout(window.playPenAnimation,220)}};
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",trigger);else trigger();
+  const trigger=()=>{
+    if(played||document.querySelector('[data-v="home"]').classList.contains("hide"))return;
+    played=true;
+    const start=()=>{if(!document.querySelector('[data-v="home"]').classList.contains("hide"))window.playPenAnimation()};
+    if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){finishAll();return;}
+    if("requestIdleCallback"in window)requestIdleCallback(start,{timeout:2500});
+    else setTimeout(start,1200);
+  };
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",trigger,{once:true});else trigger();
   window.addEventListener("hashchange",()=>{
     const h=location.hash.slice(1)||"home";
     if(h==="home")setTimeout(window.playPenAnimation,120);
