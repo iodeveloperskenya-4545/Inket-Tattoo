@@ -101,6 +101,15 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 .nav-stage>#canvas,.nav-stage>.goo-canvas,.goo-stage>.goo-canvas{filter:none!important;box-shadow:none!important}
 .nav-stage .list--active span,.nav-stage .goo-overlay .goo-clone,.goo-stage .goo-overlay .goo-clone{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 .nav-act{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.glass-search-btn.is-nav-position{position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;min-height:40px;padding:0 14px;gap:8px;transform:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--ink);font:600 13px/1 var(--fb);letter-spacing:0;animation:none!important;text-shadow:none}
+.glass-search-btn.is-nav-position::after{display:none}
+.glass-search-btn.is-nav-position svg{width:15px;height:15px;opacity:1;transform:none;color:var(--acc);animation:none}
+.glass-search-btn.is-nav-position span{opacity:1;transform:none}
+.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible{transform:translateY(-1px)!important;border-color:var(--acc);background:rgba(169,138,77,.08);box-shadow:0 4px 14px rgba(0,0,0,.08);animation:none}
+:root[data-theme="dark"] .glass-search-btn.is-nav-position{background:transparent;border-color:var(--line);color:var(--ink);box-shadow:none}
+:root[data-theme="dark"] .glass-search-btn.is-nav-position:hover,:root[data-theme="dark"] .glass-search-btn.is-nav-position:focus-visible{background:rgba(217,199,158,.08);border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.22)}
+@media(max-width:520px){.glass-search-btn.is-nav-position{min-height:38px;padding:0 10px;gap:6px;font-size:12px}.glass-search-btn.is-nav-position svg{width:14px;height:14px}}
+
 .pill{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .16s ease,background-color .16s ease}
 .pill:hover{border-color:var(--ink)}
 .pill.in{background:var(--acc);color:var(--accink)!important;border-color:var(--acc)}
@@ -5591,8 +5600,12 @@ $("#revForm").onsubmit=async e=>{
   const btn=document.getElementById("glassSearchBtn");
   if(!btn)return;
   const cc=document.getElementById("cc");
+  const navAct=document.querySelector(".nav-act");
+  const acctBtn=document.getElementById("acctBtn");
+  const originalParent=btn.parentNode;
+  const originalNextSibling=btn.nextSibling;
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let enterTimer=0,exitTimer=0,idleTimer=0,scrollTicking=false,lastY=window.scrollY||0,scrollHidden=false,ready=false;
+  let enterTimer=0,exitTimer=0,scrollTicking=false,ready=false,navPosition=false;
 
   function hasBlockingOverlay(){
     if(document.documentElement.classList.contains("scroll-locked"))return true;
@@ -5646,15 +5659,36 @@ $("#revForm").onsubmit=async e=>{
     }
   }
 
+  function syncPosition(){
+    const shouldUseNav=(window.scrollY||0)>120;
+    if(shouldUseNav===navPosition)return;
+    navPosition=shouldUseNav;
+    if(navPosition&&navAct){
+      btn.classList.add("is-nav-position");
+      if(acctBtn&&acctBtn.parentNode===navAct)navAct.insertBefore(btn,acctBtn);
+      else navAct.appendChild(btn);
+      btn.classList.add("is-visible");
+      btn.classList.remove("is-entering","is-exiting");
+      btn.removeAttribute("aria-hidden");
+      btn.tabIndex=0;
+    }else{
+      btn.classList.remove("is-nav-position");
+      if(originalParent)originalParent.insertBefore(btn,originalNextSibling&&originalNextSibling.parentNode===originalParent?originalNextSibling:null);
+      if(ready&&!hasBlockingOverlay())enterSearch();
+    }
+  }
+
   function syncVisibility(){
     if(!ready)return;
-    const shouldShow=!hasBlockingOverlay()&&!scrollHidden;
+    syncPosition();
+    const shouldShow=!hasBlockingOverlay();
     const isShown=btn.classList.contains("is-visible");
     if(shouldShow&&!isShown)enterSearch();
     else if(!shouldShow&&isShown)exitSearch();
   }
 
   syncCookieLift();
+  syncPosition();
 
   if(typeof MutationObserver==="function"){
     const mo=new MutationObserver(()=>{
@@ -5674,21 +5708,9 @@ $("#revForm").onsubmit=async e=>{
 
   function onScrollFrame(){
     scrollTicking=false;
-    const y=window.scrollY||0;
-    const dy=y-lastY;
-    lastY=y;
-    const nearTop=y<100;
-    const nearBottom=window.innerHeight+y>=document.documentElement.scrollHeight-140;
-    clearTimeout(idleTimer);
-    if(nearTop||nearBottom||dy<-8){
-      if(scrollHidden){scrollHidden=false;syncVisibility()}
-    }else if(dy>10&&y>120){
-      if(!scrollHidden){scrollHidden=true;syncVisibility()}
-      idleTimer=setTimeout(()=>{
-        scrollHidden=false;
-        syncVisibility();
-      },720);
-    }
+    syncPosition();
+    if((window.scrollY||0)<=120&&btn.classList.contains("is-visible")&&!hasBlockingOverlay())return;
+    if((window.scrollY||0)>120&&!navPosition)syncPosition();
   }
 
   window.addEventListener("scroll",()=>{
