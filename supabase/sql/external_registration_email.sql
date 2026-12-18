@@ -72,10 +72,14 @@ begin
     return jsonb_build_object('status', 'invalid_input');
   end if;
 
+  perform pg_advisory_xact_lock(hashtextextended(v_email, 0));
+
   if exists (select 1 from auth.users u where lower(u.email) = v_email) then
     return jsonb_build_object('status', 'email_exists');
   end if;
 
+  delete from private.pending_registrations
+  where expires_at < now() - interval '24 hours';
   delete from private.registration_attempts where created_at < now() - interval '24 hours';
   insert into private.registration_attempts(email_hash, ip_hash, purpose)
   values (p_email_hash, p_ip_hash, 'registration');
@@ -222,14 +226,6 @@ begin
 
   if not found then
     return jsonb_build_object('status', 'invalid_challenge');
-  end if;
-  if v_row.verified_at is not null then
-    return jsonb_build_object(
-      'status', 'verified',
-      'email', v_row.email,
-      'password_ciphertext', v_row.password_ciphertext,
-      'password_iv', v_row.password_iv
-    );
   end if;
   if v_row.expires_at <= now() then
     return jsonb_build_object('status', 'expired');
