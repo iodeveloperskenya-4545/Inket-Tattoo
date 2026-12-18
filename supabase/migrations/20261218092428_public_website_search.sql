@@ -49,7 +49,7 @@ language plpgsql stable security definer
 set search_path=public,extensions,pg_temp
 as $$
 declare
-  v_query text := trim(regexp_replace(coalesce(p_query,''), '\\s+', ' ', 'g'));
+  v_query text := trim(regexp_replace(coalesce(p_query,''), '\s+', ' ', 'g'));
 begin
   if char_length(v_query)<2 or char_length(v_query)>80 then return; end if;
   return query
@@ -108,7 +108,7 @@ begin
     where c.search_vector @@ websearch_to_tsquery('simple',v_query)
       or lower(concat_ws(' ',c.title,c.description,c.search_terms)) like '%'||lower(v_query)||'%'
       or not exists (
-        select 1 from regexp_split_to_table(v_query,'\\s+') token
+        select 1 from regexp_split_to_table(v_query,'\s+') token
         where char_length(token)>=3
           and lower(concat_ws(' ',c.title,c.description,c.search_terms)) not like '%'||lower(token)||'%'
           and extensions.similarity(lower(c.title),lower(token))<0.24
