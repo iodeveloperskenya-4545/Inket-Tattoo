@@ -41,6 +41,12 @@ function makeCode(): string {
 function makeId(): string {
   return crypto.randomUUID();
 }
+function htmlEscape(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => {
+    const map: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    return map[ch] || ch;
+  });
+}
 function maskEmail(email: string): string {
   const [name = "", domain = ""] = email.split("@");
   return name.slice(0, 1) + "•••@" + domain;
@@ -116,7 +122,7 @@ async function sendPasswordReset(to: string, actionLink: string, deliveryId: str
   const html = '<div style="font-family:Arial,sans-serif;line-height:1.6;color:#242321;max-width:560px">' +
     '<h2 style="color:#A98A4D">Reset your password</h2>' +
     '<p>We received a request to reset your Inket Tattoo Studio password.</p>' +
-    '<p><a href="' + actionLink + '" style="display:inline-block;background:#A98A4D;color:#0B0B0B;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">Choose a new password</a></p>' +
+    '<p><a href="' + htmlEscape(actionLink) + '" style="display:inline-block;background:#A98A4D;color:#0B0B0B;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:700">Choose a new password</a></p>' +
     '<p>If you did not request this, you can safely ignore this email.</p>' +
     '<hr style="border:0;border-top:1px solid #D8CFBC;margin:24px 0 12px">' +
     '<p style="font-size:12px;color:#625C52">© ' + new Date().getFullYear() +
@@ -214,7 +220,7 @@ Deno.serve(async (req: Request) => {
       }
       const { data, error } = await supabase.rpc("registration_verify", {
         p_challenge_id: challengeId,
-        p_code_hash: await sha256(String(body.otp_salt || "") + ":" + code),
+        p_code: code,
       });
       if (error) {
         console.error("Registration verification failed", error.message);
@@ -249,6 +255,14 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Enter a valid email address.", code: "invalid_input" }, 400);
       }
       const siteUrl = Deno.env.get("APP_SITE_URL") || "https://inkettattoostudio.vercel.app/";
+      const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ("email:" + email)).split(",")[0].trim();
+      const emailHash = await hmac(email, serviceKey);
+      const ipHash = await hmac(ip, serviceKey);
+      const { data: allowed, error: rateError } = await supabase.rpc("registration_allow_password_reset", {
+        p_email_hash: emailHash,
+        p_ip_hash: ipHash,
+      });
+      if (rateError || allowed !== true) return json({ status: "accepted" });
       const { data, error } = await supabase.auth.admin.generateLink({
         type: "recovery",
         email,
