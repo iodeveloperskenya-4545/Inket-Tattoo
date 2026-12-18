@@ -1848,6 +1848,13 @@ body.studio .site-footer{display:none}
 <script>
 const SB_URL="https://hjfuekljjgpzdpincioj.supabase.co",SB_KEY="sb_publishable_xI7u2SltWeDafjbwQI79yw_y0TLWDCr";
 const CLIENT_OTP_URL=SB_URL+"/functions/v1/client-login-otp";
+const CLIENT_REGISTRATION_URL=SB_URL+"/functions/v1/client-registration";
+async function requestClientRegistration(payload){
+  const response=await fetch(CLIENT_REGISTRATION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify(payload)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){const err=new Error(data.error||"Could not complete registration. Please try again.");err.code=data.code||"request_failed";throw err;}
+  return data;
+}
 async function requestClientLoginOtp(payload){
   const response=await fetch(CLIENT_OTP_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
@@ -2887,9 +2894,9 @@ function renderAccount(){
 
     }
 
-    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null,signupVerifyEmail="",signupOtpResendButton=null;
+    let otpChallengeId="",otpPassword="",otpEmail="",otpMaskedEmail="",otpResendButton=null,signupVerifyEmail="",signupOtpResendButton=null,signupChallengeId="",signupPassword="";
     const resetOtpStep=()=>{
-      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;signupVerifyEmail="";signupOtpResendButton=null;
+      otpChallengeId="";otpPassword="";otpEmail="";otpMaskedEmail="";otpResendButton=null;signupVerifyEmail="";signupOtpResendButton=null;signupChallengeId="";signupPassword="";
       if(otpLbl)otpLbl.classList.add("hide");
       if(otpInput){otpInput.required=false;otpInput.value="";if(typeof renderOtpVisual==="function")renderOtpVisual();}
       if(emailIn)emailIn.readOnly=false;
@@ -2977,8 +2984,8 @@ function renderAccount(){
     runAuthArt();
     $("#fgt").onclick=()=>{mode="reset";clearCreds();paint();if(emailIn)emailIn.focus()};
     backIn.onclick=()=>{mode="in";clearCreds();paint();if(emailIn)emailIn.focus()};
-    const showVerifyMsg=(text,targetEmail,isErr)=>{
-      resetOtpStep();signupVerifyEmail=targetEmail||"";
+    const showVerifyMsg=(text,targetEmail,isErr,challengeId,password)=>{
+      resetOtpStep();signupVerifyEmail=targetEmail||"";signupChallengeId=challengeId||"";signupPassword=password||"";
       if(!targetEmail){msg("#uMsg",text,isErr);return}
       if(pwIn){pwIn.value="";pwIn.required=false}
       $("#pwLbl").classList.add("hide");
@@ -2994,8 +3001,8 @@ function renderAccount(){
         if(!sb)return msg("#uMsg","The sign-in service could not load. Check your connection and reload.",1);
         b.disabled=true;b.textContent="Sending…";
         try{
-          const x=await sb.auth.resend({type:"signup",email:targetEmail,options:{emailRedirectTo:SITE}});
-          if(x.error)throw x.error;
+          const x=await requestClientRegistration({action:"resend",challenge_id:signupChallengeId});
+          if(x.status!=="otp_required")throw new Error("Could not resend the verification code. Please try again.");
           msg("#uMsg","A new six-digit confirmation code has been sent to "+targetEmail+". ");
         }catch(err){msg("#uMsg",err.message||"Could not resend the confirmation code. Please try again.",1)}
         $("#uMsg").appendChild(b);b.disabled=false;b.textContent="Resend code";
@@ -3014,12 +3021,20 @@ function renderAccount(){
         if(!/^[0-9]{6}$/.test(code))return msg("#uMsg","Enter the six-digit confirmation code sent to your email.",1);
         setBtnLoader(uBtn,"ring","Verifying email…");
         try{
-          const result=await sb.auth.verifyOtp({email:signupVerifyEmail,token:code,type:"email"});
-          if(result.error)throw result.error;
-          const verified=result.data&&(result.data.user||(result.data.session&&result.data.session.user));
-          if(!verified||!isEmailVerified(verified))throw new Error("The code was accepted, but your email is not yet confirmed. Please request a new code.");
-          await playOtpSuccess();signupVerifyEmail="";clearCreds();await load();
-          if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
+          const email=signupVerifyEmail,password=signupPassword;
+          const result=await requestClientRegistration({action:"verify",challenge_id:signupChallengeId,code});
+          if(result.status!=="verified")throw new Error("Could not verify your email. Please try again.");
+          await playOtpSuccess();signupVerifyEmail="";signupChallengeId="";signupPassword="";
+          try{
+            const login=await requestClientLoginOtp({action:"begin",email,password});
+            if(login.status!=="otp_required")throw new Error("Email verified. Please sign in to receive your separate login code.");
+            showOtpStep(login,email,password);
+            if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Verify code");
+          }catch(loginErr){
+            resetOtpStep();mode="in";paint();emailIn.value=email;
+            msg("#uMsg","Email verified and your account is created. Please sign in to receive your separate login code.");
+            if(document.body.contains(uBtn))clearBtnLoader(uBtn,"Sign in");
+          }
         }catch(err){
           clearBtnLoader(uBtn,"Verify email");if(err.code==="invalid_otp"){showOtpInvalid();}else{msg("#uMsg",err.message||"Could not verify your email. Check the code and try again.",1);}
           if(signupOtpResendButton)$("#uMsg").appendChild(signupOtpResendButton);
@@ -3070,30 +3085,19 @@ function renderAccount(){
       setBtnLoader(uBtn,mode==="up"?"cradle":"ring",mode==="up"?"Creating account…":mode==="reset"?"Sending link…":"Signing in…");
       try{
         if(mode==="reset"){
-          const x=await sb.auth.resetPasswordForEmail(c.email,{redirectTo:SITE});
+          const x=await requestClientRegistration({action:"password_reset",email:c.email});
           clearBtnLoader(uBtn,idleTxt);
           if(x.error)return msg("#uMsg",x.error.message,1);
           clearCreds();
-          return msg("#uMsg","If that email has an account, we have sent a link to reset the password.");
+          return msg("#uMsg","If that email has an account, we have sent a password reset link.");
         }
         if(mode==="up"){
-          const r=await sb.auth.signUp({email:c.email,password:c.password,options:{emailRedirectTo:SITE}});
+          const r=await requestClientRegistration({action:"begin",email:c.email,password:c.password});
           clearBtnLoader(uBtn,idleTxt);
           if(r.error)return msg("#uMsg",r.error.message,1);
-          const created=r.data&&r.data.user;
-          if(created&&Array.isArray(created.identities)&&created.identities.length===0){
-            if(pwIn)pwIn.value="";
-            resetEye();
-            return msg("#uMsg","An account for "+c.email+" already exists. Please sign in or use Forgot password? to reset it.",1);
-          }
-          if(!r.data||!r.data.session||!isEmailVerified(created)){
-            if(r.data&&r.data.session)await silentSignOut();
-            clearCreds();
-            showVerifyMsg("Account created! We sent a six-digit verification code to "+c.email+". Enter it here to confirm your email before signing in.",c.email,false);
-            return;
-          }
+          if(r.status!=="otp_required"||!r.challenge_id)return msg("#uMsg","Could not start registration. Please try again.",1);
           clearCreds();
-          await load();
+          showVerifyMsg("We sent a six-digit verification code to "+c.email+". Your account will only be created after you verify this code.",c.email,false,r.challenge_id,c.password);
           return;
         }
         // Verify client credentials and issue the client OTP before requesting an Auth session.
