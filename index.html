@@ -5662,14 +5662,19 @@ $("#revForm").onsubmit=async e=>{
 
   let positionAnimation=null;
   function moveButton(toNav){
-    /* FLIP: capture the live visual position, move the element to its final
-       layout slot, then animate the transform back to zero. The nav CSS must
-       leave transform available so this animation is not overridden. */
-    const from=btn.getBoundingClientRect();
+    /* Preserve the currently rendered frame before changing layout. Reading
+       the rect before cancelling a running WAAPI animation can capture a
+       stale frame and make the button jump beside the account control. */
     if(positionAnimation){
+      try{positionAnimation.commitStyles()}catch(_){}
       positionAnimation.cancel();
       positionAnimation=null;
     }
+
+    const from=btn.getBoundingClientRect();
+    /* commitStyles() may leave a matrix transform inline. Remove it only
+       after measuring the visible position, before measuring the destination. */
+    btn.style.transform="none";
 
     if(toNav){
       btn.classList.add("is-nav-position");
@@ -5686,6 +5691,7 @@ $("#revForm").onsubmit=async e=>{
 
     const to=btn.getBoundingClientRect();
     if(reduce||!from.width||!from.height||!to.width||!to.height){
+      btn.style.transform="";
       if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
       return;
     }
@@ -5695,32 +5701,37 @@ $("#revForm").onsubmit=async e=>{
     const sx=from.width/to.width;
     const sy=from.height/to.height;
     if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(sx-1)<0.01&&Math.abs(sy-1)<0.01){
+      btn.style.transform="";
       if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
       return;
     }
 
+    btn.style.pointerEvents="none";
     if(typeof btn.animate==="function"){
-      btn.style.pointerEvents="none";
       const animation=btn.animate([
         {transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")",transformOrigin:"top left"},
         {transform:"translate(0,0) scale(1,1)",transformOrigin:"top left"}
-      ],{duration:680,easing:"cubic-bezier(.22,.8,.24,1)",fill:"both"});
+      ],{duration:720,easing:"cubic-bezier(.22,.8,.24,1)",fill:"both"});
       positionAnimation=animation;
       animation.onfinish=()=>{
         if(positionAnimation!==animation)return;
-        animation.cancel();
         positionAnimation=null;
+        animation.cancel();
+        btn.style.transform="";
         btn.style.pointerEvents="";
         if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
       };
       animation.oncancel=()=>{
         if(positionAnimation===animation){
           positionAnimation=null;
+          btn.style.transform="";
           btn.style.pointerEvents="";
         }
       };
-    }else if(!toNav&&ready&&!hasBlockingOverlay()){
-      enterSearch();
+    }else{
+      btn.style.transform="";
+      btn.style.pointerEvents="";
+      if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
     }
   }
   function syncPosition(){
