@@ -101,15 +101,6 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 .nav-stage>#canvas,.nav-stage>.goo-canvas,.goo-stage>.goo-canvas{filter:none!important;box-shadow:none!important}
 .nav-stage .list--active span,.nav-stage .goo-overlay .goo-clone,.goo-stage .goo-overlay .goo-clone{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 .nav-act{display:flex;align-items:center;gap:4px;flex-shrink:0}
-.glass-search-btn.is-nav-position{position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;min-height:40px;padding:0 14px;gap:8px;transform:none;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--ink);font:600 13px/1 var(--fb);letter-spacing:0;animation:none!important;text-shadow:none}
-.glass-search-btn.is-nav-position.is-visible{opacity:1;visibility:visible;pointer-events:auto}
-.glass-search-btn.is-nav-position::after{display:none}
-.glass-search-btn.is-nav-position svg{width:15px;height:15px;opacity:1;transform:none;color:var(--acc);animation:none}
-.glass-search-btn.is-nav-position span{opacity:1;transform:none}
-.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible{transform:translateY(-1px);border-color:var(--acc);background:rgba(169,138,77,.08);box-shadow:0 4px 14px rgba(0,0,0,.08);animation:none}
-:root[data-theme="dark"] .glass-search-btn.is-nav-position{background:transparent;border-color:var(--line);color:var(--ink);box-shadow:none}
-:root[data-theme="dark"] .glass-search-btn.is-nav-position:hover,:root[data-theme="dark"] .glass-search-btn.is-nav-position:focus-visible{background:rgba(217,199,158,.08);border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.22)}
-@media(max-width:520px){.glass-search-btn.is-nav-position{min-height:38px;padding:0 10px;gap:6px;font-size:12px}.glass-search-btn.is-nav-position svg{width:14px;height:14px}}
 
 .pill{border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 16px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;transition:border-color .16s ease,background-color .16s ease}
 .pill:hover{border-color:var(--ink)}
@@ -140,7 +131,12 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 .nav-drawer-brand .mk{width:36px;height:36px;border-radius:9px}
 .nav-drawer-brand b{font:600 18px/1 var(--fd);letter-spacing:.2em;display:block;color:var(--ink)}
 .nav-drawer-brand small{display:block;font-size:8.5px;letter-spacing:.34em;text-transform:uppercase;color:var(--mute);margin-top:3px}
-.nav-drawer-close{width:44px;height:44px;flex:none;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1;transition:border-color .24s ease,color .24s ease,background-color .24s ease,transform .46s cubic-bezier(.19,1,.22,1)}
+.nav-drawer-head-act{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-drawer-search,.nav-drawer-close{width:44px;height:44px;flex:none;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1;transition:border-color .24s ease,color .24s ease,background-color .24s ease,transform .46s cubic-bezier(.19,1,.22,1)}
+.nav-drawer-search svg{width:16px;height:16px;color:var(--acc);transition:transform .24s cubic-bezier(.16,1,.3,1)}
+.nav-drawer-search:hover,.nav-drawer-search:focus-visible{border-color:var(--acc);color:var(--acc);transform:scale(1.06)}
+.nav-drawer-search:hover svg,.nav-drawer-search:focus-visible svg{transform:scale(1.08)}
+.nav-drawer-search:active{transform:scale(.95)}
 .nav-drawer-close:hover,.nav-drawer-close:focus-visible{border-color:var(--acc);color:var(--acc);transform:rotate(90deg)}
 .nav-drawer-links{display:grid;gap:5px;padding:18px 0;align-content:start;flex:1 1 auto}
 .nav-drawer-links a{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 14px 10px 16px;border-radius:var(--r-sm);border:1px solid transparent;color:var(--ink);text-decoration:none;font-family:var(--fd);font-size:20.5px;font-weight:500;line-height:1.2;opacity:0;transform:translateX(46px) scale(.96);transition:transform .46s cubic-bezier(.4,0,.2,1),opacity .4s ease,background-color .22s ease,color .22s ease,border-color .22s ease}
@@ -175,7 +171,7 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 :root[data-theme="dark"] .nav-drawer-head,:root[data-theme="dark"] .nav-drawer-foot{border-color:#514735}
 :root[data-theme="dark"] .nav-drawer-brand b,:root[data-theme="dark"] .nav-drawer-links a{color:#F7F3E9}
 :root[data-theme="dark"] .nav-drawer-brand small,:root[data-theme="dark"] .nav-drawer-theme-lbl{color:#D9C79E}
-:root[data-theme="dark"] .nav-drawer-close{background:#171614;border-color:#514735;color:#F7F3E9}
+:root[data-theme="dark"] .nav-drawer-search,:root[data-theme="dark"] .nav-drawer-close{background:#171614;border-color:#514735;color:#F7F3E9}
 :root[data-theme="dark"] .nav-drawer-links a:hover,:root[data-theme="dark"] .nav-drawer-links a:focus-visible{background:#171614;border-color:#514735;color:var(--acc)}
 :root[data-theme="dark"] .nav-drawer-links a.active{background:rgba(169,138,77,.12);border-color:rgba(169,138,77,.38);color:var(--acc)}
 
@@ -1054,6 +1050,16 @@ textarea{min-height:92px;resize:vertical}
 :root[data-theme="dark"] .glass-search-btn::after{background:linear-gradient(112deg,transparent 24%,rgba(217,199,158,.24) 50%,transparent 76%)}
 :root[data-theme="dark"] .glass-search-btn.is-visible:hover,:root[data-theme="dark"] .glass-search-btn.is-visible:focus-visible{background:linear-gradient(135deg,rgba(48,45,40,.88) 0%,rgba(23,22,20,.76) 100%);border-color:var(--acc);color:#F7F3E9;animation:searchHoverGlowDark 1.95s ease-in-out infinite}
 :root[data-theme="dark"] .glass-search-btn.is-visible.is-entering:hover,:root[data-theme="dark"] .glass-search-btn.is-visible.is-entering:focus-visible{animation:searchBounceIn .88s cubic-bezier(.22,1,.36,1) both,searchHoverGlowDark 1.95s ease-in-out infinite}
+.glass-search-btn.is-nav-position,.glass-search-btn.is-nav-position.is-visible,.glass-search-btn.is-nav-position.is-entering,.glass-search-btn.is-nav-position.is-exiting{position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;min-height:40px;padding:0 12px;gap:6px;transform:none;opacity:1;visibility:visible;pointer-events:auto;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--ink);font:600 13px/1 var(--fb);letter-spacing:0;animation:none!important;text-shadow:none}
+.glass-search-btn.is-nav-position::after{display:none!important;animation:none!important}
+.glass-search-btn.is-nav-position svg{width:15px;height:15px;opacity:1;transform:none;color:var(--acc);animation:none!important}
+.glass-search-btn.is-nav-position span{opacity:1;transform:none}
+.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible,.glass-search-btn.is-nav-position.is-visible:hover,.glass-search-btn.is-nav-position.is-visible:focus-visible{transform:translateY(-1px);border-color:var(--acc);background:rgba(169,138,77,.08);box-shadow:0 4px 14px rgba(0,0,0,.08);animation:none!important}
+.glass-search-btn.is-nav-position:hover svg,.glass-search-btn.is-nav-position:focus-visible svg,.glass-search-btn.is-nav-position.is-visible:hover svg,.glass-search-btn.is-nav-position.is-visible:focus-visible svg{transform:scale(1.06)}
+.glass-search-btn.is-nav-position:active,.glass-search-btn.is-nav-position.is-visible:active{transform:scale(.97)}
+:root[data-theme="dark"] .glass-search-btn.is-nav-position,:root[data-theme="dark"] .glass-search-btn.is-nav-position.is-visible{background:transparent;border-color:var(--line);color:var(--ink);box-shadow:none}
+:root[data-theme="dark"] .glass-search-btn.is-nav-position:hover,:root[data-theme="dark"] .glass-search-btn.is-nav-position:focus-visible,:root[data-theme="dark"] .glass-search-btn.is-nav-position.is-visible:hover,:root[data-theme="dark"] .glass-search-btn.is-nav-position.is-visible:focus-visible{background:rgba(217,199,158,.08);border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.22);animation:none!important}
+@media(max-width:520px){.glass-search-btn.is-nav-position,.glass-search-btn.is-nav-position.is-visible{min-height:38px;padding:0 10px;gap:5px;font-size:12px}.glass-search-btn.is-nav-position svg{width:14px;height:14px}}
 /* ---- Centered Inket search panel: frontend presentation only ---- */
 .search-panel-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:rgba(11,11,11,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility .42s step-end}
 .search-panel-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .42s cubic-bezier(.16,1,.3,1),visibility 0s}
@@ -1151,7 +1157,7 @@ body.studio .site-footer{display:none}
 .lb-card.is-loading .lb-wait{display:grid;align-content:center;justify-items:center}
 .lb-card.is-loading img{opacity:0;min-width:240px;min-height:200px}
 
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.needle path,.auth-wave path,.auth-ink,.hb-ecg{stroke-dashoffset:0!important;animation:none!important}.hb-ecg{opacity:1!important}.pr-arc{stroke-dasharray:28 58!important}.ink-ch{opacity:1!important;transition:none}.tattoo-pen,#authPen,#authSpark{display:none!important}.auth-dot{opacity:1!important;transform:none!important}.nav-drawer-head,.nav-drawer-links a,.nav-drawer-foot{opacity:1!important;transform:none!important}.glass-search-btn.is-visible,.glass-search-btn.is-visible:hover,.glass-search-btn.is-visible:focus-visible,.glass-search-btn.is-visible:active{transform:translate3d(-50%,0,0)!important;animation:none!important}.glass-search-btn.is-visible svg,.glass-search-btn.is-visible span,.glass-search-btn.is-visible:hover svg,.glass-search-btn.is-visible:focus-visible svg{opacity:1!important;transform:none!important;animation:none!important}.glass-search-btn.is-exiting{animation:none!important;opacity:0!important;visibility:hidden!important}.glass-search-btn::after{display:none!important;animation:none!important}.work figure.has-img:hover,.size-card:hover,.size-card:focus-visible,.size-card.is-open,.size-card:hover .size-shot img,.size-card.is-open .size-shot img,.hero-media:hover img,.work figure.has-img:hover img,.styles-list.has-reveal .style-row,.styles-list.has-reveal .style-row.is-vis,.styles-list .style-row:hover,.styles-list .style-row:focus-visible,.style-row:hover,.style-row:focus-visible,.style-row::before,.style-row:hover .style-ico,.style-row:hover .style-cue,.style-hero-media:hover img,.style-pager-link:hover,.st-kpi:hover,.st-kpi:focus-visible,.gal-thumb:hover img,.theme-switch button[aria-pressed="true"] svg,.theme-switch .goo-clone.is-on svg{transform:none!important;opacity:1!important}.glass-search-btn,.glass-search-btn svg,.glass-search-btn span,.nav-backdrop,.nav-drawer,.nav-drawer-head,.nav-drawer-links a,.nav-drawer-links a::before,.nav-drawer-foot,.nav-toggle,.nav-toggle-bars i,.nav-drawer-close,.drawer-link-arrow,.list a,.tabs button,.tabs .goo-row button::before,.auth-tabs button,.theme-switch button,.theme-switch svg,.sp-card,.size-shot img,.hero-media img,.work figure img,.style-row,.style-row::before,.style-head h3,.style-ico,.style-cue,.style-hero-media img,.style-pager-link,.st-kpi,.gal-thumb img,.route-bar{transition:none!important}.view:not(.hide),.auth-aside,.auth-panel,.auth-ring,.auth-swap,.auth-submit.busy,.btn.busy,.nc-p.nc-l,.nc-p.nc-r,.pr-svg,.pr-arc,.hb-halo,.hb-heart,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4,.route-bar.is-active,.hero-media.is-loading::before,.work figure.is-loading::before,.size-shot.is-loading::before,.gal-thumb.is-loading::before,.style-hero-media.is-loading::before,.sk{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.needle path,.auth-wave path,.auth-ink,.hb-ecg{stroke-dashoffset:0!important;animation:none!important}.hb-ecg{opacity:1!important}.pr-arc{stroke-dasharray:28 58!important}.ink-ch{opacity:1!important;transition:none}.tattoo-pen,#authPen,#authSpark{display:none!important}.auth-dot{opacity:1!important;transform:none!important}.nav-drawer-head,.nav-drawer-links a,.nav-drawer-foot{opacity:1!important;transform:none!important}.glass-search-btn:not(.is-nav-position).is-visible,.glass-search-btn:not(.is-nav-position).is-visible:hover,.glass-search-btn:not(.is-nav-position).is-visible:focus-visible,.glass-search-btn:not(.is-nav-position).is-visible:active{transform:translate3d(-50%,0,0)!important;animation:none!important}.glass-search-btn.is-nav-position,.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible,.glass-search-btn.is-nav-position:active,.nav-drawer-search:hover,.nav-drawer-search:focus-visible,.nav-drawer-search:active,.nav-drawer-search:hover svg,.nav-drawer-search:focus-visible svg{transform:none!important;animation:none!important}.glass-search-btn.is-visible svg,.glass-search-btn.is-visible span,.glass-search-btn.is-visible:hover svg,.glass-search-btn.is-visible:focus-visible svg{opacity:1!important;transform:none!important;animation:none!important}.glass-search-btn.is-exiting{animation:none!important;opacity:0!important;visibility:hidden!important}.glass-search-btn::after{display:none!important;animation:none!important}.work figure.has-img:hover,.size-card:hover,.size-card:focus-visible,.size-card.is-open,.size-card:hover .size-shot img,.size-card.is-open .size-shot img,.hero-media:hover img,.work figure.has-img:hover img,.styles-list.has-reveal .style-row,.styles-list.has-reveal .style-row.is-vis,.styles-list .style-row:hover,.styles-list .style-row:focus-visible,.style-row:hover,.style-row:focus-visible,.style-row::before,.style-row:hover .style-ico,.style-row:hover .style-cue,.style-hero-media:hover img,.style-pager-link:hover,.st-kpi:hover,.st-kpi:focus-visible,.gal-thumb:hover img,.theme-switch button[aria-pressed="true"] svg,.theme-switch .goo-clone.is-on svg{transform:none!important;opacity:1!important}.glass-search-btn,.glass-search-btn svg,.glass-search-btn span,.nav-drawer-search,.nav-drawer-search svg,.nav-backdrop,.nav-drawer,.nav-drawer-head,.nav-drawer-links a,.nav-drawer-links a::before,.nav-drawer-foot,.nav-toggle,.nav-toggle-bars i,.nav-drawer-close,.drawer-link-arrow,.list a,.tabs button,.tabs .goo-row button::before,.auth-tabs button,.theme-switch button,.theme-switch svg,.sp-card,.size-shot img,.hero-media img,.work figure img,.style-row,.style-row::before,.style-head h3,.style-ico,.style-cue,.style-hero-media img,.style-pager-link,.st-kpi,.gal-thumb img,.route-bar{transition:none!important}.view:not(.hide),.auth-aside,.auth-panel,.auth-ring,.auth-swap,.auth-submit.busy,.btn.busy,.nc-p.nc-l,.nc-p.nc-r,.pr-svg,.pr-arc,.hb-halo,.hb-heart,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4,.route-bar.is-active,.hero-media.is-loading::before,.work figure.is-loading::before,.size-shot.is-loading::before,.gal-thumb.is-loading::before,.style-hero-media.is-loading::before,.sk{animation:none!important}}
 
 /* ---- Tablet & Small Desktop (900px – 1199px) ---- */
 @media (max-width:1080px){
@@ -1292,7 +1298,7 @@ body.studio .site-footer{display:none}
   .hero h1{font-size:clamp(24px,7.6vw,28px)}
   .auth-panel h2{font-size:21px}
   .hero-actions .btn,.style-cta-row .btn{width:100%}
-  .nav-act{gap:6px}
+  .nav-act{gap:4px}
   .pill{padding:6px 10px}
   .st-kpis{grid-template-columns:1fr}
 }
@@ -1369,7 +1375,10 @@ body.studio .site-footer{display:none}
       <img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="Inket Tattoo &amp; Piercing logo" width="36" height="36" decoding="async">
       <span><b>INKET</b><small>Tattoo &amp; Piercing</small></span>
     </div>
-    <button type="button" class="nav-drawer-close" id="navDrawerClose" aria-label="Close menu">✕</button>
+    <div class="nav-drawer-head-act">
+      <button type="button" id="drawerSearchBtn" class="nav-drawer-search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button type="button" class="nav-drawer-close" id="navDrawerClose" aria-label="Close menu">✕</button>
+    </div>
   </div>
   <nav class="nav-drawer-links" aria-label="Mobile menu">
     <a href="#home"><span>Home</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
@@ -5687,6 +5696,7 @@ $("#revForm").onsubmit=async e=>{
   function syncVisibility(){
     if(!ready)return;
     syncPosition();
+    if(navPosition)return;
     const shouldShow=!hasBlockingOverlay();
     const isShown=btn.classList.contains("is-visible");
     if(shouldShow&&!isShown)enterSearch();
@@ -5750,9 +5760,12 @@ $("#revForm").onsubmit=async e=>{
   let previousFocus=null;
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function openPanel(){
+  const drawerTrigger=document.getElementById("drawerSearchBtn");
+  function openPanel(e){
     if(backdrop.classList.contains("is-open"))return;
-    previousFocus=document.activeElement;
+    const openedFromDrawer=e&&e.currentTarget===drawerTrigger;
+    previousFocus=openedFromDrawer?(document.getElementById("navToggle")||trigger):document.activeElement;
+    if(openedFromDrawer&&typeof closeDrawer==="function")closeDrawer(false);
     trigger.classList.add("search-panel-open");
     backdrop.classList.remove("is-closing");
     backdrop.classList.add("is-open");
@@ -5775,6 +5788,7 @@ $("#revForm").onsubmit=async e=>{
   }
 
   trigger.addEventListener("click",openPanel);
+  if(drawerTrigger)drawerTrigger.addEventListener("click",openPanel);
   closeBtn.addEventListener("click",()=>closePanel(true));
   backdrop.addEventListener("click",e=>{if(e.target===backdrop)closePanel(true)});
   panel.addEventListener("click",e=>{
