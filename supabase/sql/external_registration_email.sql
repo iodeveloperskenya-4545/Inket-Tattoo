@@ -202,7 +202,7 @@ $$;
 
 create or replace function public.registration_verify(
   p_challenge_id uuid,
-  p_code_hash text
+  p_code text
 ) returns jsonb
 language plpgsql
 security definer
@@ -211,7 +211,7 @@ as $$
 declare
   v_row private.pending_registrations%rowtype;
 begin
-  if p_challenge_id is null or coalesce(p_code_hash, '') !~ '^[0-9a-f]{64}$' then
+  if p_challenge_id is null or coalesce(p_code, '') !~ '^[0-9]{6}$' then
     return jsonb_build_object('status', 'invalid_code');
   end if;
 
@@ -228,8 +228,7 @@ begin
       'status', 'verified',
       'email', v_row.email,
       'password_ciphertext', v_row.password_ciphertext,
-      'password_iv', v_row.password_iv,
-      'otp_salt', v_row.otp_salt
+      'password_iv', v_row.password_iv
     );
   end if;
   if v_row.expires_at <= now() then
@@ -239,7 +238,7 @@ begin
     return jsonb_build_object('status', 'attempts_exceeded');
   end if;
 
-  if p_code_hash <> v_row.otp_hash then
+  if encode(extensions.digest(v_row.otp_salt || ':' || p_code, 'sha256'), 'hex') <> v_row.otp_hash then
     update private.pending_registrations
     set attempts = attempts + 1, updated_at = now()
     where id = p_challenge_id;
@@ -254,8 +253,7 @@ begin
     'status', 'verified',
     'email', v_row.email,
     'password_ciphertext', v_row.password_ciphertext,
-    'password_iv', v_row.password_iv,
-    'otp_salt', v_row.otp_salt
+    'password_iv', v_row.password_iv
   );
 end;
 $$;
