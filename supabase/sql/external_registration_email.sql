@@ -235,9 +235,11 @@ begin
   end if;
 
   if encode(extensions.digest(v_row.otp_salt || ':' || p_code, 'sha256'), 'hex') <> v_row.otp_hash then
-    update private.pending_registrations
-    set attempts = attempts + 1, updated_at = now()
-    where id = p_challenge_id;
+    if v_row.verified_at is null then
+      update private.pending_registrations
+      set attempts = attempts + 1, updated_at = now()
+      where id = p_challenge_id;
+    end if;
     return jsonb_build_object('status', 'invalid_code');
   end if;
 
