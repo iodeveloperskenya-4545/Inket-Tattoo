@@ -1,6 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import nodemailer from "npm:nodemailer@6.9.16";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -83,94 +82,41 @@ function checkCooldown(key: string): boolean {
   return true;
 }
 
-interface SmtpConfig {
+interface EmailConfig {
   configured: boolean;
   fromAddress: string;
   fromHeader: string;
-  smtpHost: string;
-  smtpPort: number;
-  smtpUser: string;
-  smtpPass: string;
+  apiKey: string;
 }
-
-function getSmtpConfig(): SmtpConfig {
-  const smtpUser = (Deno.env.get("SMTP_USER") || "").trim();
-  const smtpPass = (Deno.env.get("SMTP_PASS") || "").trim();
-  const smtpHost = (Deno.env.get("SMTP_HOST") || "smtp.gmail.com").trim();
-  const smtpPort = Number(Deno.env.get("SMTP_PORT") || 465);
-  const emailFromEnv = (Deno.env.get("EMAIL_FROM") || "").trim();
-
-  if (!smtpUser || !smtpPass) {
-    return {
-      configured: false,
-      fromAddress: "",
-      fromHeader: "",
-      smtpHost,
-      smtpPort,
-      smtpUser: "",
-      smtpPass: "",
-    };
-  }
-
-  const fromAddr = EMAIL_RE.test(emailFromEnv) ? emailFromEnv : smtpUser;
-  return {
-    configured: true,
-    fromAddress: fromAddr,
-    fromHeader: `Inket Tattoo Studio <${sanitizeHeader(fromAddr)}>`,
-    smtpHost,
-    smtpPort,
-    smtpUser,
-    smtpPass,
-  };
+function getResendConfig(): EmailConfig {
+  const apiKey = Deno.env.get("RESEND_API_KEY") || "";
+  const fromAddress = "info@inkettattoo.online";
+  return { configured: Boolean(apiKey), fromAddress, fromHeader: `Inket Tattoo Studio <${fromAddress}>`, apiKey };
 }
-
-async function sendGmailSmtp(
-  cfg: SmtpConfig,
-  opts: {
-    to: string;
-    replyTo: string;
-    subject: string;
-    text: string;
-    html: string;
-  }
-) {
+async function sendResendEmail(cfg: EmailConfig, opts: {
+  to: string; replyTo: string; subject: string; text: string; html: string; idempotencyKey: string;
+}) {
   if (!cfg.configured) {
-    const err = new Error(
-      "Supabase Edge Function Gmail SMTP secrets (SMTP_USER and SMTP_PASS) are not configured yet."
-    ) as Error & { code?: string };
+    const err = new Error("RESEND_API_KEY is not configured in Supabase Edge Function Secrets.") as Error & { code?: string };
     err.code = "EMAIL_NOT_CONFIGURED";
     throw err;
   }
-
   const safeTo = sanitizeHeader(opts.to);
-  if (!EMAIL_RE.test(safeTo)) {
-    throw new Error("Invalid recipient email address.");
-  }
-  const safeReplyTo = EMAIL_RE.test(opts.replyTo.trim())
-    ? sanitizeHeader(opts.replyTo)
-    : cfg.fromAddress;
+  if (!EMAIL_RE.test(safeTo)) throw new Error("Invalid recipient email address.");
+  const safeReplyTo = EMAIL_RE.test(opts.replyTo.trim()) ? sanitizeHeader(opts.replyTo) : cfg.fromAddress;
   const safeSubject = sanitizeHeader(opts.subject, 200);
-
-  const transporter = nodemailer.createTransport({
-    host: cfg.smtpHost,
-    port: cfg.smtpPort,
-    secure: cfg.smtpPort === 465,
-    auth: { user: cfg.smtpUser, pass: cfg.smtpPass },
-    tls: { minVersion: "TLSv1.2" },
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${cfg.apiKey}`, "Content-Type": "application/json", "Idempotency-Key": opts.idempotencyKey },
+    body: JSON.stringify({ from: cfg.fromHeader, to: [safeTo], reply_to: [safeReplyTo], subject: safeSubject, text: opts.text, html: opts.html,
+      headers: { "X-Auto-Response-Suppress": "OOF, AutoReply" } }),
   });
-
-  return await transporter.sendMail({
-    from: cfg.fromHeader,
-    sender: cfg.fromAddress,
-    to: safeTo,
-    replyTo: safeReplyTo,
-    subject: safeSubject,
-    text: opts.text,
-    html: opts.html,
-    headers: {
-      "X-Auto-Response-Suppress": "OOF, AutoReply",
-    },
-  });
+  if (!response.ok) {
+    const detail = await response.text().catch(() => "");
+    console.error("Resend booking notification failed", response.status, detail.slice(0, 500));
+    throw new Error(`Resend rejected the booking email (HTTP ${response.status})`);
+  }
+  return await response.json().catch(() => ({}));
 }
 
 function renderEmailShell(opts: {
@@ -328,7 +274,7 @@ Deno.serve(async (req: Request) => {
         ? String(settingRow.value).trim()
         : "";
 
-    const cfg = getSmtpConfig();
+    const cfg = getResendConfig();
 
     if (action === "notify_admin") {
       const { data: booking, error: bErr } = await sbUser
@@ -349,7 +295,7 @@ Deno.serve(async (req: Request) => {
           JSON.stringify({
             configured: false,
             sent: false,
-            error: "Add SMTP_USER and SMTP_PASS in Supabase Edge Function Secrets to send booking emails.",
+            error: "Add RESEND_API_KEY in Supabase Edge Function Secrets to send booking emails.",
           }),
           { status: 503, headers }
         );
@@ -470,10 +416,11 @@ Deno.serve(async (req: Request) => {
           "Sent automatically via Supabase by Inket Tattoo Studio when a verified client submits a booking request.",
       });
 
-      await sendGmailSmtp(cfg, {
+      await sendResendEmail(cfg, {
         to: adminInbox,
         replyTo: clientEmail || cfg.fromAddress,
         subject,
+        idempotencyKey: `legacy-booking-admin/${bookingId}`,
         text,
         html,
       });
@@ -535,7 +482,7 @@ Deno.serve(async (req: Request) => {
             configured: false,
             sent: false,
             error:
-              "Booking status is confirmed in Supabase, but SMTP_USER and SMTP_PASS are not set in Supabase Edge Function Secrets yet.",
+              "Booking status is confirmed in Supabase, but RESEND_API_KEY is not set in Supabase Edge Function Secrets yet.",
           }),
           { status: 503, headers }
         );
@@ -618,10 +565,11 @@ Deno.serve(async (req: Request) => {
         footerNote: `Please bring valid photo ID (18+ required). If you have any questions, reply directly to this email (${studioReplyEmail}).`,
       });
 
-      await sendGmailSmtp(cfg, {
+      await sendResendEmail(cfg, {
         to: clientEmail,
         replyTo: studioReplyEmail,
         subject,
+        idempotencyKey: `legacy-booking-confirm/${bookingId}`,
         text,
         html,
       });
