@@ -101,12 +101,12 @@ body.studio nav.site,body.studio .nav-drawer,body.studio .nav-backdrop{display:n
 .nav-stage>#canvas,.nav-stage>.goo-canvas,.goo-stage>.goo-canvas{filter:none!important;box-shadow:none!important}
 .nav-stage .list--active span,.nav-stage .goo-overlay .goo-clone,.goo-stage .goo-overlay .goo-clone{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 .nav-act{display:flex;align-items:center;gap:10px;flex-shrink:0}
-.glass-search-btn.is-nav-position{position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;min-height:40px;padding:0 14px;gap:8px;transform:none!important;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--ink);font:600 13px/1 var(--fb);letter-spacing:0;animation:none!important;text-shadow:none}
+.glass-search-btn.is-nav-position{position:static;left:auto;right:auto;top:auto;bottom:auto;z-index:auto;min-height:40px;padding:0 14px;gap:8px;transform:none;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;color:var(--ink);font:600 13px/1 var(--fb);letter-spacing:0;animation:none!important;text-shadow:none}
 .glass-search-btn.is-nav-position.is-visible{opacity:1;visibility:visible;pointer-events:auto}
 .glass-search-btn.is-nav-position::after{display:none}
 .glass-search-btn.is-nav-position svg{width:15px;height:15px;opacity:1;transform:none;color:var(--acc);animation:none}
 .glass-search-btn.is-nav-position span{opacity:1;transform:none}
-.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible{transform:translateY(-1px)!important;border-color:var(--acc);background:rgba(169,138,77,.08);box-shadow:0 4px 14px rgba(0,0,0,.08);animation:none}
+.glass-search-btn.is-nav-position:hover,.glass-search-btn.is-nav-position:focus-visible{transform:translateY(-1px);border-color:var(--acc);background:rgba(169,138,77,.08);box-shadow:0 4px 14px rgba(0,0,0,.08);animation:none}
 :root[data-theme="dark"] .glass-search-btn.is-nav-position{background:transparent;border-color:var(--line);color:var(--ink);box-shadow:none}
 :root[data-theme="dark"] .glass-search-btn.is-nav-position:hover,:root[data-theme="dark"] .glass-search-btn.is-nav-position:focus-visible{background:rgba(217,199,158,.08);border-color:var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.22)}
 @media(max-width:520px){.glass-search-btn.is-nav-position{min-height:38px;padding:0 10px;gap:6px;font-size:12px}.glass-search-btn.is-nav-position svg{width:14px;height:14px}}
@@ -5662,9 +5662,9 @@ $("#revForm").onsubmit=async e=>{
 
   let positionAnimation=null;
   function moveButton(toNav){
-    /* FLIP animation: measure the button's current visual box, move it into
-       its final flex slot, then animate from the old box to the exact new box.
-       This avoids fixed-position offsets and end-of-animation snapping. */
+    /* FLIP: capture the live visual position, move the element to its final
+       layout slot, then animate the transform back to zero. The nav CSS must
+       leave transform available so this animation is not overridden. */
     const from=btn.getBoundingClientRect();
     if(positionAnimation){
       positionAnimation.cancel();
@@ -5700,22 +5700,29 @@ $("#revForm").onsubmit=async e=>{
     }
 
     if(typeof btn.animate==="function"){
-      positionAnimation=btn.animate([
+      btn.style.pointerEvents="none";
+      const animation=btn.animate([
         {transform:"translate("+dx+"px,"+dy+"px) scale("+sx+","+sy+")",transformOrigin:"top left"},
         {transform:"translate(0,0) scale(1,1)",transformOrigin:"top left"}
-      ],{duration:620,easing:"cubic-bezier(.22,.8,.24,1)",fill:"both"});
-      positionAnimation.onfinish=()=>{
-        if(positionAnimation){
-          positionAnimation.cancel();
-          positionAnimation=null;
-        }
+      ],{duration:680,easing:"cubic-bezier(.22,.8,.24,1)",fill:"both"});
+      positionAnimation=animation;
+      animation.onfinish=()=>{
+        if(positionAnimation!==animation)return;
+        animation.cancel();
+        positionAnimation=null;
+        btn.style.pointerEvents="";
         if(!toNav&&ready&&!hasBlockingOverlay())enterSearch();
+      };
+      animation.oncancel=()=>{
+        if(positionAnimation===animation){
+          positionAnimation=null;
+          btn.style.pointerEvents="";
+        }
       };
     }else if(!toNav&&ready&&!hasBlockingOverlay()){
       enterSearch();
     }
   }
-
   function syncPosition(){
     const shouldUseNav=(window.scrollY||0)>120;
     if(shouldUseNav===navPosition||!navAct)return;
