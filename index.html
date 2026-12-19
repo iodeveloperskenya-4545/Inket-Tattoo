@@ -1932,6 +1932,28 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
  #accountView .auth-form#acctForm .two,#accountView .auth-form#acctForm .reg-three{grid-template-columns:minmax(0,1fr);gap:12px}
  #accountView .reg-verified-box{margin-bottom:20px}
 }
+
+/* Three-page guided client onboarding */
+.onboard-progress{max-width:650px;margin:8px auto 24px;padding:0 4px}
+.onboard-progress-track{height:3px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 8px 13px}
+.onboard-progress-fill{display:block;width:33.333%;height:100%;background:var(--acc);transition:width .25s ease}
+.onboard-progress-labels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.onboard-step-label{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--mute);font-size:11px;font-weight:600;text-align:center;white-space:nowrap}
+.onboard-step-label b{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--line-hi);border-radius:50%;font-size:10px;flex:none}
+.onboard-step-label.is-active{color:var(--ink)}
+.onboard-step-label.is-active b,.onboard-step-label.is-done b{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.onboard-step-label.is-done{color:var(--ok)}
+.onboard-page{display:none;animation:authSwap .2s ease both}
+.onboard-page.is-active{display:block}
+.onboard-page>.reg-sec{padding:25px;border:1px solid var(--line);border-radius:15px;background:color-mix(in srgb,var(--card) 78%,transparent);gap:17px}
+.onboard-page .reg-sec-title{font-size:26px}
+.onboard-page .reg-sec-sub{font-size:14px;line-height:1.6}
+.onboard-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px}
+.onboard-nav .btn{min-width:124px;min-height:48px;border-radius:999px}
+.onboard-nav .auth-submit{margin:0}
+.onboard-nav #onboardBack:disabled{visibility:hidden}
+:root[data-theme="dark"] .onboard-page>.reg-sec{background:rgba(255,255,255,.018);border-color:#514735}
+@media(max-width:680px){.onboard-step-label{font-size:10px;white-space:normal;flex-direction:column;gap:4px}.onboard-page>.reg-sec{padding:19px 16px}.onboard-page .reg-three{grid-template-columns:1fr}.onboard-nav .btn{min-width:0;flex:1}}
 </style>
 </head>
 <body>
@@ -3861,20 +3883,20 @@ function renderAccount(){
   const lastName=String(profile&&profile.last_name||nameParts.join(" ")).trim();
   const reqMark='<span class="reg-req" aria-hidden="true">*</span>';
   v.innerHTML='<div class="auth-single is-wide"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>'+(complete?"Your Inket profile":"Let’s get to know you")+'</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg>'
-    +'<div class="profile-progress" aria-label="Profile setup progress"><span class="is-done"><b>01</b> Email verified</span><i></i><span class="'+(complete?"is-done":"is-active")+'"><b>02</b> '+(complete?"Profile saved":"Complete your profile")+'</span></div>'
+    +'<div class="onboard-progress" aria-label="Profile setup progress"><div class="onboard-progress-track"><span class="onboard-progress-fill" id="onboardProgressFill"></span></div><div class="onboard-progress-labels"><span class="onboard-step-label is-active" data-step-label="0"><b>01</b> Personal details</span><span class="onboard-step-label" data-step-label="1"><b>02</b> Tattoo experience</span><span class="onboard-step-label" data-step-label="2"><b>03</b> Tattoo preferences</span></div></div>'
     +'<p class="auth-sub profile-form-intro">'+(complete?"Keep your contact details and tattoo preferences up to date. Fields marked * are mandatory.":"Your email is confirmed. A few details will help our artists understand your needs and make your booking experience smoother.")+'</p>'
     +(!complete?'<div class="reg-verified-box"><div><span class="reg-verified-lbl">Verified email address</span><span class="reg-verified-val">'+esc(user.email||"")+'</span></div><span class="tag confirmed">Verified</span></div>':'')
     +'<form id="acctForm" class="auth-form" style="padding:0;border:0;background:transparent" novalidate>'
-    +'<div class="reg-sec"><h3 class="reg-sec-title">A little about you</h3><p class="reg-sec-sub">So we know what to call you and how to reach you.</p>'
+    +'<section class="onboard-page" data-onboard-page="0"><div class="reg-sec"><h3 class="reg-sec-title">Personal details</h3><p class="reg-sec-sub">So we know what to call you and how to reach you.</p>'
     +'<div class="two"><label>First name'+reqMark+'<input id="aFirstName" required maxlength="40" autocomplete="given-name"></label><label>Last name'+reqMark+'<input id="aLastName" required maxlength="40" autocomplete="family-name"></label></div>'
     +'<label>Phone / WhatsApp'+reqMark+'<input id="aPhone" required minlength="5" maxlength="30" autocomplete="tel" inputmode="tel"></label>'
     +'<label>Contact email'+reqMark+'<input id="aEmail" type="email" required maxlength="80" autocomplete="email"></label>'
-    +'<div class="reg-three"><label>Country'+reqMark+'<input id="aCountry" required maxlength="80"></label><label>City / Town'+reqMark+'<input id="aCity" required maxlength="80"></label><label>Area / Neighbourhood'+reqMark+'<input id="aArea" required maxlength="80"></label></div></div>'
-    +'<div class="reg-sec"><h3 class="reg-sec-title">Your tattoo journey</h3><p class="reg-sec-sub">Have you had a tattoo before?'+reqMark+'</p><div class="reg-radio-row"><label class="reg-choice'+(pf.has_previous_tattoo===true?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="yes"'+(pf.has_previous_tattoo===true?' checked':'')+'><span>Yes</span></label><label class="reg-choice'+(pf.has_previous_tattoo===false?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="no"'+(pf.has_previous_tattoo===false?' checked':'')+'><span>No</span></label></div>'
-    +'<div id="aPrevWrap" class="'+(pf.has_previous_tattoo===true?'':'hide')+'" style="display:grid;gap:12px"><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Previous tattoo types'+reqMark+'</div>'+regChoiceGridHtml("aPrevTypes",REG_TATTOO_TYPES,pf.previous_tattoo_types)+'</div><div id="aPrevOtherWrap" class="reg-other-box'+(pf.previous_tattoo_types.includes("Other")?'':' hide')+'"><label>Other tattoo type'+reqMark+'<input id="aPrevOtherDesc" type="text" maxlength="120"></label></div><label style="max-width:240px">How many tattoos?'+reqMark+'<input id="aPrevCount" type="number" min="1" max="500" step="1"></label></div></div>'
-    +'<div class="reg-sec"><h3 class="reg-sec-title">What inspires you</h3><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Preferred tattoo styles'+reqMark+'</div>'+regChoiceGridHtml("aPrefStyles",REG_STYLE_PREFS,pf.preferred_styles)+'</div><div id="aStyleOtherWrap" class="reg-other-box'+(pf.preferred_styles.includes("Other")?'':' hide')+'"><label>Other preferred style'+reqMark+'<input id="aStyleOtherDesc" type="text" maxlength="120"></label></div><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Preferred body placement'+reqMark+'</div>'+regChoiceGridHtml("aPrefPlace",REG_PLACEMENTS,pf.preferred_placement)+'</div><div id="aPlaceOtherWrap" class="reg-other-box'+(pf.preferred_placement.includes("Other")?'':' hide')+'"><label>Other preferred placement'+reqMark+'<input id="aPlaceOtherDesc" type="text" maxlength="120"></label></div></div>'
-    +'<label class="chk"><input type="checkbox" id="aAge" required><span>I am 18 or older and will bring valid ID to my appointment.'+reqMark+'</span></label>'
-    +'<button class="btn auth-submit" type="submit">Save my details</button><div id="aMsg" class="msg"></div></form>'
+    +'<div class="reg-three"><label>Country'+reqMark+'<input id="aCountry" required maxlength="80"></label><label>City / Town'+reqMark+'<input id="aCity" required maxlength="80"></label><label>Area / Neighbourhood'+reqMark+'<input id="aArea" required maxlength="80"></label></div></div><label class="chk onboard-age"><input type="checkbox" id="aAge" required><span>I am 18 or older and will bring valid ID to my appointment.'+reqMark+'</span></label></div></section>'
+    +'<section class="onboard-page" data-onboard-page="1"><div class="reg-sec"><h3 class="reg-sec-title">Tattoo experience</h3><p class="reg-sec-sub">Have you had a tattoo before?'+reqMark+'</p><div class="reg-radio-row"><label class="reg-choice'+(pf.has_previous_tattoo===true?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="yes"'+(pf.has_previous_tattoo===true?' checked':'')+'><span>Yes</span></label><label class="reg-choice'+(pf.has_previous_tattoo===false?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="no"'+(pf.has_previous_tattoo===false?' checked':'')+'><span>No</span></label></div>'
+    +'<div id="aPrevWrap" class="'+(pf.has_previous_tattoo===true?'':'hide')+'" style="display:grid;gap:12px"><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Previous tattoo types'+reqMark+'</div>'+regChoiceGridHtml("aPrevTypes",REG_TATTOO_TYPES,pf.previous_tattoo_types)+'</div><div id="aPrevOtherWrap" class="reg-other-box'+(pf.previous_tattoo_types.includes("Other")?'':' hide')+'"><label>Other tattoo type'+reqMark+'<input id="aPrevOtherDesc" type="text" maxlength="120"></label></div><label style="max-width:240px">How many tattoos?'+reqMark+'<input id="aPrevCount" type="number" min="1" max="500" step="1"></label></div></div></section>'
+    +'<section class="onboard-page" data-onboard-page="2"><div class="reg-sec"><h3 class="reg-sec-title">Tattoo preferences</h3><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Preferred tattoo styles'+reqMark+'</div>'+regChoiceGridHtml("aPrefStyles",REG_STYLE_PREFS,pf.preferred_styles)+'</div><div id="aStyleOtherWrap" class="reg-other-box'+(pf.preferred_styles.includes("Other")?'':' hide')+'"><label>Other preferred style'+reqMark+'<input id="aStyleOtherDesc" type="text" maxlength="120"></label></div><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Preferred body placement'+reqMark+'</div>'+regChoiceGridHtml("aPrefPlace",REG_PLACEMENTS,pf.preferred_placement)+'</div><div id="aPlaceOtherWrap" class="reg-other-box'+(pf.preferred_placement.includes("Other")?'':' hide')+'"><label>Other preferred placement'+reqMark+'<input id="aPlaceOtherDesc" type="text" maxlength="120"></label></div></div></section>'
+
+    +'<div class="onboard-nav"><button type="button" class="btn ghost" id="onboardBack">Back</button><button type="button" class="btn" id="onboardNext">Continue</button><button class="btn auth-submit hide" type="submit" id="onboardSave">Save my details</button></div><div id="aMsg" class="msg"></div></form>'
     +'<div class="auth-foot">'+(complete?'<button type="button" class="btn ghost sm" id="aCancelEdit">Back to account</button>':'<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost sm" href="#home">Home</a><button type="button" class="btn ghost sm" id="aOutNP">Sign out</button></div>')+'<div class="auth-foot-right">'+themeSwitchHtml()+'<a class="txt" href="#privacy">Privacy policy</a></div></div></div></div>';
   wireThemeSwitches(v);
   if(notice){msg("#aMsg",notice);notice=""}
@@ -3897,6 +3919,51 @@ function renderAccount(){
   };
   af.addEventListener("change",syncAcctChoices);
   syncAcctChoices();
+  let onboardStep=0;
+  const onboardPages=[...af.querySelectorAll("[data-onboard-page]")];
+  const onboardLabels=[...v.querySelectorAll("[data-step-label]")];
+  const showOnboardStep=(n)=>{
+    onboardStep=Math.max(0,Math.min(2,n));
+    onboardPages.forEach((el,i)=>el.classList.toggle("is-active",i===onboardStep));
+    onboardLabels.forEach((el,i)=>{el.classList.toggle("is-active",i===onboardStep);el.classList.toggle("is-done",i<onboardStep)});
+    const fill=$("#onboardProgressFill");if(fill)fill.style.width=((onboardStep+1)/3*100)+"%";
+    const back=$("#onboardBack"),next=$("#onboardNext"),save=$("#onboardSave");
+    if(back)back.disabled=onboardStep===0;
+    if(next)next.classList.toggle("hide",onboardStep===2);
+    if(save)save.classList.toggle("hide",onboardStep!==2);
+    const heading=$("#accountView .profile-form-intro");
+    if(heading)heading.textContent=["First, tell us a little about yourself so we can stay in touch.","Tell us about your tattoo experience. This helps our artists understand your starting point.","Choose the styles and placements you are drawn to. You can discuss the final design with your artist."][onboardStep];
+    msg("#aMsg","");
+  };
+  const validateOnboardStep=()=>{
+    const page=onboardPages[onboardStep];
+    const required=[...page.querySelectorAll("input[required]")].filter(el=>el.type!=="radio"&&el.type!=="checkbox"||el.id==="aAge");
+    for(const el of required){if(!el.checkValidity()){el.reportValidity();el.focus();return false}}
+    if(onboardStep===0&&!$("#aAge").checked){failAcct("Please confirm that you are at least 18 years old.",$("#aAge"));return false}
+    if(onboardStep===1){
+      const choice=af.querySelector('input[name="aHasTattoo"]:checked');
+      if(!choice){failAcct("Please let us know whether you have had a tattoo before.");return false}
+      if(choice.value==="yes"){
+        const types=readMultiChoice(af,"aPrevTypes",$("#aPrevOtherDesc"));
+        if(!types.checked.length){failAcct("Please select at least one previous tattoo type.");return false}
+        if(types.hasOther&&types.otherDesc.length<2){failAcct("Please describe your other tattoo type.",$("#aPrevOtherDesc"));return false}
+        const count=Number($("#aPrevCount").value);
+        if(!Number.isInteger(count)||count<1||count>500){failAcct("Please enter how many tattoos you have had.",$("#aPrevCount"));return false}
+      }
+    }
+    if(onboardStep===2){
+      const styles=readMultiChoice(af,"aPrefStyles",$("#aStyleOtherDesc"));
+      if(!styles.checked.length){failAcct("Please select at least one tattoo style.");return false}
+      if(styles.hasOther&&styles.otherDesc.length<2){failAcct("Please describe your preferred style.",$("#aStyleOtherDesc"));return false}
+      const places=readMultiChoice(af,"aPrefPlace",$("#aPlaceOtherDesc"));
+      if(!places.checked.length){failAcct("Please select at least one body placement.");return false}
+      if(places.hasOther&&places.otherDesc.length<2){failAcct("Please describe your preferred placement.",$("#aPlaceOtherDesc"));return false}
+    }
+    return true;
+  };
+  $("#onboardBack").onclick=()=>showOnboardStep(onboardStep-1);
+  $("#onboardNext").onclick=()=>{if(validateOnboardStep())showOnboardStep(onboardStep+1)};
+  showOnboardStep(0);
   const failAcct=(txt,focusEl)=>{
     msg("#aMsg",txt,1);
     const m=$("#aMsg");if(m)m.scrollIntoView({behavior:"smooth",block:"nearest"});
