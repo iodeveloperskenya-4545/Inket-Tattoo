@@ -1647,6 +1647,126 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
  .cr-foot-act .btn{width:100%;justify-content:center}
 }
 
+
+
+/* ---- Inket UI refinement: flat nested surfaces and warm studio tabs ---- */
+/* Keep the main page panels intact; nested cards become editorial rows/sections. */
+:where(.auth-panel,.card,.st-panel,.portal-folio,.portal-card,.portal-shell,.mine-list)
+:where(.reg-choice,.chk,.profile-progress,.reg-inbox,.dep,.st-kpi,.st-row,.cr-card,.mine-row,.portal-overview-item,.prof-sec,.portal-rail-sec,.mine-progress,.card){
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.auth-panel .reg-choice,
+.auth-panel .chk,
+.auth-panel .reg-inbox,
+.auth-panel .dep,
+.auth-panel .profile-progress{
+  background:transparent!important;
+}
+.auth-panel .reg-choice{
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  padding:12px 8px!important;
+}
+.auth-panel .reg-choice[aria-checked="true"],
+.auth-panel .reg-choice[aria-pressed="true"],
+.auth-panel .reg-choice.is-selected{
+  border-left:2px solid var(--acc)!important;
+  color:var(--ink)!important;
+}
+.auth-panel .chk{
+  border:0!important;
+  border-top:1px solid var(--line)!important;
+  padding:12px 0!important;
+}
+.auth-panel .profile-progress{
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  padding:10px 0 14px!important;
+}
+.auth-panel .reg-inbox,
+.auth-panel .dep{
+  border:0!important;
+  border-top:1px solid var(--line)!important;
+  padding:16px 0 0!important;
+}
+.st-panel .st-kpi{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  text-align:left;
+  padding:14px 10px!important;
+}
+.st-panel .st-kpi:focus-visible{
+  outline:2px solid var(--acc)!important;
+  outline-offset:2px;
+}
+.st-panel .st-row,
+.st-panel .cr-card,
+.mine-list .mine-row,
+.mine-list .cr-card{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:1px solid var(--line)!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.st-panel .st-row:last-child,
+.mine-list .mine-row:last-child{
+  border-bottom:0!important;
+}
+.portal-shell .portal-overview-item{
+  background:transparent!important;
+  border:0!important;
+  border-left:2px solid var(--acc)!important;
+  padding:12px 16px!important;
+}
+.portal-folio .prof-sec,
+.portal-card .portal-rail-sec{
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.tabs,
+.tabs.stmain{
+  background:var(--bg-elev)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:none!important;
+}
+.tabs button{
+  color:var(--mute);
+}
+.tabs button:hover{
+  color:var(--ink);
+  background:rgba(169,138,77,.08);
+}
+.tabs button.on{
+  color:var(--accink)!important;
+  background:var(--acc)!important;
+  border-color:var(--acc)!important;
+}
+:root[data-theme="dark"] .tabs,
+:root[data-theme="dark"] .tabs.stmain{
+  background:#171614!important;
+  border-color:#514735!important;
+}
+:root[data-theme="dark"] .tabs button{
+  color:#D9C79E;
+}
+:root[data-theme="dark"] .tabs button:hover{
+  color:#F7F3E9;
+  background:rgba(217,199,158,.09);
+}
+:root[data-theme="dark"] .tabs button.on{
+  color:#171614!important;
+  background:#D9C79E!important;
+  border-color:#D9C79E!important;
+}
+@media(max-width:680px){
+  .auth-panel .reg-choice{padding:11px 6px!important}
+  .portal-shell .portal-overview-item{padding:10px 12px!important}
+  .st-panel .st-kpi{padding:12px 6px!important}
+}
+
 </style>
 </head>
 <body>
