@@ -1425,7 +1425,17 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 .portal-overview-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--mute)}
 .portal-overview-item strong{font:400 clamp(18px,2vw,22px)/1.15 var(--fd);color:var(--ink);overflow-wrap:anywhere}
 .portal-overview-note{font-size:12px;line-height:1.4;color:var(--mute)}
-.portal-session-snapshot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent}
+.portal-activity{padding:24px 0;border-bottom:1px solid var(--line)}
+.portal-activity-list{display:grid;gap:10px}
+.portal-activity-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.portal-activity-row>div{display:grid;gap:5px;min-width:0}
+.portal-activity-row strong{font:400 20px/1.1 var(--fd);color:var(--ink)}
+.portal-activity-row p{margin:0;color:var(--mute);font-size:12px;line-height:1.45}
+:root[data-theme="dark"] .portal-activity{border-color:#514735}
+:root[data-theme="dark"] .portal-activity-row{background:#242321;border-color:#514735}
+:root[data-theme="dark"] .portal-activity-row strong{color:#F7F3E9}
+@media(max-width:520px){.portal-activity-row{align-items:flex-start;flex-direction:column}}
+.portal-session-snapshot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent}
 .portal-snapshot-item{min-width:0;display:grid;align-content:start;gap:7px;padding:18px 22px}
 .portal-snapshot-item+.portal-snapshot-item{border-left:1px solid var(--line)}
 .portal-snapshot-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--mute)}
@@ -1845,6 +1855,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
           <li><a class="opt" href="#reviews">Reviews</a></li>
           <li><a href="#book">Book</a></li>
           <li id="navDashboardWrap" class="hide"><a id="navDashboard" class="hide" href="#account">Dashboard</a></li>
+          <li id="navProfileWrap" class="hide"><a id="navProfile" class="hide" href="#profile">Profile</a></li>
           <li id="navMineWrap" class="hide"><a id="navMine" class="hide" href="#mine">My bookings</a></li>
         </ul>
         <ul class="list list--active" id="overlay" aria-hidden="true"></ul>
@@ -1877,6 +1888,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
     <a href="#sizes"><span>Sizes</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a href="#reviews"><span>Reviews</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerDashboard" class="hide" href="#account"><span>Dashboard</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
+    <a id="drawerProfile" class="hide" href="#profile"><span>Profile</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerMine" class="hide" href="#mine"><span>My bookings</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerStudio" class="hide" href="#studio"><span>Studio admin</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
   </nav>
@@ -2482,10 +2494,13 @@ function refresh(){
   else{a.textContent=state==="loading"?"…":state==="guest"?"Sign in":"Finish profile";a.className="pill"}
   $("#navDashboard").classList.toggle("hide",!verifiedClient);
   if($("#navDashboardWrap"))$("#navDashboardWrap").classList.toggle("hide",!verifiedClient);
+  if($("#navProfile"))$("#navProfile").classList.toggle("hide",!verifiedClient);
+  if($("#navProfileWrap"))$("#navProfileWrap").classList.toggle("hide",!verifiedClient);
   $("#navMine").classList.toggle("hide",!verifiedClient);
   if($("#navMineWrap"))$("#navMineWrap").classList.toggle("hide",!verifiedClient);
   if(window.rebuildNavGoo)window.rebuildNavGoo();
   if($("#drawerDashboard"))$("#drawerDashboard").classList.toggle("hide",!verifiedClient);
+  if($("#drawerProfile"))$("#drawerProfile").classList.toggle("hide",!verifiedClient);
   if($("#drawerMine"))$("#drawerMine").classList.toggle("hide",!verifiedClient);
   if($("#drawerStudio"))$("#drawerStudio").classList.toggle("hide",!(staff&&isEmailVerified(user)));
   $("#bookForm").classList.toggle("hide",!verifiedClient);
@@ -2908,7 +2923,7 @@ function route(){
     location.hash="styles";
     return;
   }
-  const view=styleSlug?"style":(["account","mine","studio","privacy"].includes(h)?h:"home");
+  const view=styleSlug?"style":(h==="profile"?"account":(["account","mine","studio","privacy"].includes(h)?h:"home"));
   document.title=view==="style"?(STYLES_DATA[styleSlug].title+" — Inket Tattoo Studio"):"Inket Tattoo Studio";
   const canStudio=staff&&isEmailVerified(user);
   if(view==="studio"&&!canStudio){
@@ -2924,7 +2939,7 @@ function route(){
   }
   document.body.classList.toggle("studio",view==="studio"&&canStudio);
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hide",v.dataset.v!==view));
-  const ah=view==="style"?"#styles":((view==="home"||view==="mine"||view==="studio")?("#"+(["work","styles","sizes","reviews","visit","book","mine","studio","home"].includes(h)?h:"home")):"");
+  const ah=view==="style"?"#styles":(view==="account"&&h==="profile"?"#profile":((view==="home"||view==="mine"||view==="studio")?("#"+(["work","styles","sizes","reviews","visit","book","mine","studio","home"].includes(h)?h:"home")):""));
   document.querySelectorAll("#list a,.nav-drawer-links a").forEach(a=>{const on=Boolean(ah)&&a.getAttribute("href")===ah;a.classList.toggle("active",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(window.syncNavGoo)window.syncNavGoo(true);
   clearInterval(poll);
@@ -3105,7 +3120,7 @@ async function loadPortalSnapshot(){
   if(!box||!snapshotId||!sb)return;
   try{
     const [bookingsRes,changesRes]=await Promise.all([
-      sb.from("bookings").select("id,status,booking_date,booking_time").eq("client_id",snapshotId).order("booking_date"),
+      sb.from("bookings").select("id,status,booking_date,booking_time,tattoo_type,size,placement,town").eq("client_id",snapshotId).order("booking_date"),
       sb.from("booking_change_requests").select("id,status").eq("client_id",snapshotId)
     ]);
     if(run!==portalSnapshotRun||!document.getElementById("portalSessionSnapshot")||!user||user.id!==snapshotId)return;
@@ -3119,6 +3134,7 @@ async function loadPortalSnapshot(){
     }).sort((a,b)=>(String(a.booking_date)+String(a.booking_time||"")).localeCompare(String(b.booking_date)+String(b.booking_time||"")));
     const pending=bookings.filter(b=>String(b.status||"").toLowerCase()==="pending").length;
     const awaiting=changesRes.error?null:(changesRes.data||[]).filter(r=>String(r.status||"").toLowerCase()==="pending").length;
+    const completed=bookings.filter(b=>String(b.status||"").toLowerCase()==="completed").length;
     const next=upcoming[0];
     const nextValue=next?fmt(next.booking_date):"Not scheduled";
     const nextNote=next?"Confirmed · "+String(next.booking_time||"Time to be arranged"):(pending?"Your request is with the studio":"Book a session when you're ready");
@@ -3130,6 +3146,18 @@ async function loadPortalSnapshot(){
     if(notes[1])notes[1].textContent=pending===1?"Booking awaiting studio review":"Bookings awaiting studio review";
     if(values[2])values[2].textContent=awaiting===null?"—":String(awaiting);
     if(notes[2])notes[2].textContent=awaiting===null?"Change requests could not be loaded":(awaiting===1?"Change request awaiting your response":"Change requests awaiting your response");
+    if(values[3])values[3].textContent=String(completed);
+    if(notes[3])notes[3].textContent=completed===1?"Completed tattoo session":"Completed tattoo sessions";
+    const activityBox=$("#portalBookingActivity");
+    if(activityBox){
+      const recent=bookings.slice().sort((a,b)=>(String(b.booking_date||"")+String(b.booking_time||"")).localeCompare(String(a.booking_date||"")+String(a.booking_time||""))).slice(0,5);
+      activityBox.innerHTML=recent.length?'<div class="portal-activity-list">'+recent.map(b=>{
+        const status=String(b.status||"pending").replace(/_/g," ");
+        const when=b.booking_date?fmt(b.booking_date)+(b.booking_time?" · "+b.booking_time:""):"Date to be arranged";
+        const detail=[b.tattoo_type,b.size,b.placement,b.town].filter(Boolean).join(" · ");
+        return '<article class="portal-activity-row"><div><span class="portal-overview-label">'+esc(status.toUpperCase())+'</span><strong>'+esc(when)+'</strong><p>'+esc(detail||"Tattoo booking")+'</p></div><a class="txt" href="#mine">Details</a></article>';
+      }).join("")+'</div>':'<div class="msg">No bookings yet. When you submit a session request, its progress will appear here.</div>';
+    }
   }catch(err){
     if(run!==portalSnapshotRun)return;
     const values=box.querySelectorAll(".portal-snapshot-value");
@@ -3139,6 +3167,50 @@ async function loadPortalSnapshot(){
     if(values[1])values[1].textContent="—";
     if(values[2])values[2].textContent="—";
   }
+}
+
+function renderClientPortalPage(v,page){
+  const emailShown=profile.email||user.email||"";
+  const hasPrev=profile.has_previous_tattoo===true;
+  const prevCount=hasPrev?(Number(profile.previous_tattoo_count)||1):0;
+  const prevCountLabel=hasPrev?(prevCount+" tattoo"+(prevCount===1?"":"s")):"0 (first tattoo)";
+  const prevTypesLabel=hasPrev?(Array.isArray(profile.previous_tattoo_types)&&profile.previous_tattoo_types.length?profile.previous_tattoo_types.join(" · "):"Not specified"):"None — starting with a fresh canvas";
+  const prefStylesLabel=Array.isArray(profile.preferred_styles)&&profile.preferred_styles.length?profile.preferred_styles.join(" · "):"Not specified";
+  const placeList=parseTextOrArr(profile.preferred_placement);
+  const prefPlaceLabel=placeList.length?placeList.join(" · "):"Not specified";
+  const kv=(label,val,full,soft)=>'<div class="prof-kv'+(full?' is-full':'')+'"><span class="prof-k">'+esc(label)+'</span><span class="prof-v'+(soft?' is-soft':'')+'">'+esc(val||"—")+'</span></div>';
+  const head='<header class="portal-head"><div class="portal-id"><div class="auth-crest" aria-hidden="true"><img class="mk" src="/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><div class="portal-id-copy"><p class="prof-kicker">Client portal</p><h2 class="portal-name">'+(page==="profile"?"Your profile":"Client dashboard")+'</h2><p class="prof-lead-meta">'+(page==="profile"?"Personal information & account settings":"Your appointments, booking requests and studio updates")+'</p></div></div><div class="portal-actions"><a class="btn ghost sm" href="#account">Dashboard</a><a class="btn ghost sm" href="#mine">My bookings</a></div></header>';
+  if(page==="dashboard"){
+    v.innerHTML='<div class="portal-shell">'+head
+      +'<section class="portal-welcome" aria-label="Client dashboard"><div class="portal-welcome-copy"><p class="portal-welcome-kicker">YOUR PRIVATE CLIENT SPACE</p><h2>Your tattoo journey, at a glance.</h2><p>Keep track of upcoming appointments, booking decisions and any changes waiting for your response.</p></div><div class="portal-welcome-actions"><a class="btn" href="#book">Book a session</a><a class="btn ghost" href="#mine">View all bookings</a></div></section>'
+      +'<section class="portal-session-snapshot" id="portalSessionSnapshot" aria-label="Booking overview" aria-live="polite">'
+        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">NEXT APPOINTMENT</span><strong class="portal-snapshot-value">Loading…</strong><span class="portal-snapshot-note">Checking confirmed sessions</span></div>'
+        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">AWAITING REVIEW</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Bookings with the studio</span></div>'
+        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">YOUR RESPONSE</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Change requests to review</span><a class="portal-snapshot-link" href="#mine">Review booking updates</a></div>'
+        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">COMPLETED SESSIONS</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Your completed appointments</span></div>'
+      +'</section>'
+      +'<section class="portal-activity"><div class="portal-profile-heading"><div><p class="prof-kicker">BOOKING ACTIVITY</p><h3>Recent bookings</h3><p>Your latest session requests and their current status.</p></div><a class="btn ghost sm" href="#mine">Full booking history</a></div><div id="portalBookingActivity" aria-live="polite"><div class="msg">Loading your recent bookings…</div></div></section>'
+      +'<section class="portal-grid" aria-label="Booking actions"><article class="portal-folio"><div class="portal-profile-heading"><div><p class="prof-kicker">YOUR BOOKINGS</p><h3>Stay up to date</h3><p>See every session request, confirmation, cancellation and studio proposal in one place.</p></div></div><div class="portal-points"><p><b>Booking status</b><br><span class="portal-rail-copy">Follow requests awaiting studio review and confirmed appointments.</span></p><p><b>Change requests</b><br><span class="portal-rail-copy">Review proposed changes and accept them from your bookings page.</span></p><p><b>Booking history</b><br><span class="portal-rail-copy">Return to previous session details whenever you need them.</span></p></div><a class="btn" href="#mine">Open my bookings</a></article><aside class="portal-card"><div class="portal-rail-sec"><h3>Ready for your next piece?</h3><p class="portal-rail-copy">Share your idea and reference image with the studio to start a new booking request.</p></div><a class="btn" href="#book">Start a booking</a><a class="btn ghost" href="#work">Explore studio work</a></aside></section>'
+      +'<p id="dashboardMsg" class="msg" role="status" aria-live="polite"></p></div>';
+    loadPortalSnapshot();
+    if(notice){msg("#dashboardMsg",notice);notice=""}
+    return;
+  }
+  v.innerHTML='<div class="portal-shell">'+head
+    +'<div class="portal-grid profile-page-grid"><div class="portal-folio">'
+      +'<div class="portal-profile-heading"><div><p class="prof-kicker">PERSONAL INFORMATION</p><h3>Contact &amp; residence</h3><p>Your contact details and location used for studio communication.</p></div><button type="button" class="btn ghost sm portal-edit-inline" id="ed">Edit profile</button></div>'
+      +'<div class="prof-dossier"><section class="prof-sec" aria-label="Contact and residence"><div class="prof-grid">'
+        +kv("Full name",profile.full_name)+kv("Phone / WhatsApp",profile.phone)+kv("Contact email",emailShown)+kv("Age eligibility",profile.is_adult?"Confirmed 18+ · Valid ID required":"Not confirmed")+kv("Country",profile.country)+kv("City / Town",profile.city)+kv("Area / Neighbourhood",profile.area,true)
+      +'</div></section><section class="prof-sec" aria-label="Tattoo history"><div class="prof-sec-head"><h3>Tattoo history</h3></div><div class="prof-grid">'
+        +kv("Previous tattoos",hasPrev?"Yes — Returning collector":"No — First tattoo session")+kv("Total tattoo count",prevCountLabel)+kv("Existing tattoo styles",prevTypesLabel,true,!hasPrev)
+      +'</div></section><section class="prof-sec" aria-label="Tattoo preferences"><div class="prof-sec-head"><h3>Tattoo preferences</h3></div><div class="prof-grid">'+kv("Preferred tattoo styles",prefStylesLabel,true)+kv("Preferred body placement",prefPlaceLabel,true)+'</div></section></div></div>'
+    +'<aside class="portal-card" aria-label="Appearance and account settings"><div class="portal-rail-sec"><p class="prof-kicker">ACCOUNT SETTINGS</p><h3>Appearance</h3><p class="portal-rail-copy">Choose the display that feels most comfortable. Your preference is saved on this device.</p></div><div class="pref-row"><div class="pref-copy"><span class="pref-title">Theme</span><span class="pref-sub" id="themeHint"></span></div>'+themeSwitchHtml()+'</div><div class="portal-rail-sec"><h3>Account access</h3><p class="portal-rail-copy">Sign out of this device or permanently delete your Inket client account.</p></div><div class="portal-crit-act"><button type="button" class="btn btn-crit-out" id="out"><span>Sign out</span></button>'+(staff?'':'<button type="button" class="btn btn-crit-del" id="del">Delete my account &amp; data</button>')+'</div><p class="portal-rail-copy">Account deletion is permanent and cannot be undone.</p><p id="dMsg" class="msg" role="status" aria-live="polite"></p><a class="txt" href="#privacy">Privacy policy</a></aside></div></div>';
+  wireThemeSwitches(v);
+  syncThemeControls();
+  if($("#ed"))$("#ed").onclick=()=>{editing=true;renderAccount()};
+  if($("#out"))$("#out").onclick=async()=>{await sb.auth.signOut().catch(()=>{});clearAuthState();location.hash="home";await load()};
+  if($("#del"))twoStep($("#del"),"Tap again to permanently delete",async()=>{const r=await sb.rpc("delete_my_account");if(r.error)return msg("#dMsg","Could not delete your account. Please try again.",1);await sb.auth.signOut({scope:"local"});clearAuthState();location.hash="home";await load()});
+  if(notice){msg("#dMsg",notice);notice=""}
 }
 
 function renderAccount(){
@@ -3682,110 +3754,7 @@ function renderAccount(){
   }
   const complete=isProfileComplete(profile);
   if(complete&&!editing){
-    const emailShown=profile.email||user.email||"";
-    const portalFirstName=String(profile.full_name||"").trim().split(/\s+/)[0]||"there";
-    const joinedDate=profile.created_at?new Date(profile.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
-    const leadParts=["Email confirmed",profile.is_adult?"18+ verified · Bring valid ID":"Age confirmation pending",joinedDate?("Member since "+joinedDate):""].filter(Boolean);
-    const hasPrev=profile.has_previous_tattoo===true;
-    const prevCount=hasPrev?(Number(profile.previous_tattoo_count)||1):0;
-    const prevCountLabel=hasPrev?(prevCount+" tattoo"+(prevCount===1?"":"s")):"0 (first tattoo)";
-    const prevTypesLabel=hasPrev?(Array.isArray(profile.previous_tattoo_types)&&profile.previous_tattoo_types.length?profile.previous_tattoo_types.join(" · "):"Not specified"):"None — starting with a fresh canvas";
-    const prefStylesLabel=Array.isArray(profile.preferred_styles)&&profile.preferred_styles.length?profile.preferred_styles.join(" · "):"Not specified";
-    const placeList=parseTextOrArr(profile.preferred_placement);
-    const prefPlaceLabel=placeList.length?placeList.join(" · "):"Not specified";
-    const kv=(label,val,full,soft)=>'<div class="prof-kv'+(full?' is-full':'')+'"><span class="prof-k">'+esc(label)+'</span><span class="prof-v'+(soft?' is-soft':'')+'">'+esc(val||"—")+'</span></div>';
-    v.innerHTML='<div class="portal-shell">'
-      +'<header class="portal-head">'
-        +'<div class="portal-id">'
-          +'<div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div>'
-          +'<div class="portal-id-copy">'
-            +'<p class="prof-kicker">Client portal</p>'
-            +'<h2 class="portal-name">'+esc(profile.full_name)+'</h2>'
-            +'<p class="prof-lead-meta">'+esc(leadParts.join(" · "))+'</p>'
-          +'</div>'
-        +'</div>'
-      +'</header>'
-      +'<section class="portal-welcome" aria-label="Welcome back">'
-        +'<div class="portal-welcome-copy">'
-          +'<p class="portal-welcome-kicker">YOUR PRIVATE CLIENT SPACE</p>'
-          +'<h2>Welcome back, '+esc(portalFirstName)+'</h2>'
-          +'<p>Keep your ideas close, follow your appointments, and prepare for your next piece of custom ink.</p>'
-        +'</div>'
-        +'<div class="portal-welcome-actions"><a class="btn" href="#book">Start a booking</a><a class="btn ghost" href="#mine">View my bookings</a></div>'
-      +'</section>'
-      +'<div class="portal-overview" aria-label="Account overview">'
-        +'<article class="portal-overview-item"><span class="portal-overview-label">ACCOUNT</span><strong>Email verified</strong><span class="portal-overview-note">Your client access is active</span></article>'
-        +'<article class="portal-overview-item"><span class="portal-overview-label">YOUR JOURNEY</span><strong>'+(hasPrev?"Returning collector":"First tattoo journey")+'</strong><span class="portal-overview-note">Your experience, your design</span></article>'
-        +'<article class="portal-overview-item"><span class="portal-overview-label">MEMBER SINCE</span><strong>'+esc(joinedDate||"Welcome to Inket")+'</strong><span class="portal-overview-note">Part of the Inket community</span></article>'
-      +'</div>'
-      +'<section class="portal-session-snapshot" id="portalSessionSnapshot" aria-label="Session overview" aria-live="polite">'
-        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">NEXT APPOINTMENT</span><strong class="portal-snapshot-value">Loading…</strong><span class="portal-snapshot-note">Checking your confirmed sessions</span></div>'
-        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">AWAITING REVIEW</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Requests with the studio</span></div>'
-        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">YOUR RESPONSE</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Change requests to review</span><a class="portal-snapshot-link" href="#mine">View booking updates</a></div>'
-      +'</section>'
-      +'<div class="portal-grid">'
-        +'<div class="portal-folio">'
-          +'<div class="portal-profile-heading"><div><p class="prof-kicker">YOUR DETAILS</p><h3>Your profile</h3><p>Keep your contact information and tattoo preferences up to date.</p></div><button type="button" class="btn ghost sm portal-edit-inline" id="ed">Edit profile</button></div>'
-          +'<div class="prof-dossier">'
-            +'<section class="prof-sec" aria-label="Contact and residence">'
-              +'<div class="prof-sec-head"><h3>Contact &amp; residence</h3></div>'
-              +'<div class="prof-grid">'
-                +kv("Full name",profile.full_name)
-                +kv("Phone / WhatsApp",profile.phone)
-                +kv("Contact email",emailShown)
-                +kv("Age eligibility",profile.is_adult?"Confirmed 18+ · Valid ID required":"Not confirmed")
-                +kv("Country",profile.country)
-                +kv("City / Town",profile.city)
-                +kv("Area / Neighbourhood",profile.area,true)
-              +'</div>'
-            +'</section>'
-            +'<section class="prof-sec" aria-label="Tattoo history">'
-              +'<div class="prof-sec-head"><h3>Tattoo history</h3></div>'
-              +'<div class="prof-grid">'
-                +kv("Previous tattoos",hasPrev?"Yes — Returning collector":"No — First tattoo session")
-                +kv("Total tattoo count",prevCountLabel)
-                +kv("Existing tattoo styles",prevTypesLabel,true,!hasPrev)
-              +'</div>'
-            +'</section>'
-            +'<section class="prof-sec" aria-label="Atelier preferences">'
-              +'<div class="prof-sec-head"><h3>Atelier preferences</h3></div>'
-              +'<div class="prof-grid">'
-                +kv("Preferred tattoo styles",prefStylesLabel,true)
-                +kv("Preferred body placement",prefPlaceLabel,true)
-              +'</div>'
-            +'</section>'
-          +'</div>'
-        +'</div>'
-        +'<aside class="portal-card" aria-label="Studio preferences and account controls">'
-          +'<div class="portal-rail-sec">'
-            +'<h3>Atelier standards</h3>'
-            +'<p class="portal-rail-copy">Every custom appointment is personally reviewed before confirmation and prepared with fresh single-use sterile cartridges.</p>'
-            +'<ul class="portal-points">'
-              +'<li><span><b>60% minimum deposit</b> arranged via your verified email or WhatsApp once approved.</span></li>'
-              +'<li><span><b>Valid photo ID (18+)</b> checked on arrival for studio and house-call bookings.</span></li>'
-            +'</ul>'
-          +'</div>'
-          +'<div class="pref-row"><div class="pref-copy"><span class="pref-title">Appearance</span><span class="pref-sub" id="themeHint"></span></div>'+themeSwitchHtml()+'</div>'
-          +'<div class="portal-rail-foot">'
-            +'<div class="portal-rail-links"><span>Signed in at Inket</span><a class="txt" href="#privacy">Privacy policy</a></div>'
-          +'</div>'
-        +'</aside>'
-      +'</div>'
-      +'<div class="portal-crit">'
-        +'<div class="portal-crit-act">'
-          +'<button type="button" class="btn btn-crit-out" id="out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>Sign out</span></button>'
-          +(staff?'':'<button type="button" class="btn btn-crit-del" id="del">Delete my account &amp; data</button>')
-        +'</div>'
-        +'<p id="dMsg" class="msg" role="status" aria-live="polite"></p>'
-      +'</div>'
-    +'</div>';
-    wireThemeSwitches(v);
-    syncThemeControls();
-    loadPortalSnapshot();
-    if(notice){msg("#dMsg",notice);notice=""}
-    $("#ed").onclick=()=>{editing=true;renderAccount()};
-    $("#out").onclick=async()=>{await sb.auth.signOut().catch(()=>{});clearAuthState();location.hash="home";await load()};
-    if($("#del"))twoStep($("#del"),"Tap again to delete everything",async()=>{const r=await sb.rpc("delete_my_account");if(r.error)return msg("#dMsg","Could not delete your account. Please try again.",1);await sb.auth.signOut({scope:"local"});clearAuthState();location.hash="home";await load()});return;
+    return renderClientPortalPage(v,location.hash==="#profile"?"profile":"dashboard");
   }
   const pf=defaultRegForm(profile);
   const nameParts=String(pf.full_name||"").trim().split(/\s+/).filter(Boolean);
@@ -3904,7 +3873,7 @@ function renderAccount(){
         clearBtnLoader(subBtn,origTxt);
         return failAcct("Could not save your account"+(r.error.message?": "+r.error.message:". Please try again."));
       }
-      editing=false;await load();location.hash=first?"book":"account";
+      editing=false;await load();location.hash=first?"book":"profile";
     }catch(err){
       clearBtnLoader(subBtn,origTxt);
       failAcct("Network error while saving your account. Please try again.");
