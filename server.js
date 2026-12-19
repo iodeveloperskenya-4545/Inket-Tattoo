@@ -4,7 +4,7 @@ const path = require('node:path');
 const app = express();
 const rootDir = path.resolve(__dirname);
 const publicDir = path.join(rootDir, 'public');
-const errorDir = path.join(rootDir, 'errors');
+const errorDir = path.join(publicDir, 'errors');
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
