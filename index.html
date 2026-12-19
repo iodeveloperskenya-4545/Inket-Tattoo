@@ -2450,6 +2450,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 const SB_URL="https://hjfuekljjgpzdpincioj.supabase.co",SB_KEY="sb_publishable_xI7u2SltWeDafjbwQI79yw_y0TLWDCr";
 const CLIENT_OTP_URL=SB_URL+"/functions/v1/client-login-otp";
 const CLIENT_REGISTRATION_URL=SB_URL+"/functions/v1/client-registration";
+    const LEGAL_POLICY_VERSION="2026-12-19",LEGAL_TERMS_VERSION="2026-12-19";
 async function requestClientRegistration(payload){
   const response=await fetch(CLIENT_REGISTRATION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify(payload)});
   const data=await response.json().catch(()=>({}));
@@ -3502,6 +3503,7 @@ function renderAccount(){
       +'<form id="authForm" class="auth-form auth-stagger-3">'
       +'<label>Email address<input id="uEmail" type="email" required maxlength="80" autocomplete="email" placeholder="you@example.com"></label>'
       +'<label id="pwLbl">Password<div class="pw-field"><input id="uPass" type="password" required minlength="8" maxlength="72"><button type="button" class="pw-eye" id="pwEye" aria-label="Show password" aria-pressed="false">'+EYE_OPEN_SVG+'</button></div></label>'
+      +'<div id="signupConsent" class="legal-consent hide" style="display:grid;gap:10px;padding:14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)"><label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5"><input id="acceptPrivacy" type="checkbox" style="margin-top:3px;accent-color:var(--acc)"><span>I have read and accept the <a href="#privacy" style="color:var(--acc);text-decoration:underline">Privacy Policy</a>.</span></label><label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.5"><input id="acceptTerms" type="checkbox" style="margin-top:3px;accent-color:var(--acc)"><span>I have read and accept the <a href="#terms" style="color:var(--acc);text-decoration:underline">Terms &amp; Conditions</a>.</span></label><p style="margin:0;color:var(--mute);font-size:12px">Both documents must be accepted before you can create an account.</p></div>'
       +'<label id="otpLbl" class="hide">Email verification code<div class="otp-twofold" id="otpTwofold" data-state="idle"><div class="otp-halves" aria-hidden="true"><div class="otp-half otp-half-left"><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span></div><span class="otp-seam"><i></i></span><div class="otp-half otp-half-right"><span class="otp-digit"></span><span class="otp-digit"></span><span class="otp-digit"></span></div></div><div class="otp-success-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="seal-outer" cx="50" cy="50" r="43"/><circle class="seal-inner" cx="50" cy="50" r="35"/><path class="seal-rays" d="M50 2v9M50 89v9M2 50h9M89 50h9M16.1 16.1l6.4 6.4m55 55 6.4 6.4m0-67.8-6.4 6.4m-55 55-6.4 6.4"/><path class="seal-check" d="m32 51 12 12 25-27"/></svg><span class="seal-kicker">IDENTITY VERIFIED</span><span class="seal-welcome">WELCOME TO INKET</span></div><div class="otp-decline-seal" aria-hidden="true"><svg viewBox="0 0 100 100"><path class="decline-arc decline-arc-a" d="M50 7a43 43 0 0 1 36.2 19.8M91 50a41 41 0 0 1-18.5 34.4M50 93A43 43 0 0 1 13.8 73.2M9 50a41 41 0 0 1 18.5-34.4"/><path class="decline-fracture" d="m16 28 8 5-3 8 9 5M84 72l-8-5 3-8-9-5"/><path class="decline-cross" d="m36 36 28 28m0-28L36 64"/></svg><span class="decline-kicker">INVALID CODE</span></div><input id="uOtp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="Enter 6-digit code" aria-label="Six-digit email verification code"></div></label>'
       +'<div class="auth-row"><button type="button" id="fgt" class="auth-link">Forgot password?</button><button type="button" id="backIn" class="auth-link hide">Back to sign in</button></div>'
       +'<button class="btn auth-submit" type="submit" id="uGo"></button>'
@@ -3702,6 +3704,9 @@ function renderAccount(){
     };
     const paint=()=>{
       resetOtpStep();
+      const consentBox=$("#signupConsent");
+      if(consentBox)consentBox.classList.toggle("hide",mode!=="up");
+      ["#acceptPrivacy","#acceptTerms"].forEach(id=>{const check=$(id);if(check){check.required=mode==="up";if(mode!=="up")check.checked=false;}});
       document.querySelectorAll("#mTabs button").forEach(b=>b.classList.toggle("on",mode!=="reset"&&b.dataset.m===mode));
       tabsEl.classList.toggle("is-up",mode==="up");
       tabsEl.classList.toggle("is-reset",mode==="reset");
@@ -3835,6 +3840,9 @@ function renderAccount(){
       if(mode!=="reset"&&(pwVal.length<8||pwVal.length>72)){
         return msg("#uMsg","Password must be between 8 and 72 characters.",1);
       }
+      if(mode==="up"&&(!$("#acceptPrivacy").checked||!$("#acceptTerms").checked)){
+        return msg("#uMsg","Please read and accept both the Privacy Policy and Terms & Conditions before creating your account.",1);
+      }
       const c={email:emailVal,password:pwVal};
       setBtnLoader(uBtn,mode==="up"?"cradle":"ring",mode==="up"?"Creating account…":mode==="reset"?"Sending link…":"Signing in…");
       try{
@@ -3846,7 +3854,7 @@ function renderAccount(){
           return msg("#uMsg","If that email has an account, we have sent a password reset link.");
         }
         if(mode==="up"){
-          const r=await requestClientRegistration({action:"begin",email:c.email,password:c.password});
+          const r=await requestClientRegistration({action:"begin",email:c.email,password:c.password,privacy_policy_version:LEGAL_POLICY_VERSION,terms_version:LEGAL_TERMS_VERSION});
           clearBtnLoader(uBtn,idleTxt);
           if(r.error)return msg("#uMsg",r.error.message,1);
           if(r.status!=="otp_required"||!r.challenge_id)return msg("#uMsg","Could not start registration. Please try again.",1);
