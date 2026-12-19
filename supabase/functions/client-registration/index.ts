@@ -155,19 +155,21 @@ Deno.serve(async (req: Request) => {
       const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ("email:" + email)).split(",")[0].trim();
       const ipHash = await hmac(ip, serviceKey);
       const emailHash = await hmac(email, serviceKey);
+      const privacyPolicyVersion = typeof body.privacy_policy_version === "string" ? body.privacy_policy_version : "";
+      const termsVersion = typeof body.terms_version === "string" ? body.terms_version : "";
+      if (privacyPolicyVersion !== "2026-12-19" || termsVersion !== "2026-12-19") {
+        return json({ error: "You must accept the current Privacy Policy and Terms & Conditions before registering.", code: "legal_acceptance_required" }, 400);
+      }
       const { data, error } = await supabase.rpc("registration_begin", {
-        p_email: email,
-        p_password_ciphertext: encrypted.ciphertext,
-        p_password_iv: encrypted.iv,
-        p_otp_hash: otpHash,
-        p_otp_salt: salt,
-        p_ip_hash: ipHash,
-        p_email_hash: emailHash,
+        p_email: email, p_password_ciphertext: encrypted.ciphertext, p_password_iv: encrypted.iv,
+        p_otp_hash: otpHash, p_otp_salt: salt, p_ip_hash: ipHash, p_email_hash: emailHash,
+        p_privacy_policy_version: privacyPolicyVersion, p_terms_version: termsVersion,
       });
       if (error) {
         console.error("Registration start failed", error.message);
         return json({ error: "Could not start registration. Please try again.", code: "service_error" }, 503);
       }
+      if (data?.status === "invalid_input") return json({ error: "Registration details or legal acceptance are invalid. Please refresh and accept both current documents.", code: "invalid_input" }, 400);
       if (!data || data.status === "email_exists") return json({ error: "An account with this email already exists. Please sign in or reset your password.", code: "email_exists" }, 409);
       if (data.status === "rate_limited") return json({ error: "Too many requests. Please wait before requesting another code.", code: "rate_limited" }, 429);
       if (data.status !== "otp_required" || typeof data.challenge_id !== "string" || typeof data.delivery_id !== "string") {
@@ -244,8 +246,11 @@ Deno.serve(async (req: Request) => {
           return json({ error: "Email verification succeeded, but account creation could not be completed. Please try again.", code: "account_creation_failed" }, 503);
         }
       }
-      const { error: finishError } = await supabase.rpc("registration_finish", { p_challenge_id: challengeId });
-      if (finishError) console.error("Registration staging cleanup failed", finishError.message);
+      const { data: finished, error: finishError } = await supabase.rpc("registration_finish", { p_challenge_id: challengeId });
+      if (finishError || finished !== true) {
+        console.error("Registration consent could not be committed", finishError?.message || "No verified consent record was returned");
+        return json({ error: "Your email is verified, but account finalization is still pending. Please submit the same verification code again.", code: "account_finalization_pending" }, 503);
+      }
       return json({ status: "verified", email: data.email, user_created: Boolean(created?.user) });
     }
 
