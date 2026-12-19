@@ -4544,7 +4544,7 @@ function renderMineBookings(){
       });
       if(dNode)row.querySelector(".mine-meta").appendChild(dNode);
     }
-    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel booking";c.setAttribute("aria-label","Cancel booking "+shortBookingRef(it.id));c.onclick=async()=>{if(!user||!isEmailVerified(user)||c.disabled)return;c.disabled=true;c.textContent="Removing…";try{const u=await sb.from("bookings").delete().eq("id",it.id).eq("client_id",user.id).select("id").maybeSingle();if(u.error)throw u.error;if(!u.data)throw new Error("This booking could not be found or removed.");setMineBanner("Booking removed. Please contact the studio at inkettattooo@gmail.com with your preferred date and time or tattoo plan.");loadMine()}catch(err){setMineBanner(err.message||"Could not remove booking. Please try again.",1);c.disabled=false;c.textContent="Cancel booking"}};row.lastChild.appendChild(c)}
+    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel booking";c.setAttribute("aria-label","Cancel booking "+shortBookingRef(it.id));c.onclick=async()=>{if(!user||!isEmailVerified(user)||c.disabled)return;c.disabled=true;c.textContent="Removing…";try{const u=await sb.from("bookings").delete().eq("id",it.id).eq("client_id",user.id).select("id").maybeSingle();if(u.error)throw u.error;if(!u.data)throw new Error("This booking could not be found or removed.");setMineBanner("Booking removed. Please contact the studio at info@inkettattoo.online with your preferred date and time or tattoo plan.");loadMine()}catch(err){setMineBanner(err.message||"Could not remove booking. Please try again.",1);c.disabled=false;c.textContent="Cancel booking"}};row.lastChild.appendChild(c)}
     box.appendChild(row);
   });
 }
@@ -4707,7 +4707,7 @@ async function declineClientChangeRequest(req,decBtn,accBtn,errEl){
     mineReqs=mineReqs.filter(x=>x.req.id!==req.id&&x.req.booking_id!==req.booking_id);
     renderMineBookings();
     renderMineChangeRequests();
-    setMineBanner("Change request declined. Your booking has been deleted. Please contact the studio at inkettattooo@gmail.com with your preferred date and time.");
+    setMineBanner("Change request declined. Your booking has been deleted. Please contact the studio at info@inkettattoo.online with your preferred date and time.");
     const banner=$("#mineActionMsg");
     if(banner&&banner.scrollIntoView)banner.scrollIntoView({behavior:"smooth",block:"nearest"});
   }catch(err){
@@ -5439,7 +5439,7 @@ async function setStatus(id,st,confirmationMessage){
   if(st==="confirmed")msg("#stActionMsg","Booking confirmed and the client approval email has been queued.");
   return true;
 }
-const CONTACT={whatsapp:"",email:"inkettattooo@gmail.com",phone:""}; /* fill in: whatsapp as digits with country code, e.g. 2547XXXXXXXX */
+const CONTACT={whatsapp:"",email:"info@inkettattoo.online",phone:""}; /* fill in: whatsapp as digits with country code, e.g. 2547XXXXXXXX */
 (function(){const fy=$("#fYear");if(fy)fy.textContent=String(new Date().getFullYear());
 const wa=CONTACT.whatsapp.replace(/\D/g,"");if(wa){const a=$("#waLink");a.href="https://wa.me/"+wa;$("#altContact").classList.remove("hide");if($("#fWa"))$("#fWa").href="https://wa.me/"+wa;if($("#fWaRow"))$("#fWaRow").classList.remove("hide")}
 if(CONTACT.email){const m="mailto:"+CONTACT.email;$("#pc").innerHTML='<a href="'+m+'" style="color:var(--acc)">'+esc(CONTACT.email)+'</a>';$("#fc").innerHTML='<a href="'+m+'">'+esc(CONTACT.email)+'</a>'}
