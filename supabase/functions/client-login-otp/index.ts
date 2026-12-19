@@ -71,6 +71,17 @@ async function sendOtpEmail(to: string, code: string, challengeId: string): Prom
   }
 }
 
+function getClientIp(req: Request, fallback: string): string {
+  // Supabase Edge Functions run behind Cloudflare. Prefer the edge-provided
+  // client address; use the final proxy-added X-Forwarded-For hop only as fallback.
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  const forwarded = (req.headers.get("x-forwarded-for") || "")
+    .split(",").map((part) => part.trim()).filter(Boolean).at(-1);
+  const candidate = cfIp || realIp || forwarded || "";
+  return candidate && candidate.length <= 64 ? candidate : fallback;
+}
+
 async function readJsonBody(req: Request, maxBytes = 16 * 1024): Promise<Record<string, unknown>> {
   const contentType = req.headers.get("content-type") || "";
   if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) throw new Error("INVALID_CONTENT_TYPE");
@@ -125,7 +136,7 @@ Deno.serve(async (req: Request) => {
     crypto.getRandomValues(saltBytes);
     const salt = hex(saltBytes.buffer);
     const otpHash = await sha256(salt + ":" + otp);
-    const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ("email:" + email.toLowerCase())).split(",")[0].trim();
+    const ip = getClientIp(req, "email:" + email.toLowerCase());
     const ipHash = await hmac(ip, serviceKey);
     const emailHash = await hmac(email.toLowerCase(), serviceKey);
 
