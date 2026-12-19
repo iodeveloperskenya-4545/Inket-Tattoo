@@ -130,12 +130,52 @@ async function sendPasswordReset(to: string, handoffUrl: string, deliveryId: str
   await sendResendEmail(to, subject, text, html, `password-reset/${deliveryId}`);
 }
 
+function getClientIp(req: Request, fallback: string): string {
+  // Supabase Edge Functions run behind Cloudflare. Prefer the edge-provided
+  // client address; use the final proxy-added X-Forwarded-For hop only as fallback.
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  const forwarded = (req.headers.get("x-forwarded-for") || "")
+    .split(",").map((part) => part.trim()).filter(Boolean).at(-1);
+  const candidate = cfIp || realIp || forwarded || "";
+  return candidate && candidate.length <= 64 ? candidate : fallback;
+}
+
+async function readJsonBody(req: Request, maxBytes = 16 * 1024): Promise<Record<string, unknown>> {
+  const contentType = req.headers.get("content-type") || "";
+  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) throw new Error("INVALID_CONTENT_TYPE");
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("INVALID_BODY");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new Error("BODY_TOO_LARGE");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("INVALID_BODY");
+  return parsed as Record<string, unknown>;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
+  try { body = await readJsonBody(req); } catch (err) {
+    if (err instanceof Error && err.message === "BODY_TOO_LARGE") return json({ error: "Request body is too large" }, 413);
+    if (err instanceof Error && err.message === "INVALID_CONTENT_TYPE") return json({ error: "Content-Type must be application/json" }, 415);
+    return json({ error: "Invalid request" }, 400);
+  }
   const supabase = getSupabase();
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const action = typeof body.action === "string" ? body.action : "";
@@ -152,7 +192,7 @@ Deno.serve(async (req: Request) => {
       const saltBytes = crypto.getRandomValues(new Uint8Array(16));
       const salt = hex(saltBytes.buffer);
       const otpHash = await sha256(salt + ":" + otp);
-      const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ("email:" + email)).split(",")[0].trim();
+      const ip = getClientIp(req, "email:" + email);
       const ipHash = await hmac(ip, serviceKey);
       const emailHash = await hmac(email, serviceKey);
       const privacyPolicyVersion = typeof body.privacy_policy_version === "string" ? body.privacy_policy_version : "";
@@ -190,7 +230,7 @@ Deno.serve(async (req: Request) => {
       const otp = makeCode();
       const salt = hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
       const otpHash = await sha256(salt + ":" + otp);
-      const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || "registration-resend").split(",")[0].trim();
+      const ip = getClientIp(req, "challenge:" + challengeId);
       const ipHash = await hmac(ip, serviceKey);
       const { data, error } = await supabase.rpc("registration_resend", {
         p_challenge_id: challengeId,
@@ -260,7 +300,7 @@ Deno.serve(async (req: Request) => {
         return json({ error: "Enter a valid email address.", code: "invalid_input" }, 400);
       }
       const siteUrl = Deno.env.get("APP_SITE_URL") || "https://inkettattoostudio.vercel.app/";
-      const ip = (req.headers.get("x-forwarded-for") || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ("email:" + email)).split(",")[0].trim();
+      const ip = getClientIp(req, "email:" + email);
       const emailHash = await hmac(email, serviceKey);
       const ipHash = await hmac(ip, serviceKey);
       const { data: allowed, error: rateError } = await supabase.rpc("registration_allow_password_reset", {

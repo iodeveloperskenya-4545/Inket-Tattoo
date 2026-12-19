@@ -119,13 +119,26 @@ function buildEmail(type: string, payload: Record<string, unknown>) {
   return { subject, textBody, htmlBody };
 }
 
+async function constantTimeSecretEqual(expected: string, supplied: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const [expectedHash, suppliedHash] = await Promise.all([
+    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
+    crypto.subtle.digest("SHA-256", encoder.encode(supplied)),
+  ]);
+  const a = new Uint8Array(expectedHash);
+  const b = new Uint8Array(suppliedHash);
+  let difference = expected.length ^ supplied.length;
+  for (let i = 0; i < a.length; i++) difference |= a[i] ^ b[i];
+  return difference === 0;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
 
   const expectedSecret = Deno.env.get("BOOKING_EMAIL_WEBHOOK_SECRET");
   const suppliedSecret = req.headers.get("x-booking-worker-secret");
-  if (!expectedSecret || !suppliedSecret || suppliedSecret !== expectedSecret) {
+  if (!expectedSecret || !suppliedSecret || !(await constantTimeSecretEqual(expectedSecret, suppliedSecret))) {
     return Response.json({ error: "Unauthorized" }, { status: 401, headers: corsHeaders });
   }
 
