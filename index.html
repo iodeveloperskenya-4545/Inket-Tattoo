@@ -1767,6 +1767,43 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
   .st-panel .st-kpi{padding:12px 6px!important}
 }
 
+
+/* ---- Responsive portal and studio queue refinement ---- */
+@media(max-width:900px){
+  .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st-row{grid-template-columns:minmax(120px,145px) minmax(0,1fr);gap:12px 16px}
+  .st-row>.st-act{grid-column:1/-1;justify-content:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+  .mine-row{grid-template-columns:minmax(120px,145px) minmax(0,1fr);gap:12px 16px}
+  .mine-row>.act{grid-column:1/-1;justify-content:flex-start;padding-top:10px;border-top:1px solid var(--line)}
+}
+@media(max-width:600px){
+  .st-kpis{gap:8px;margin-bottom:18px}
+  .st-kpi{min-width:0;padding:12px!important}
+  .st-kpi-lbl{font-size:12px}
+  .st-kpi-sub{font-size:11px;line-height:1.35}
+  .st-toolbar{align-items:stretch}
+  .st-toolbar>.st-filters{flex-basis:100%;width:100%;justify-content:stretch}
+  .st-search-wrap{max-width:none;flex-basis:100%}
+  .st-sort{min-width:116px}
+  .st-row,.mine-row{grid-template-columns:minmax(0,1fr);gap:10px;padding-top:14px!important;padding-bottom:14px!important}
+  .st-row>.st-when,.mine-row>.mine-when{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 0 9px!important;border:0!important;border-bottom:1px solid var(--line)}
+  .st-row .st-time,.mine-row .st-time{font-size:21px;margin:0}
+  .st-row>.st-act,.mine-row>.act{grid-column:auto;justify-content:flex-start;flex-wrap:wrap;padding-top:10px;border-top:0}
+  .st-row>.st-act .btn,.mine-row>.act .btn{min-height:42px}
+  .mine-head{align-items:flex-start}
+  .mine-head-actions{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mine-head-actions .btn{justify-content:center;min-height:42px}
+  .mine-progress{max-width:100%}
+  .design-ref-box{align-items:flex-start}
+  .tabs,.tabs.stmain{max-width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+  .tabs button{flex:0 0 auto;min-height:42px}
+}
+@media(max-width:380px){
+  .st-kpis{grid-template-columns:1fr 1fr}
+  .mine-head-actions{grid-template-columns:1fr}
+  .st-row>.st-when,.mine-row>.mine-when{align-items:flex-start;flex-direction:column;gap:3px}
+}
+
 </style>
 </head>
 <body>
