@@ -79,6 +79,31 @@ if (/service_role|SUPABASE_SERVICE_ROLE_KEY|-----BEGIN (?:RSA |EC )?PRIVATE KEY-
 }
 if (!html.includes('sb_publishable_')) fail('Expected browser-safe Supabase publishable key was not found.');
 
+function luminance(hex) {
+  const values = hex.replace('#', '').match(/.{2}/g).map(value => parseInt(value, 16) / 255);
+  const linear = values.map(value => value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4));
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+function contrastRatio(foreground, background) {
+  const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+  return (values[0] + 0.05) / (values[1] + 0.05);
+}
+const contrastChecks = [
+  ['light primary text', '#242321', '#F2EBDD'],
+  ['light muted text', '#625C52', '#F2EBDD'],
+  ['light accent text', '#785A24', '#F2EBDD'],
+  ['dark primary text', '#F7F3E9', '#0B0B0B'],
+  ['dark muted and accent text', '#D9C79E', '#0B0B0B'],
+  ['primary button text', '#0B0B0B', '#A98A4D']
+];
+for (const [label, foreground, background] of contrastChecks) {
+  const ratio = contrastRatio(foreground, background);
+  if (ratio < 4.5) fail(\`Contrast below WCAG AA for \${label}: \${ratio.toFixed(2)}:1\`);
+}
+if (!html.includes('--acc-text:#785A24') || !html.includes('--acc-text:#D9C79E')) {
+  fail('Accessible accent text tokens are missing from one or both themes.');
+}
+
 if (errors.length) {
   for (const error of errors) console.error(`FAIL: ${error}`);
   process.exitCode = 1;
