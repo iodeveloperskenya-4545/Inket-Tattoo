@@ -2555,12 +2555,10 @@ async function expireInactiveSession(){
   const expiredUserId=idleSessionUserId;
   stopSessionInactivity();
   try{localStorage.removeItem(idleActivityKey(expiredUserId))}catch(e){}
+  clearAuthState("Your session expired after 10 minutes of inactivity. Please sign in again.");
+  location.hash="account";
   await silentSignOut();
-  if(user&&user.id===expiredUserId){
-    clearAuthState("Your session expired after 10 minutes of inactivity. Please sign in again.");
-    location.hash="account";
-    refresh();
-  }
+  refresh();
 }
 function recordSessionActivity(){
   if(!idleSessionUserId||!user||user.id!==idleSessionUserId||idleSessionExpired)return;
