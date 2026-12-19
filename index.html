@@ -2352,7 +2352,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
       <div class="ft-col">
         <h3 class="ft-head">Contact</h3>
         <div class="ft-contact" aria-label="Studio contact details">
-          <div class="ft-contact-item"><span class="ft-lbl">Email</span><span id="fc"></span></div>
+          <div class="ft-contact-item"><span class="ft-lbl">Email</span><span id="fc"><a href="mailto:info@inkettattoo.online">info@inkettattoo.online</a></span></div>
           <div id="fWaRow" class="ft-contact-item hide"><span class="ft-lbl">WhatsApp</span><a id="fWa" href="#book" target="_blank" rel="noopener">Message studio</a></div>
           <div id="fPhoneRow" class="ft-contact-item hide"><span class="ft-lbl">Phone</span><a id="fPhone" href="#"></a></div>
         </div>
@@ -5442,8 +5442,8 @@ async function setStatus(id,st,confirmationMessage){
 const CONTACT={whatsapp:"",email:"info@inkettattoo.online",phone:""}; /* fill in: whatsapp as digits with country code, e.g. 2547XXXXXXXX */
 (function(){const fy=$("#fYear");if(fy)fy.textContent=String(new Date().getFullYear());
 const wa=CONTACT.whatsapp.replace(/\D/g,"");if(wa){const a=$("#waLink");a.href="https://wa.me/"+wa;$("#altContact").classList.remove("hide");if($("#fWa"))$("#fWa").href="https://wa.me/"+wa;if($("#fWaRow"))$("#fWaRow").classList.remove("hide")}
-if(CONTACT.email){const m="mailto:"+CONTACT.email;$("#pc").innerHTML='<a href="'+m+'" style="color:var(--acc)">'+esc(CONTACT.email)+'</a>';$("#fc").innerHTML='<a href="'+m+'">'+esc(CONTACT.email)+'</a>'}
-else if(CONTACT.phone){$("#pc").textContent=CONTACT.phone}
+if(CONTACT.email){const m="mailto:"+CONTACT.email;if($("#pc"))$("#pc").innerHTML='<a href="'+m+'" style="color:var(--acc)">'+esc(CONTACT.email)+'</a>';if($("#fc"))$("#fc").innerHTML='<a href="'+m+'">'+esc(CONTACT.email)+'</a>'}
+else if(CONTACT.phone){if($("#pc"))$("#pc").textContent=CONTACT.phone}
 if(CONTACT.phone&&$("#fPhone")&&$("#fPhoneRow")){$("#fPhone").textContent=CONTACT.phone;$("#fPhone").href="tel:"+CONTACT.phone.replace(/\s+/g,"");$("#fPhoneRow").classList.remove("hide")}
 $(".skip").onclick=e=>{e.preventDefault();const m=document.querySelector(".view:not(.hide)");m.setAttribute("tabindex","-1");m.focus();m.scrollIntoView()}})();
 /* ---- Cookie consent ---- */
