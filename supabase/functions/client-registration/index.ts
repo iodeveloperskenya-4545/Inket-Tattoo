@@ -270,20 +270,24 @@ Deno.serve(async (req: Request) => {
         email,
         options: { redirectTo: resetRedirect.toString() },
       });
-      if (!error && data?.properties?.action_link) {
-        try {
+      if (error) {
+        // Do not disclose whether an email address belongs to an account.
+        console.error("Password reset link generation failed", error.message);
+        return json({ status: "accepted" });
+      }
+      if (!data?.properties?.hashed_token) {
+        console.error("Password reset link generation returned no token hash");
+        return json({ error: "Password reset is temporarily unavailable. Please try again shortly.", code: "reset_generation_failed" }, 503);
+      }
+      try {
           const handoffUrl = new URL(siteUrl);
           handoffUrl.searchParams.set("flow", "reset-password");
-          handoffUrl.hash = new URLSearchParams({ handoff: data.properties.action_link }).toString();
+          handoffUrl.hash = new URLSearchParams({ token_hash: data.properties.hashed_token, type: "recovery" }).toString();
           await sendPasswordReset(email, handoffUrl.toString(), makeId());
         } catch (sendError) {
           console.error("Password reset email delivery failed", sendError instanceof Error ? sendError.message : "Unknown error");
           return json({ error: "We could not send the password reset email. Please try again shortly.", code: "email_delivery_failed" }, 503);
         }
-      } else if (error) {
-        // Do not disclose whether an email address belongs to an account.
-        console.error("Password reset link generation failed", error.message);
-      }
       return json({ status: "accepted" });
     }
 
