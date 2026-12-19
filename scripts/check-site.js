@@ -59,9 +59,9 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 for (const file of [
   'public/robots.txt',
   'public/sitemap.xml',
-  'errors/403.html',
-  'errors/404.html',
-  'errors/500.html'
+  'public/errors/403.html',
+  'public/errors/404.html',
+  'public/errors/500.html'
 ]) {
   if (!fs.existsSync(path.join(root, file))) fail(`Required file is missing: ${file}`);
 }
