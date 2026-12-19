@@ -13,8 +13,8 @@
 - `booking_change_requests` SELECT is limited to the client or admin; the acceptance/decline RPCs check `auth.uid()` against the request's `client_id`.
 - The tattoo design bucket is private and has ownership-based storage policies; its configured file size and MIME restrictions were present in the audit.
 - Booking insert protections include a per-client/IP rate-limit trigger, active-booking limit, future-date checks, and required design-image validation.
-- Registration and login OTP Edge Functions use database-backed rate-limit RPCs and short-lived OTP challenges.
-- The booking email worker requires a dedicated secret header and caps each batch at ten queued messages.
+- Registration and login OTP Edge Functions use database-backed rate-limit RPCs and short-lived OTP challenges. Their source now enforces a 16 KiB JSON body limit, requires JSON content type, and prefers Cloudflare's edge-provided client IP before proxy-header fallbacks for rate-limit keys.
+- The booking email worker requires a dedicated secret header, compares that secret using a constant-time digest comparison, and caps each batch at ten queued messages.
 
 ## Confirmed issues to address
 1. The booking UPDATE policy permits clients to update their own active booking when the resulting status is `cancelled`, but RLS does not constrain which other columns are changed in the same UPDATE. The migration adds a database trigger that makes client updates cancellation-only and rejects changes to all other booking fields.
@@ -36,7 +36,7 @@ The project currently has three deployed Edge Functions with `verify_jwt=false`:
 
 Before any production deployment, test:
 - Reject malformed JSON, oversized bodies, unsupported methods/actions, and invalid field lengths.
-- Verify registration/login throttles across repeated requests and challenge IDs, including spoofed forwarding headers.
+- Verify registration/login throttles across repeated requests and challenge IDs, including attempts to spoof forwarding headers; confirm Cloudflare's client-IP header is the value supplied by the edge and that fallback proxy-hop handling is correct.
 - Verify the email worker rejects missing/wrong secrets and handles valid secret requests without leaking outbox data.
 - Ensure CORS is treated only as a browser control, never as authentication.
 - Confirm service-role keys and worker secrets never appear in frontend bundles, responses, or logs.
@@ -59,3 +59,10 @@ Do not apply the SQL migration to production or deploy Edge Function changes unt
 2. Positive and negative tests above pass.
 3. The existing client booking, cancellation, admin approval/decline/change-request, design upload, email, registration, and login flows are regression-tested.
 4. The user explicitly approves production rollout.
+
+
+## Remaining hardening before approval
+- The three Edge Function source files have been brought into the repository from the currently deployed versions and updated, but have **not** been deployed. Keep the existing production function versions active until a staging test passes.
+- The current Edge Function CORS configuration uses a wildcard origin. This is not an authorization bypass by itself because database RLS, rate limits, and the worker secret remain the actual controls; however, an explicit origin allowlist should be considered as additional browser-side abuse reduction after confirming all legitimate production/preview origins.
+- Supabase Auth leaked-password protection remains a dashboard-level setting and is not enabled by this migration.
+- The SQL migration has not been applied to any database yet. Its DDL and the client booking cancellation flow must be tested on an isolated Supabase development branch before production.
