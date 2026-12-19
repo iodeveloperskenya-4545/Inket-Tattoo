@@ -1425,6 +1425,18 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 .portal-overview-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--mute)}
 .portal-overview-item strong{font:400 clamp(18px,2vw,22px)/1.15 var(--fd);color:var(--ink);overflow-wrap:anywhere}
 .portal-overview-note{font-size:12px;line-height:1.4;color:var(--mute)}
+.portal-session-snapshot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent}
+.portal-snapshot-item{min-width:0;display:grid;align-content:start;gap:7px;padding:18px 22px}
+.portal-snapshot-item+.portal-snapshot-item{border-left:1px solid var(--line)}
+.portal-snapshot-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--mute)}
+.portal-snapshot-value{font:400 clamp(20px,2.2vw,25px)/1.1 var(--fd);color:var(--ink);overflow-wrap:anywhere}
+.portal-snapshot-note{font-size:12px;line-height:1.45;color:var(--mute)}
+.portal-snapshot-link{justify-self:start;margin-top:2px;font-size:12px;font-weight:700;color:var(--acc);text-decoration:none}
+.portal-snapshot-link:hover{text-decoration:underline}
+:root[data-theme="dark"] .portal-session-snapshot,:root[data-theme="dark"] .portal-snapshot-item+.portal-snapshot-item{border-color:#514735}
+:root[data-theme="dark"] .portal-snapshot-value{color:#F7F3E9}
+:root[data-theme="dark"] .portal-snapshot-label,:root[data-theme="dark"] .portal-snapshot-note{color:#D9C79E}
+@media(max-width:680px){.portal-session-snapshot{grid-template-columns:1fr}.portal-snapshot-item{padding:15px 4px}.portal-snapshot-item+.portal-snapshot-item{border-left:0;border-top:1px solid var(--line)}}
 .portal-grid{grid-template-columns:minmax(0,1.42fr) minmax(270px,.78fr);gap:clamp(16px,2.4vw,26px)}
 .portal-folio,.portal-card{padding:clamp(19px,2.8vw,28px);border-radius:var(--r-md)}
 .portal-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
@@ -3084,6 +3096,50 @@ function finalizeMultiValues(checked,otherDesc){
   return checked.map(v=>v==="Other"&&otherDesc?("Other: "+otherDesc):v);
 }
 
+let portalSnapshotRun=0;
+async function loadPortalSnapshot(){
+  const snapshotId=user&&user.id;
+  const run=++portalSnapshotRun;
+  const box=$("#portalSessionSnapshot");
+  if(!box||!snapshotId||!sb)return;
+  try{
+    const [bookingsRes,changesRes]=await Promise.all([
+      sb.from("bookings").select("id,status,booking_date,booking_time").eq("client_id",snapshotId).order("booking_date"),
+      sb.from("booking_change_requests").select("id,status").eq("client_id",snapshotId)
+    ]);
+    if(run!==portalSnapshotRun||!document.getElementById("portalSessionSnapshot")||!user||user.id!==snapshotId)return;
+    if(bookingsRes.error)throw bookingsRes.error;
+    const bookings=bookingsRes.data||[];
+    const today=new Date();today.setHours(0,0,0,0);
+    const upcoming=bookings.filter(b=>{
+      if(String(b.status||"").toLowerCase()!=="confirmed"||!b.booking_date)return false;
+      const date=new Date(String(b.booking_date).slice(0,10)+"T00:00:00");
+      return !Number.isNaN(date.getTime())&&date>=today;
+    }).sort((a,b)=>(String(a.booking_date)+String(a.booking_time||"")).localeCompare(String(b.booking_date)+String(b.booking_time||"")));
+    const pending=bookings.filter(b=>String(b.status||"").toLowerCase()==="pending").length;
+    const awaiting=changesRes.error?null:(changesRes.data||[]).filter(r=>String(r.status||"").toLowerCase()==="pending").length;
+    const next=upcoming[0];
+    const nextValue=next?fmt(next.booking_date):"Not scheduled";
+    const nextNote=next?"Confirmed · "+String(next.booking_time||"Time to be arranged"):(pending?"Your request is with the studio":"Book a session when you're ready");
+    const values=box.querySelectorAll(".portal-snapshot-value");
+    const notes=box.querySelectorAll(".portal-snapshot-note");
+    if(values[0])values[0].textContent=nextValue;
+    if(notes[0])notes[0].textContent=nextNote;
+    if(values[1])values[1].textContent=String(pending);
+    if(notes[1])notes[1].textContent=pending===1?"Booking awaiting studio review":"Bookings awaiting studio review";
+    if(values[2])values[2].textContent=awaiting===null?"—":String(awaiting);
+    if(notes[2])notes[2].textContent=awaiting===null?"Change requests could not be loaded":(awaiting===1?"Change request awaiting your response":"Change requests awaiting your response");
+  }catch(err){
+    if(run!==portalSnapshotRun)return;
+    const values=box.querySelectorAll(".portal-snapshot-value");
+    const notes=box.querySelectorAll(".portal-snapshot-note");
+    if(values[0])values[0].textContent="Unavailable";
+    if(notes[0])notes[0].textContent="Your session overview could not be loaded";
+    if(values[1])values[1].textContent="—";
+    if(values[2])values[2].textContent="—";
+  }
+}
+
 function renderAccount(){
   const v=$("#accountView");
   if(state==="loading"){
@@ -3661,6 +3717,11 @@ function renderAccount(){
         +'<article class="portal-overview-item"><span class="portal-overview-label">YOUR JOURNEY</span><strong>'+(hasPrev?"Returning collector":"First tattoo journey")+'</strong><span class="portal-overview-note">Your experience, your design</span></article>'
         +'<article class="portal-overview-item"><span class="portal-overview-label">MEMBER SINCE</span><strong>'+esc(joinedDate||"Welcome to Inket")+'</strong><span class="portal-overview-note">Part of the Inket community</span></article>'
       +'</div>'
+      +'<section class="portal-session-snapshot" id="portalSessionSnapshot" aria-label="Session overview" aria-live="polite">'
+        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">NEXT APPOINTMENT</span><strong class="portal-snapshot-value">Loading…</strong><span class="portal-snapshot-note">Checking your confirmed sessions</span></div>'
+        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">AWAITING REVIEW</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Requests with the studio</span></div>'
+        +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">YOUR RESPONSE</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Change requests to review</span><a class="portal-snapshot-link" href="#mine">View booking updates</a></div>'
+      +'</section>'
       +'<div class="portal-grid">'
         +'<div class="portal-folio">'
           +'<div class="portal-profile-heading"><div><p class="prof-kicker">YOUR DETAILS</p><h3>Your profile</h3><p>Keep your contact information and tattoo preferences up to date.</p></div><button type="button" class="btn ghost sm portal-edit-inline" id="ed">Edit profile</button></div>'
@@ -3719,6 +3780,7 @@ function renderAccount(){
     +'</div>';
     wireThemeSwitches(v);
     syncThemeControls();
+    loadPortalSnapshot();
     if(notice){msg("#dMsg",notice);notice=""}
     $("#ed").onclick=()=>{editing=true;renderAccount()};
     $("#out").onclick=async()=>{await sb.auth.signOut().catch(()=>{});clearAuthState();location.hash="home";await load()};
