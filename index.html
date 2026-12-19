@@ -1588,6 +1588,14 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
  .auth-shell,.auth-panel,.auth-aside,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4{animation:none!important}
 }
 
+
+.mine-status-note{margin:2px 0 0;color:var(--mute);font-size:12.5px;line-height:1.45}
+.mine-row[data-status="confirmed"]{border-left:3px solid var(--ok)}
+.mine-row[data-status="declined"]{border-left:3px solid var(--acc)}
+.mine-row[data-status="pending"]{border-left:3px solid var(--line-hi)}
+:root[data-theme="dark"] .mine-status-note{color:#D9C79E}
+@media(max-width:680px){.mine-row[data-status]{border-left-width:3px}}
+
 </style>
 </head>
 <body>
@@ -4074,12 +4082,14 @@ function renderMineBookings(){
   activeBookings.forEach(it=>{
     const row=document.createElement("div");row.className="mine-row";
     row.dataset.bookingId=it.id;
-    const statusTxt=it.status==="confirmed"?"Confirmed":it.status==="declined"?"Declined":"Pending review";
+    const statusTxt=it.status==="confirmed"?"Confirmed":it.status==="declined"?"Declined":"Awaiting review";
+    const statusNote=it.status==="confirmed"?"Your appointment is confirmed. Check below for any studio updates.":it.status==="declined"?"This request was not accepted. Review the studio's note below.":"Your request has been received and is waiting for studio review.";
     const noteHtml=it.notes?'<p class="mine-note">Your note: '+esc(it.notes)+'</p>':"";
     const declineHtml=(it.status==="declined"&&it.decline_reason)?'<p class="mine-note is-decline">Studio note: '+esc(it.decline_reason)+'</p>':"";
+    row.dataset.status=it.status||"pending";
     row.innerHTML='<div class="mine-when"><span class="st-date">'+esc(fmt(it.booking_date))+'</span><span class="st-time">'+esc(it.booking_time)+'</span></div>'
-      +'<div class="mine-meta"><b class="mine-title">'+esc(it.tattoo_type)+' · '+esc(it.size)+'</b><span class="mine-sub">'+esc(it.placement)+' · '+esc(it.town)+' · Ref '+esc(shortBookingRef(it.id))+'</span>'+noteHtml+declineHtml+'</div>'
-      +'<div class="act"><span class="tag '+esc(it.status)+'">'+esc(statusTxt)+'</span></div>';
+      +'<div class="mine-meta"><b class="mine-title">'+esc(it.tattoo_type)+' · '+esc(it.size)+'</b><span class="mine-sub">'+esc(it.placement)+' · '+esc(it.town)+' · Ref '+esc(shortBookingRef(it.id))+'</span><p class="mine-status-note">'+esc(statusNote)+'</p>'+noteHtml+declineHtml+'</div>'
+      +'<div class="act"><span class="tag '+esc(it.status)+'" aria-label="Booking status: '+esc(statusTxt)+'">'+esc(statusTxt)+'</span></div>';
     if(it.design_image_path){
       const dNode=buildDesignRefNode(it.design_image_path,{
         label:"Your tattoo design",
@@ -4090,7 +4100,7 @@ function renderMineBookings(){
       });
       if(dNode)row.querySelector(".mine-meta").appendChild(dNode);
     }
-    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel";c.onclick=async()=>{if(!user||!isEmailVerified(user)||c.disabled)return;c.disabled=true;c.textContent="Removing…";try{const u=await sb.from("bookings").delete().eq("id",it.id).eq("client_id",user.id).select("id").maybeSingle();if(u.error)throw u.error;if(!u.data)throw new Error("This booking could not be found or removed.");setMineBanner("Booking removed. Please contact the studio at inkettattooo@gmail.com with your preferred date and time or tattoo plan.");loadMine()}catch(err){setMineBanner(err.message||"Could not remove booking. Please try again.",1);c.disabled=false;c.textContent="Cancel"}};row.lastChild.appendChild(c)}
+    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel booking";c.setAttribute("aria-label","Cancel booking "+shortBookingRef(it.id));c.onclick=async()=>{if(!user||!isEmailVerified(user)||c.disabled)return;c.disabled=true;c.textContent="Removing…";try{const u=await sb.from("bookings").delete().eq("id",it.id).eq("client_id",user.id).select("id").maybeSingle();if(u.error)throw u.error;if(!u.data)throw new Error("This booking could not be found or removed.");setMineBanner("Booking removed. Please contact the studio at inkettattooo@gmail.com with your preferred date and time or tattoo plan.");loadMine()}catch(err){setMineBanner(err.message||"Could not remove booking. Please try again.",1);c.disabled=false;c.textContent="Cancel booking"}};row.lastChild.appendChild(c)}
     box.appendChild(row);
   });
 }
