@@ -1883,6 +1883,14 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 
 
 /* Profile is opened from the signed-in name button, not a primary navigation tab. */
+
+/* Center the Complete your profile setup content in the viewport. */
+#accountView{width:100%;display:flex;justify-content:center;align-items:flex-start}
+#accountView>.auth-single.is-wide{width:min(calc(100% - 32px),960px);max-width:960px;margin-inline:auto}
+@media(max-width:680px){
+  #accountView>.auth-single.is-wide{width:calc(100% - 28px)}
+}
+
 </style>
 </head>
 <body>
