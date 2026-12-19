@@ -1425,6 +1425,16 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 .portal-overview-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--mute)}
 .portal-overview-item strong{font:400 clamp(18px,2vw,22px)/1.15 var(--fd);color:var(--ink);overflow-wrap:anywhere}
 .portal-overview-note{font-size:12px;line-height:1.4;color:var(--mute)}
+.portal-activity{padding:24px 0;border-bottom:1px solid var(--line)}
+.portal-activity-list{display:grid;gap:10px}
+.portal-activity-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.portal-activity-row>div{display:grid;gap:5px;min-width:0}
+.portal-activity-row strong{font:400 20px/1.1 var(--fd);color:var(--ink)}
+.portal-activity-row p{margin:0;color:var(--mute);font-size:12px;line-height:1.45}
+:root[data-theme="dark"] .portal-activity{border-color:#514735}
+:root[data-theme="dark"] .portal-activity-row{background:#242321;border-color:#514735}
+:root[data-theme="dark"] .portal-activity-row strong{color:#F7F3E9}
+@media(max-width:520px){.portal-activity-row{align-items:flex-start;flex-direction:column}}
 .portal-session-snapshot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:transparent}
 .portal-snapshot-item{min-width:0;display:grid;align-content:start;gap:7px;padding:18px 22px}
 .portal-snapshot-item+.portal-snapshot-item{border-left:1px solid var(--line)}
@@ -3110,7 +3120,7 @@ async function loadPortalSnapshot(){
   if(!box||!snapshotId||!sb)return;
   try{
     const [bookingsRes,changesRes]=await Promise.all([
-      sb.from("bookings").select("id,status,booking_date,booking_time").eq("client_id",snapshotId).order("booking_date"),
+      sb.from("bookings").select("id,status,booking_date,booking_time,tattoo_type,size,placement,town").eq("client_id",snapshotId).order("booking_date"),
       sb.from("booking_change_requests").select("id,status").eq("client_id",snapshotId)
     ]);
     if(run!==portalSnapshotRun||!document.getElementById("portalSessionSnapshot")||!user||user.id!==snapshotId)return;
@@ -3138,6 +3148,16 @@ async function loadPortalSnapshot(){
     if(notes[2])notes[2].textContent=awaiting===null?"Change requests could not be loaded":(awaiting===1?"Change request awaiting your response":"Change requests awaiting your response");
     if(values[3])values[3].textContent=String(completed);
     if(notes[3])notes[3].textContent=completed===1?"Completed tattoo session":"Completed tattoo sessions";
+    const activityBox=$("#portalBookingActivity");
+    if(activityBox){
+      const recent=bookings.slice().sort((a,b)=>(String(b.booking_date||"")+String(b.booking_time||"")).localeCompare(String(a.booking_date||"")+String(a.booking_time||""))).slice(0,5);
+      activityBox.innerHTML=recent.length?'<div class="portal-activity-list">'+recent.map(b=>{
+        const status=String(b.status||"pending").replace(/_/g," ");
+        const when=b.booking_date?fmt(b.booking_date)+(b.booking_time?" · "+b.booking_time:""):"Date to be arranged";
+        const detail=[b.tattoo_type,b.size,b.placement,b.town].filter(Boolean).join(" · ");
+        return '<article class="portal-activity-row"><div><span class="portal-overview-label">'+esc(status.toUpperCase())+'</span><strong>'+esc(when)+'</strong><p>'+esc(detail||"Tattoo booking")+'</p></div><a class="txt" href="#mine">Details</a></article>';
+      }).join("")+'</div>':'<div class="msg">No bookings yet. When you submit a session request, its progress will appear here.</div>';
+    }
   }catch(err){
     if(run!==portalSnapshotRun)return;
     const values=box.querySelectorAll(".portal-snapshot-value");
@@ -3169,6 +3189,7 @@ function renderClientPortalPage(v,page){
         +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">YOUR RESPONSE</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Change requests to review</span><a class="portal-snapshot-link" href="#mine">Review booking updates</a></div>'
         +'<div class="portal-snapshot-item"><span class="portal-snapshot-label">COMPLETED SESSIONS</span><strong class="portal-snapshot-value">—</strong><span class="portal-snapshot-note">Your completed appointments</span></div>'
       +'</section>'
+      +'<section class="portal-activity"><div class="portal-profile-heading"><div><p class="prof-kicker">BOOKING ACTIVITY</p><h3>Recent bookings</h3><p>Your latest session requests and their current status.</p></div><a class="btn ghost sm" href="#mine">Full booking history</a></div><div id="portalBookingActivity" aria-live="polite"><div class="msg">Loading your recent bookings…</div></div></section>'
       +'<section class="portal-grid" aria-label="Booking actions"><article class="portal-folio"><div class="portal-profile-heading"><div><p class="prof-kicker">YOUR BOOKINGS</p><h3>Stay up to date</h3><p>See every session request, confirmation, cancellation and studio proposal in one place.</p></div></div><div class="portal-points"><p><b>Booking status</b><br><span class="portal-rail-copy">Follow requests awaiting studio review and confirmed appointments.</span></p><p><b>Change requests</b><br><span class="portal-rail-copy">Review proposed changes and accept them from your bookings page.</span></p><p><b>Booking history</b><br><span class="portal-rail-copy">Return to previous session details whenever you need them.</span></p></div><a class="btn" href="#mine">Open my bookings</a></article><aside class="portal-card"><div class="portal-rail-sec"><h3>Ready for your next piece?</h3><p class="portal-rail-copy">Share your idea and reference image with the studio to start a new booking request.</p></div><a class="btn" href="#book">Start a booking</a><a class="btn ghost" href="#work">Explore studio work</a></aside></section>'
       +'<p id="dashboardMsg" class="msg" role="status" aria-live="polite"></p></div>';
     loadPortalSnapshot();
