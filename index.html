@@ -1400,6 +1400,68 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---- Client portal refresh: editorial dashboard, frontend only ---- */
+.portal-shell{max-width:1120px;gap:clamp(20px,2.8vw,30px)}
+.portal-head{align-items:center;padding:clamp(8px,1.4vw,14px) 0 clamp(20px,2.8vw,28px)}
+.portal-id{gap:16px}
+.portal-id .auth-crest{width:58px;height:58px}
+.portal-id .auth-crest .mk{width:44px;height:44px}
+.portal-name{font-size:clamp(30px,4vw,46px);letter-spacing:.005em}
+.portal-actions{gap:8px}
+.portal-welcome{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,42px);overflow:hidden;border:1px solid rgba(169,138,77,.42);border-radius:var(--r-md);background:linear-gradient(118deg,#242321 0%,#171614 62%,#30291f 100%);color:#F7F3E9;box-shadow:0 16px 36px rgba(36,35,33,.12)}
+.portal-welcome::after{content:"";position:absolute;right:-54px;top:-104px;width:300px;height:300px;border:1px solid rgba(217,199,158,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(217,199,158,.035),0 0 0 48px rgba(217,199,158,.025);pointer-events:none}
+.portal-welcome-copy{position:relative;z-index:1;max-width:620px}
+.portal-welcome-kicker{margin:0 0 12px;color:#D9C79E;font-size:10px;font-weight:700;letter-spacing:.19em}
+.portal-welcome h2{margin:0;color:#F7F3E9;font:400 clamp(30px,4vw,46px)/1.04 var(--fd);letter-spacing:.01em}
+.portal-welcome-copy>p:last-child{max-width:48ch;margin:12px 0 0;color:rgba(247,243,233,.76);font-size:14px;line-height:1.6}
+.portal-welcome-actions{position:relative;z-index:1;display:flex;align-items:center;gap:9px;flex-wrap:wrap;flex:none}
+.portal-welcome .btn{background:#D9C79E;border-color:#D9C79E;color:#171614}
+.portal-welcome .btn.ghost{background:transparent;border-color:rgba(247,243,233,.38);color:#F7F3E9}
+.portal-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.portal-overview-item{min-width:0;display:grid;gap:6px;padding:17px 19px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);box-shadow:var(--shadow-card)}
+.portal-overview-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--mute)}
+.portal-overview-item strong{font:400 clamp(18px,2vw,22px)/1.15 var(--fd);color:var(--ink);overflow-wrap:anywhere}
+.portal-overview-note{font-size:12px;line-height:1.4;color:var(--mute)}
+.portal-grid{grid-template-columns:minmax(0,1.42fr) minmax(270px,.78fr);gap:clamp(16px,2.4vw,26px)}
+.portal-folio,.portal-card{padding:clamp(19px,2.8vw,28px);border-radius:var(--r-md)}
+.portal-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.portal-profile-heading .prof-kicker{margin-bottom:5px}
+.portal-profile-heading h3{margin:0;font:400 25px/1.08 var(--fd);color:var(--ink)}
+.portal-profile-heading p:last-child{margin:5px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+.portal-edit-inline{flex:none}
+.portal-card{align-content:start;gap:22px}
+.portal-rail-sec{padding:2px 0 18px;border-bottom:1px solid var(--line)}
+.portal-rail-sec h3{font-size:23px}
+.portal-rail-copy{line-height:1.6}
+.portal-points{gap:11px}
+:root[data-theme="dark"] .portal-overview-item{background:#242321;border-color:#514735}
+:root[data-theme="dark"] .portal-overview-item strong,:root[data-theme="dark"] .portal-profile-heading h3{color:#F7F3E9}
+:root[data-theme="dark"] .portal-overview-label,:root[data-theme="dark"] .portal-overview-note,:root[data-theme="dark"] .portal-profile-heading p:last-child{color:#D9C79E}
+:root[data-theme="dark"] .portal-profile-heading{border-color:#514735}
+@media(max-width:760px){
+ .portal-welcome{align-items:flex-start;flex-direction:column;padding:25px 22px}
+ .portal-welcome-actions{width:100%}
+ .portal-welcome-actions .btn{flex:1 1 auto;justify-content:center}
+ .portal-overview{grid-template-columns:1fr 1fr}
+ .portal-overview-item:last-child{grid-column:1/-1}
+ .portal-grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .portal-head{align-items:flex-start}
+ .portal-id{flex-basis:100%}
+ .portal-actions{width:100%}
+ .portal-actions .btn{flex:1 1 auto;justify-content:center}
+ .portal-overview{grid-template-columns:1fr}
+ .portal-overview-item:last-child{grid-column:auto}
+ .portal-profile-heading{align-items:flex-start;flex-direction:column}
+ .portal-edit-inline{width:100%}
+ .portal-welcome-actions{display:grid;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .portal-welcome,.portal-overview-item{animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -3211,6 +3273,7 @@ function renderAccount(){
   const complete=isProfileComplete(profile);
   if(complete&&!editing){
     const emailShown=profile.email||user.email||"";
+    const portalFirstName=String(profile.full_name||"").trim().split(/\s+/)[0]||"there";
     const joinedDate=profile.created_at?new Date(profile.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
     const leadParts=["Email confirmed",profile.is_adult?"18+ verified · Bring valid ID":"Age confirmation pending",joinedDate?("Member since "+joinedDate):""].filter(Boolean);
     const hasPrev=profile.has_previous_tattoo===true;
@@ -3237,8 +3300,22 @@ function renderAccount(){
           +'<button type="button" class="btn ghost sm" id="ed">Edit details</button>'
         +'</div>'
       +'</header>'
+      +'<section class="portal-welcome" aria-label="Welcome back">'
+        +'<div class="portal-welcome-copy">'
+          +'<p class="portal-welcome-kicker">YOUR PRIVATE CLIENT SPACE</p>'
+          +'<h2>Welcome back, '+esc(portalFirstName)+'</h2>'
+          +'<p>Keep your ideas close, follow your appointments, and prepare for your next piece of custom ink.</p>'
+        +'</div>'
+        +'<div class="portal-welcome-actions"><a class="btn" href="#book">Start a booking</a><a class="btn ghost" href="#mine">View my bookings</a></div>'
+      +'</section>'
+      +'<div class="portal-overview" aria-label="Account overview">'
+        +'<article class="portal-overview-item"><span class="portal-overview-label">ACCOUNT</span><strong>Email verified</strong><span class="portal-overview-note">Your client access is active</span></article>'
+        +'<article class="portal-overview-item"><span class="portal-overview-label">YOUR JOURNEY</span><strong>'+(hasPrev?"Returning collector":"First tattoo journey")+'</strong><span class="portal-overview-note">Your experience, your design</span></article>'
+        +'<article class="portal-overview-item"><span class="portal-overview-label">MEMBER SINCE</span><strong>'+esc(joinedDate||"Welcome to Inket")+'</strong><span class="portal-overview-note">Part of the Inket community</span></article>'
+      +'</div>'
       +'<div class="portal-grid">'
         +'<div class="portal-folio">'
+          +'<div class="portal-profile-heading"><div><p class="prof-kicker">YOUR DETAILS</p><h3>Your profile</h3><p>Keep your contact information and tattoo preferences up to date.</p></div><button type="button" class="btn ghost sm portal-edit-inline" id="ed">Edit profile</button></div>'
           +'<div class="prof-dossier">'
             +'<section class="prof-sec" aria-label="Contact and residence">'
               +'<div class="prof-sec-head"><h3>Contact &amp; residence</h3></div>'
