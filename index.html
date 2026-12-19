@@ -5583,7 +5583,7 @@ function applySettings(){
   const wa=(sm.whatsapp||CONTACT.whatsapp||"").replace(/\D/g,"");
   if(wa){$("#waLink").href="https://wa.me/"+wa;$("#altContact").classList.remove("hide");if($("#fWa"))$("#fWa").href="https://wa.me/"+wa;if($("#fWaRow"))$("#fWaRow").classList.remove("hide")}else{$("#altContact").classList.add("hide");if($("#fWaRow"))$("#fWaRow").classList.add("hide")}
   const em=sm.email||CONTACT.email;
-  if(em){const l='<a href="mailto:'+esc(em)+'" style="color:var(--acc-text)">'+esc(em)+'</a>';$("#pc").innerHTML=l;$("#fc").innerHTML='<a href="mailto:'+esc(em)+'">'+esc(em)+'</a>'}
+  if(em){const l='<a href="mailto:'+esc(em)+'" style="color:var(--acc-text)">'+esc(em)+'</a>';if($("#pc"))$("#pc").innerHTML=l;if($("#fc"))$("#fc").innerHTML='<a href="mailto:'+esc(em)+'">'+esc(em)+'</a>'}
   const ph=sm.phone||CONTACT.phone||"";
   if(ph&&$("#fPhone")&&$("#fPhoneRow")){$("#fPhone").textContent=ph;$("#fPhone").href="tel:"+ph.replace(/\s+/g,"");$("#fPhoneRow").classList.remove("hide")}else if($("#fPhoneRow")){$("#fPhoneRow").classList.add("hide")}
   ["small","medium","large","xl"].forEach(k=>{
