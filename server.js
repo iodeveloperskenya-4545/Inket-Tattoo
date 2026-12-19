@@ -23,6 +23,8 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(express.static(path.join(rootDir, 'public')));
+
 app.use(express.static(rootDir, { index: 'index.html' }));
 
 app.get('*', (_req, res) => {
