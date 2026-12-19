@@ -2564,7 +2564,7 @@ function recordSessionActivity(){
   if(!idleSessionUserId||!user||user.id!==idleSessionUserId||idleSessionExpired)return;
   writeSessionActivity(idleSessionUserId,false);
 }
-["pointerdown","keydown","touchstart","scroll","wheel","click"].forEach(eventName=>{
+["pointerdown","pointermove","keydown","touchstart","scroll","wheel","click","input","change"].forEach(eventName=>{
   window.addEventListener(eventName,recordSessionActivity,{passive:true});
 });
 document.addEventListener("visibilitychange",()=>{
