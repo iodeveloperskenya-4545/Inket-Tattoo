@@ -130,12 +130,41 @@ async function sendPasswordReset(to: string, handoffUrl: string, deliveryId: str
   await sendResendEmail(to, subject, text, html, `password-reset/${deliveryId}`);
 }
 
+async function readJsonBody(req: Request, maxBytes = 16 * 1024): Promise<Record<string, unknown>> {
+  const contentType = req.headers.get("content-type") || "";
+  if (!/^application\\/json(?:\\s*;|$)/i.test(contentType)) throw new Error("INVALID_CONTENT_TYPE");
+  const reader = req.body?.getReader();
+  if (!reader) throw new Error("INVALID_BODY");
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      throw new Error("BODY_TOO_LARGE");
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  const parsed: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("INVALID_BODY");
+  return parsed as Record<string, unknown>;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); } catch { return json({ error: "Invalid request" }, 400); }
+  try { body = await readJsonBody(req); } catch (err) {
+    if (err instanceof Error && err.message === "BODY_TOO_LARGE") return json({ error: "Request body is too large" }, 413);
+    if (err instanceof Error && err.message === "INVALID_CONTENT_TYPE") return json({ error: "Content-Type must be application/json" }, 415);
+    return json({ error: "Invalid request" }, 400);
+  }
   const supabase = getSupabase();
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const action = typeof body.action === "string" ? body.action : "";
