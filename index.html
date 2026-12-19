@@ -1832,6 +1832,55 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
   .st-row>.st-when,.mine-row>.mine-when{align-items:flex-start;flex-direction:column;gap:3px}
 }
 
+
+/* ---- Profile / registration form: editorial, card-light layout ---- */
+#accountView .auth-single.is-wide{width:min(100% - 32px,960px);max-width:960px;margin:0 auto}
+#accountView .auth-panel{
+  display:block;background:transparent;border:0;border-radius:0;box-shadow:none;
+  padding:clamp(24px,4vw,52px) clamp(0px,2vw,20px);animation:none
+}
+#accountView .auth-crest{margin:0 0 16px}
+#accountView .auth-panel>h2{font-size:clamp(34px,5vw,52px);letter-spacing:.015em;margin:0 0 10px}
+#accountView .auth-wave{width:150px;height:10px;margin:0 0 18px;opacity:.7}
+#accountView .profile-progress{max-width:100%;margin:0 0 22px;padding:12px 0;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:transparent}
+#accountView .profile-form-intro{font-size:15px;line-height:1.7;margin:0 0 24px!important;max-width:70ch}
+#accountView .reg-verified-box{border:0;border-left:2px solid var(--ok);border-radius:0;background:color-mix(in srgb,var(--ok) 6%,transparent);padding:13px 16px;margin:0 0 28px}
+#accountView .auth-form#acctForm{display:grid;grid-template-columns:minmax(0,1fr);gap:0;max-width:100%;width:100%}
+#accountView .auth-form#acctForm>.reg-sec{padding:26px 0 30px;margin:0;border:0;border-top:1px solid var(--line);background:transparent;gap:17px}
+#accountView .auth-form#acctForm>.reg-sec:first-of-type{padding-top:0;border-top:0}
+#accountView .reg-sec-title{font-size:clamp(24px,3vw,30px);letter-spacing:.015em}
+#accountView .reg-sec-sub{font-size:14px;line-height:1.65;margin:-9px 0 2px;max-width:68ch}
+#accountView .auth-form#acctForm label{font-size:13px;font-weight:650;letter-spacing:.01em;gap:8px;color:var(--mute)}
+#accountView .auth-form#acctForm input:not([type=radio]):not([type=checkbox]),
+#accountView .auth-form#acctForm select,
+#accountView .auth-form#acctForm textarea{
+  min-height:48px;padding:12px 14px;border-radius:8px;background:var(--bg);
+  border:1px solid var(--line);box-shadow:none;font-size:15px
+}
+#accountView .auth-form#acctForm input:focus,
+#accountView .auth-form#acctForm select:focus,
+#accountView .auth-form#acctForm textarea:focus{outline:2px solid color-mix(in srgb,var(--acc) 25%,transparent);outline-offset:1px;border-color:var(--acc)}
+#accountView .auth-form#acctForm .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#accountView .auth-form#acctForm .reg-three{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#accountView .auth-form#acctForm .reg-choice{background:transparent;border-radius:8px;min-height:46px}
+#accountView .auth-form#acctForm .reg-choice.is-checked{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+#accountView .auth-form#acctForm .reg-other-box,
+#accountView .auth-form#acctForm .auth-form>.chk{background:transparent;box-shadow:none}
+#accountView .auth-form#acctForm .reg-nav-row{padding-top:22px;margin-top:8px;border-top:1px solid var(--line)}
+#accountView .auth-form#acctForm .btn{min-height:48px;padding-inline:24px}
+:root[data-theme="dark"] #accountView .auth-form#acctForm input:not([type=radio]):not([type=checkbox]),
+:root[data-theme="dark"] #accountView .auth-form#acctForm select,
+:root[data-theme="dark"] #accountView .auth-form#acctForm textarea{background:#171614;border-color:#514735}
+:root[data-theme="dark"] #accountView .reg-verified-box{background:rgba(71,198,137,.07)}
+@media(max-width:680px){
+  #accountView .auth-single.is-wide{width:min(100% - 28px,960px)}
+  #accountView .auth-panel{padding:24px 0 36px}
+  #accountView .auth-form#acctForm .two,
+  #accountView .auth-form#acctForm .reg-three{grid-template-columns:minmax(0,1fr);gap:14px}
+  #accountView .auth-form#acctForm>.reg-sec{padding:22px 0 25px}
+  #accountView .auth-form#acctForm .reg-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
