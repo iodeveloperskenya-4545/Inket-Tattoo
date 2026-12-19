@@ -1462,6 +1462,81 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
  .portal-welcome,.portal-overview-item{animation:none!important;transition:none!important}
 }
 
+
+/* ---- Client booking and appointment experience ---- */
+.mine-head{align-items:center;padding:clamp(22px,3.5vw,34px);margin:0 0 22px;border:1px solid var(--line);border-radius:var(--r-md);background:linear-gradient(120deg,var(--card),var(--bg-elev));box-shadow:var(--shadow-card)}
+.mine-heading-copy{min-width:0}
+.mine-heading-copy h2{margin:4px 0 7px;font:400 clamp(30px,4vw,42px)/1.02 var(--fd);color:var(--ink)}
+.mine-lead{max-width:52ch}
+.mine-head-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mine-row{grid-template-columns:minmax(145px,180px) minmax(0,1fr) auto;gap:18px 22px;padding:20px 22px;border-radius:var(--r-md)}
+.mine-when{display:grid;gap:6px}
+.mine-when .st-date{font:400 23px/1.05 var(--fd);color:var(--ink)}
+.mine-when .st-time{font-size:13px;font-weight:600;color:var(--mute)}
+.mine-meta{gap:6px}
+.mine-title{font-size:21px}
+.mine-row .act{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.mine-row .act .btn{min-height:38px}
+.mine-row .tag{padding:6px 11px;border-radius:var(--r-pill);font-size:11px;letter-spacing:.035em}
+.mine-list>.msg{padding:28px;border:1px dashed var(--line-hi);border-radius:var(--r-md);background:var(--card);text-align:center;line-height:1.6}
+.cr-section{margin-top:30px;padding-top:26px}
+.cr-sec-head{padding:0 0 14px;border-bottom:1px solid var(--line)}
+.cr-sec-head h3{font:400 clamp(25px,3vw,32px)/1.08 var(--fd)}
+.cr-card{padding:clamp(17px,2.4vw,24px);gap:17px}
+.cr-card.is-pending{box-shadow:0 10px 28px rgba(169,138,77,.08)}
+.cr-compare{gap:10px}
+.cr-col{padding:16px;border-radius:12px}
+.cr-foot{gap:14px}
+.cr-foot-act .btn{min-height:42px}
+:root[data-theme="dark"] .mine-head{background:linear-gradient(120deg,#242321,#171614);border-color:#514735}
+:root[data-theme="dark"] .mine-heading-copy h2,:root[data-theme="dark"] .mine-when .st-date{color:#F7F3E9}
+:root[data-theme="dark"] .mine-list>.msg{background:#171614;border-color:#514735}
+:root[data-theme="dark"] .cr-sec-head{border-color:#514735}
+.booking-form-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.booking-form-top h3{margin:3px 0 6px;font:400 clamp(25px,3vw,32px)/1.05 var(--fd);color:var(--ink)}
+.booking-form-top p:last-child{max-width:48ch;margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+.booking-client-chip{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);color:var(--mute);font-size:12px}
+.booking-client-chip b{color:var(--ink)}
+.booking-section-heading{display:flex;align-items:center;gap:12px;margin:22px 0 12px;padding-top:4px}
+.booking-section-heading>span{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid rgba(169,138,77,.52);border-radius:50%;color:var(--acc);font:400 16px/1 var(--fd)}
+.booking-section-heading>div{display:grid;gap:3px}
+.booking-section-heading b{font:400 20px/1.1 var(--fd);color:var(--ink)}
+.booking-section-heading small{font-size:12px;line-height:1.4;color:var(--mute)}
+#bookForm{gap:14px}
+#bookForm>.two{gap:14px 16px}
+#bookForm>label,#bookForm>.two label{gap:7px}
+#bookForm input:not([type=file]),#bookForm select,#bookForm textarea{border-radius:10px;min-height:46px}
+#bookForm textarea{min-height:104px;resize:vertical}
+#bookForm .b-upload-field{margin-top:2px;padding:17px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}
+#bookForm .b-upload-desc{max-width:58ch;line-height:1.55}
+#bookForm .b-upload-drop{min-height:164px;border-radius:12px;background:var(--card);transition:border-color .2s ease,background .2s ease,transform .2s ease}
+#bookForm .b-upload-drop:hover{transform:translateY(-1px)}
+#bookForm .b-upload-cta{font-size:14px}
+#bookForm #bGo{width:100%;min-height:50px;margin-top:4px}
+:root[data-theme="dark"] .booking-form-top{border-color:#514735}
+:root[data-theme="dark"] .booking-form-top h3,:root[data-theme="dark"] .booking-section-heading b,:root[data-theme="dark"] .booking-client-chip b{color:#F7F3E9}
+:root[data-theme="dark"] .booking-client-chip{background:#171614;border-color:#514735}
+:root[data-theme="dark"] #bookForm .b-upload-field{background:#171614;border-color:#514735}
+:root[data-theme="dark"] #bookForm .b-upload-drop{background:#242321;border-color:#6c5b3c}
+@media(max-width:680px){
+ .mine-head{align-items:flex-start;flex-direction:column}
+ .mine-head-actions{width:100%}
+ .mine-head-actions .btn{flex:1 1 auto;justify-content:center}
+ .mine-row{grid-template-columns:1fr;gap:12px}
+ .mine-when{padding:0 0 10px;border-right:0;border-bottom:1px solid var(--line)}
+ .mine-row .act{justify-content:flex-start}
+ .cr-compare{grid-template-columns:1fr}
+ .cr-foot{align-items:flex-start;flex-direction:column}
+ .cr-foot-act{width:100%;margin-left:0}
+ .cr-foot-act .btn{flex:1 1 auto}
+}
+@media(max-width:480px){
+ #bookForm>.two{grid-template-columns:1fr}
+ .booking-form-top{align-items:flex-start;flex-direction:column}
+ .booking-client-chip{max-width:100%;overflow-wrap:anywhere}
+ #bookForm .b-upload-field{padding:13px}
+}
+
 </style>
 </head>
 <body>
@@ -1731,17 +1806,21 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 <div class="book-main">
 <div id="bookGate"></div>
 <form id="bookForm" class="hide">
-<p style="margin:0;color:var(--mute)">Booking as <b id="hiName"></b> · <a href="#account" style="color:var(--acc)">My account</a></p>
+<div class="booking-form-top"><div><p class="prof-kicker">YOUR SESSION REQUEST</p><h3>Let's bring your idea to life.</h3><p>Share a few details so the studio can review your design and find the right appointment.</p></div><span class="booking-client-chip">Booking as <b id="hiName"></b></span></div>
+<div class="booking-section-heading"><span>01</span><div><b>Your tattoo</b><small>Choose the style and approximate size of your design.</small></div></div>
 <div class="two">
 <label>Tattoo type<span class="reg-req" aria-hidden="true">*</span><select id="bType" required><option value="">Choose…</option><option>Fine line</option><option>Blackwork</option><option>Realism</option><option>Traditional</option><option>Lettering</option><option>Cover-up</option><option>Minimalist</option><option>Japanese</option><option>Tribal</option><option>Watercolour</option><option>Custom / not sure</option></select></label>
 <label>Size<span class="reg-req" aria-hidden="true">*</span><select id="bSize" required><option value="">Choose…</option><option>Small (up to 5 cm)</option><option>Medium (5–12 cm)</option><option>Large (12–25 cm)</option><option>Extra large (sleeve / back)</option></select></label>
 </div>
+<div class="booking-section-heading"><span>02</span><div><b>Placement & location</b><small>Tell us where you would like your tattoo and where you are based.</small></div></div>
 <div class="two">
 <label>Body placement<span class="reg-req" aria-hidden="true">*</span><input id="bPlace" required maxlength="60" placeholder="e.g. left forearm"></label>
 <label>Your location (town / area)<span class="reg-req" aria-hidden="true">*</span><input id="bTown" required maxlength="60"></label>
 </div>
+<div class="booking-section-heading"><span>03</span><div><b>Choose an appointment</b><small>Select your preferred date and an available time slot.</small></div></div>
 <label>Preferred date<span class="reg-req" aria-hidden="true">*</span><input id="bDate" type="date" required></label>
 <div><div style="font-size:13px;color:var(--mute);margin-bottom:6px">Time slot<span class="reg-req" aria-hidden="true">*</span></div><div class="slots" id="slots"><span class="msg">Pick a date first.</span></div></div>
+<div class="booking-section-heading"><span>04</span><div><b>Additional details</b><small>Add any helpful notes, references or allergies the studio should know about.</small></div></div>
 <label>Ideas, references, allergies (optional)<textarea id="bNotes" rows="3" maxlength="500"></textarea></label>
 <div class="b-upload-field" id="bDesignField">
   <div class="b-upload-head">
@@ -1778,7 +1857,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 <div class="card" style="margin-bottom:14px"><h3>What we collect</h3><ul><li><b>Account:</b> your full name, phone number, country, city/town, area/neighbourhood, verified email address, 18+ confirmation, tattoo history (whether you have had a tattoo, types, and count), and preferred styles and placements. Passwords are handled securely by our sign-in provider and we never see them.</li><li><b>Bookings:</b> tattoo type, size, body placement, your town, date, time and any notes you write. Please share health details such as allergies only as far as needed for your safety.</li><li><b>Reviews:</b> your first name and last initial, rating, text and date.</li><li><b>Your cookie choice,</b> saved in your browser.</li></ul></div>
 <div class="card" style="margin-bottom:14px"><h3>Why we use it</h3><p>To manage and confirm appointments, contact you about them and arrange your deposit, prepare safely for your session, and show your review if you post one.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>Who can see it</h3><p>Only the studio owner sees your name, phone number, email and booking details. Other clients cannot see your bookings. Reviews are visible to everyone. We do not sell your data or use it for advertising. The site is hosted on GitHub Pages and its data is stored with Supabase.</p></div>
-<div class="card" style="margin-bottom:14px"><h3>Cookies and similar technologies</h3><p>We use no advertising or analytics cookies. Essential browser storage remembers your cookie choice, and keeps you signed in. With “Accept all”, your browser loads our studio web fonts (Playfair Display and Plus Jakarta Sans) from Google Fonts. With “Essential only”, external font loading is disabled and your device’s standard fonts are used instead. You can change your choice any time with “Cookie settings” in the footer.</p></div>
+<div class="card" style="margin-bottom:14px"><h3>Cookies and similar technologies</h3><p>We use no advertising or analytics cookies. Essential browser storage remembers your cookie choice, and keeps you signed in. With “Accept all”, your browser loads our studio web fonts (Bebas Neue and DM Sans) from Google Fonts. With “Essential only”, external font loading is disabled and your device’s standard fonts are used instead. You can change your choice any time with “Cookie settings” in the footer.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>How long we keep it</h3><p>While your account is active and as needed to run appointments and meet legal obligations. You can delete your data yourself at any time.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>Your rights</h3><p>You can access, correct or delete your information. Edit your details or use “Delete my account &amp; data” on your account page, which also cancels upcoming bookings and removes your review and your sign-in. You may also object to how we use your data or complain to your local data protection authority.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>Age</h3><p>Our services are for people aged 18 and over.</p></div>
@@ -1792,7 +1871,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 <div role="main" class="view hide" data-v="account"><div class="wrap"><section style="border:0"><div id="accountView"></div></section></div></div>
 
 <!-- CLIENT BOOKINGS -->
-<div role="main" class="view hide" data-v="mine"><div class="wrap"><section style="border:0"><div class="mine-head"><div><p class="prof-kicker">Client portal</p><h2>My bookings</h2><p class="mine-lead">The studio will contact you to arrange your deposit (at least 60% of the design price) before confirming a booking.</p></div><div class="sub-nav" style="margin:0"><a class="btn ghost sm" href="#home">Home</a><a class="btn ghost sm" href="#account">Client portal</a><a class="btn sm" href="#book">Book a session</a></div></div><div id="mineActionMsg" class="mine-banner" role="status" aria-live="polite"></div><div id="mineGate"></div><div id="mineList" class="mine-list"></div><div id="mineChangesSec" class="cr-section hide"><div class="cr-sec-head"><div><p class="prof-kicker">Studio proposals</p><h3>Booking Change Requests</h3><p class="mine-lead">Review any schedule or session updates proposed by the studio. Your confirmed booking keeps its original details until you accept a request.</p></div></div><div id="mineChangesList" class="cr-list"></div></div></section></div></div>
+<div role="main" class="view hide" data-v="mine"><div class="wrap"><section style="border:0"><div class="mine-head"><div class="mine-heading-copy"><p class="prof-kicker">YOUR APPOINTMENTS</p><h2>My bookings</h2><p class="mine-lead">Follow your session requests, review studio updates and keep your appointment details close.</p></div><div class="mine-head-actions"><a class="btn ghost sm" href="#account">Client portal</a><a class="btn sm" href="#book">Book a session</a></div></div><div id="mineActionMsg" class="mine-banner" role="status" aria-live="polite"></div><div id="mineGate"></div><div id="mineList" class="mine-list"></div><div id="mineChangesSec" class="cr-section hide"><div class="cr-sec-head"><div><p class="prof-kicker">Studio proposals</p><h3>Booking Change Requests</h3><p class="mine-lead">Review any schedule or session updates proposed by the studio. Your confirmed booking keeps its original details until you accept a request.</p></div></div><div id="mineChangesList" class="cr-list"></div></div></section></div></div>
 
 <!-- STUDIO CONSOLE WAIT SCREEN (shown while verifying session & admin access) -->
 <div role="main" class="view hide" data-v="studio-wait" id="studioWait" aria-busy="true" aria-label="Loading studio console">
