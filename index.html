@@ -2334,6 +2334,7 @@ function clearAuthState(nextNotice,pendingEmail){
   if(nextNotice)notice=nextNotice;
   if(pendingEmail!==undefined)unverifiedEmail=pendingEmail;
 }
+const localDateKey=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day};
 const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short",year:"numeric"});
 const msg=(id,t,err)=>{const e=$(id);if(e){e.textContent=t;e.className="msg"+(err?" err":"")}};
 const setBtnLoader=(b,kind,label)=>{
@@ -2489,7 +2490,7 @@ function refresh(){
   if($("#drawerStudio"))$("#drawerStudio").classList.toggle("hide",!(staff&&isEmailVerified(user)));
   $("#bookForm").classList.toggle("hide",!verifiedClient);
   $("#bookGate").innerHTML=verifiedClient||state==="loading"?"":gate("You need a verified client account to request a session. It takes under a minute.");
-  if(verifiedClient){$("#hiName").textContent=profile.full_name;const t=new Date();t.setDate(t.getDate()+1);$("#bDate").min=t.toISOString().slice(0,10)}
+  if(verifiedClient){$("#hiName").textContent=profile.full_name;const t=new Date();t.setDate(t.getDate()+1);$("#bDate").min=localDateKey(t)}
   if(staff&&isEmailVerified(user)&&!studioBuilt){studioBuilt=true;buildStudio()}
   if(sb&&!revLoaded){revLoaded=true;loadReviews()}
   if(sb&&!pubLoaded){pubLoaded=true;loadGallery();loadSettings()}
@@ -4209,7 +4210,7 @@ $("#bookForm").onsubmit=async e=>{
   if(!bSize||bSize.length>60)return msg("#bMsg","Please choose a tattoo size.",1);
   if(!bPlace||bPlace.length>60)return msg("#bMsg","Please enter the body placement (1–60 characters).",1);
   if(!bTown||bTown.length>60)return msg("#bMsg","Please enter your town or area (1–60 characters).",1);
-  const todayStr=new Date().toISOString().slice(0,10);
+  const todayStr=localDateKey(new Date());
   if(!d||d<=todayStr)return msg("#bMsg","Please choose a future date (starting tomorrow).",1);
   if(!chosen||!TIMES.includes(chosen))return msg("#bMsg","Please choose a time slot.",1);
   if(bNotes.length>500)return msg("#bMsg","Notes must be 500 characters or fewer.",1);
