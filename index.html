@@ -1537,6 +1537,57 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
  #bookForm .b-upload-field{padding:13px}
 }
 
+
+/* ---- Client authentication and profile forms: responsive polish ---- */
+.auth-shell{gap:clamp(16px,2.4vw,26px)}
+.auth-panel{min-width:0}
+.auth-single.is-wide{max-width:780px}
+.auth-single.is-wide .auth-panel{padding:clamp(20px,3.2vw,34px)}
+.auth-single.is-wide .auth-form{gap:16px}
+.auth-single.is-wide .auth-form>label,.auth-single.is-wide .auth-form>.two label,.auth-single.is-wide .auth-form>.reg-three label{gap:7px}
+.auth-single.is-wide .auth-form input:not([type=checkbox]):not([type=radio]),.auth-single.is-wide .auth-form select{min-height:46px;border-radius:10px}
+.auth-single.is-wide .reg-sec{gap:13px;padding-top:20px}
+.auth-single.is-wide .reg-sec-title{font-size:23px}
+.auth-single.is-wide .reg-sec-sub{font-size:13px}
+.auth-single.is-wide .reg-choice{min-height:46px;padding:10px 12px}
+.auth-single.is-wide .auth-submit{min-height:50px}
+.reg-verified-box{border-radius:12px;padding:14px 16px}
+.reg-steps{row-gap:9px}
+.auth-form input:focus-visible,.auth-form select:focus-visible,.auth-form textarea:focus-visible,#bookForm input:focus-visible,#bookForm select:focus-visible,#bookForm textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.portal-actions .btn:focus-visible,.portal-welcome-actions .btn:focus-visible,.mine-head-actions .btn:focus-visible,.mine-row .btn:focus-visible,.cr-foot-act .btn:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#bookForm input:not([type=file]),#bookForm select,#bookForm textarea{font-size:16px}
+@media(max-width:760px){
+ .auth-shell{grid-template-columns:minmax(0,1fr);max-width:580px}
+ .auth-aside{min-height:300px}
+ .auth-stage{min-height:145px}
+ .auth-canvas,.auth-logo-video{max-height:160px;width:auto;max-width:100%}
+ .auth-single.is-wide{max-width:100%}
+ .auth-single.is-wide .reg-three{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .auth-aside{min-height:245px;padding:19px}
+ .auth-stage{min-height:105px}
+ .auth-canvas,.auth-logo-video{max-height:118px}
+ .auth-aside h3{font-size:22px}
+ .auth-points{gap:6px}
+ .auth-pt{font-size:12px}
+ .auth-panel{padding:22px 18px}
+ .auth-single.is-wide .auth-panel{padding:22px 17px}
+ .auth-single.is-wide .reg-three{grid-template-columns:1fr}
+ .auth-single.is-wide .auth-foot{align-items:flex-start}
+ .auth-single.is-wide .auth-foot-right{width:100%;justify-content:space-between}
+ .reg-choice-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
+ .reg-choice{min-height:44px}
+}
+@media(max-width:360px){
+ .auth-tabs button{padding:8px 10px;font-size:12px}
+ .reg-choice-grid{grid-template-columns:1fr}
+ .auth-foot{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+ .auth-shell,.auth-panel,.auth-aside,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4{animation:none!important}
+}
+
 </style>
 </head>
 <body>
