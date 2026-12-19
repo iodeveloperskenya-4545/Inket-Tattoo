@@ -3,20 +3,40 @@
 <head>
 <meta charset="utf-8">
 <title>Inket Tattoo Studio | Custom Tattoos &amp; Appointments</title>
-<meta name="description" content="Discover custom tattoo art at Inket Tattoo Studio. Explore tattoo styles, view our work and request a personal appointment.">
+<meta name="description" content="Custom tattoos in Brooklyn, New York. Explore tattoo styles, view our work and request a personal appointment at Inket Tattoo Studio.">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://inkettattoo.online/">
 <meta name="theme-color" content="#F2EBDD">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Inket Tattoo Studio | Custom Tattoos &amp; Appointments">
-<meta property="og:description" content="Discover custom tattoo art at Inket Tattoo Studio. Explore tattoo styles, view our work and request a personal appointment.">
+<meta property="og:description" content="Custom tattoos in Brooklyn, New York. Explore tattoo styles, view our work and request a personal appointment at Inket Tattoo Studio.">
 <meta property="og:url" content="https://inkettattoo.online/">
 <meta property="og:image" content="/assets/aistudio/INKET_85ac222f.png">
 <meta property="og:image:alt" content="Inket Tattoo Studio logo">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Inket Tattoo Studio | Custom Tattoos &amp; Appointments">
-<meta name="twitter:description" content="Discover custom tattoo art at Inket Tattoo Studio. Explore tattoo styles, view our work and request a personal appointment.">
+<meta name="twitter:description" content="Custom tattoos in Brooklyn, New York. Explore tattoo styles, view our work and request a personal appointment at Inket Tattoo Studio.">
 <meta name="twitter:image" content="/assets/aistudio/INKET_85ac222f.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TattooParlor",
+  "name": "Inket Tattoo Studio",
+  "url": "https://inkettattoo.online/",
+  "description": "Custom tattoos in Brooklyn, New York. Explore tattoo styles, view our work and request a personal appointment at Inket Tattoo Studio.",
+  "image": "https://inkettattoo.online/assets/aistudio/INKET_85ac222f.png",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Brooklyn",
+    "addressRegion": "NY",
+    "addressCountry": "US"
+  },
+  "areaServed": {
+    "@type": "City",
+    "name": "Brooklyn, New York, USA"
+  }
+}
+</script>
 <link rel="icon" type="image/png" href="/assets/aistudio/INKET_85ac222f.png">
 <link rel="apple-touch-icon" href="/assets/aistudio/INKET_85ac222f.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2182,7 +2202,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 </div>
 </section>
 <section id="visit" class="hide">
-<div class="sec-head"><h2>Visit &amp; hours</h2><p class="sec-sub">Private studio appointments and verified details.</p></div>
+<div class="sec-head"><h2>Visit &amp; hours</h2><p class="sec-sub">Private studio appointments in Brooklyn, New York.</p></div>
 <div class="visit-stack">
   <div class="visit-details" id="visitDetails">
     <div class="visit-item hide" id="vAddrCard">
@@ -3080,7 +3100,7 @@ function route(){
   }
   const view=styleSlug?"style":(h==="profile"?"account":(["account","mine","studio","privacy","terms"].includes(h)?h:"home"));
   const pageMeta={
-    home:{title:"Inket Tattoo Studio | Custom Tattoos & Appointments",description:"Discover custom tattoo art at Inket Tattoo Studio. Explore tattoo styles, view our work and request a personal appointment."},
+    home:{title:"Inket Tattoo Studio | Custom Tattoos & Appointments",description:"Custom tattoos in Brooklyn, New York. Explore tattoo styles, view our work and request a personal appointment at Inket Tattoo Studio."},
     account:{title:"Client Account | Inket Tattoo Studio",description:"Access your Inket Tattoo Studio client account."},
     mine:{title:"My Bookings | Inket Tattoo Studio",description:"View your Inket Tattoo Studio appointment requests and booking updates."},
     studio:{title:"Studio Console | Inket Tattoo Studio",description:"Private studio management area."},
@@ -5571,7 +5591,7 @@ function applySettings(){
     const card=document.querySelector('.size-card[data-size="'+k+'"] .size-cost');
     if(card)card.textContent=getSizePrice(k,card.dataset.defaultPrice||DEFAULT_SIZE_PRICES[k]);
   });
-  const vAddr=sm.address||"",vHours=sm.hours||"",vPhone=sm.phone||"",vNote=sm.note||"";
+  const vAddr=sm.address||"Brooklyn, New York, USA",vHours=sm.hours||"",vPhone=sm.phone||"",vNote=sm.note||"";
   $("#vAddr").textContent=vAddr;if($("#vAddrCard"))$("#vAddrCard").classList.toggle("hide",!vAddr);
   $("#vHours").textContent=vHours;if($("#vHoursCard"))$("#vHoursCard").classList.toggle("hide",!vHours);
   $("#vPhone").textContent=vPhone;if($("#vPhone").tagName==="A")$("#vPhone").href=vPhone?"tel:"+vPhone.replace(/\s+/g,""):"#book";if($("#vPhoneCard"))$("#vPhoneCard").classList.toggle("hide",!vPhone);
