@@ -59,6 +59,7 @@ for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
 for (const file of [
   'public/robots.txt',
   'public/sitemap.xml',
+  'vercel.json',
   'public/errors/403.html',
   'public/errors/404.html',
   'public/errors/500.html'
@@ -70,6 +71,14 @@ const robots = fs.readFileSync(path.join(root, 'public/robots.txt'), 'utf8');
 if (!robots.includes('https://inkettattoo.online/sitemap.xml')) fail('robots.txt does not declare the production sitemap URL.');
 const sitemap = fs.readFileSync(path.join(root, 'public/sitemap.xml'), 'utf8');
 if (!sitemap.includes('<loc>https://inkettattoo.online/</loc>')) fail('sitemap.xml does not include the canonical homepage.');
+const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+const configuredHeaders = (vercelConfig.headers || []).flatMap(rule => rule.headers || []);
+for (const key of ['Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy']) {
+  if (!configuredHeaders.some(header => header.key === key)) fail('Missing Vercel response header: ' + key);
+}
+if (!(vercelConfig.headers || []).some(rule => rule.source === '/assets/(.*)' && (rule.headers || []).some(header => header.key === 'Cache-Control' && /immutable/.test(header.value)))) {
+  fail('Long-lived immutable caching is not configured for static assets.');
+}
 const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 for (const header of ['Strict-Transport-Security', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy']) {
   if (!server.includes(header)) fail(`Missing security header: ${header}`);
