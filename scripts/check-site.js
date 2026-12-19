@@ -98,7 +98,7 @@ const contrastChecks = [
 ];
 for (const [label, foreground, background] of contrastChecks) {
   const ratio = contrastRatio(foreground, background);
-  if (ratio < 4.5) fail(\`Contrast below WCAG AA for \${label}: \${ratio.toFixed(2)}:1\`);
+  if (ratio < 4.5) fail('Contrast below WCAG AA for ' + label + ': ' + ratio.toFixed(2) + ':1');
 }
 if (!html.includes('--acc-text:#785A24') || !html.includes('--acc-text:#D9C79E')) {
   fail('Accessible accent text tokens are missing from one or both themes.');
