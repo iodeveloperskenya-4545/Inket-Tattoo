@@ -5476,7 +5476,7 @@ else if(CONTACT.phone){if($("#pc"))$("#pc").textContent=CONTACT.phone}
 if(CONTACT.phone&&$("#fPhone")&&$("#fPhoneRow")){$("#fPhone").textContent=CONTACT.phone;$("#fPhone").href="tel:"+CONTACT.phone.replace(/\s+/g,"");$("#fPhoneRow").classList.remove("hide")}
 $(".skip").onclick=e=>{e.preventDefault();const m=document.querySelector(".view:not(.hide)");m.setAttribute("tabindex","-1");m.focus();m.scrollIntoView()}})();
 /* ---- Cookie consent ---- */
-const CK="inket-consent";
+const CK="inket-consent-v2";
 const GA4_ID="G-QN033MB1T6";
 let gaReady=false;
 function getC(){try{return localStorage.getItem(CK)}catch(e){return null}}
