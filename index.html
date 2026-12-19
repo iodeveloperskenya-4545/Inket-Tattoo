@@ -1673,6 +1673,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
           <li><a class="opt" href="#sizes">Sizes</a></li>
           <li><a class="opt" href="#reviews">Reviews</a></li>
           <li><a href="#book">Book</a></li>
+          <li id="navDashboardWrap" class="hide"><a id="navDashboard" class="hide" href="#account">Dashboard</a></li>
           <li id="navMineWrap" class="hide"><a id="navMine" class="hide" href="#mine">My bookings</a></li>
         </ul>
         <ul class="list list--active" id="overlay" aria-hidden="true"></ul>
@@ -1704,6 +1705,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
     <a href="#styles"><span>Styles</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a href="#sizes"><span>Sizes</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a href="#reviews"><span>Reviews</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
+    <a id="drawerDashboard" class="hide" href="#account"><span>Dashboard</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerMine" class="hide" href="#mine"><span>My bookings</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerStudio" class="hide" href="#studio"><span>Studio admin</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
   </nav>
@@ -2306,9 +2308,12 @@ function refresh(){
   const a=$("#acctBtn");
   if(verifiedClient){a.textContent=profile.full_name.split(" ")[0];a.className="pill in"}
   else{a.textContent=state==="loading"?"…":state==="guest"?"Sign in":"Finish profile";a.className="pill"}
+  $("#navDashboard").classList.toggle("hide",!verifiedClient);
+  if($("#navDashboardWrap"))$("#navDashboardWrap").classList.toggle("hide",!verifiedClient);
   $("#navMine").classList.toggle("hide",!verifiedClient);
   if($("#navMineWrap"))$("#navMineWrap").classList.toggle("hide",!verifiedClient);
   if(window.rebuildNavGoo)window.rebuildNavGoo();
+  if($("#drawerDashboard"))$("#drawerDashboard").classList.toggle("hide",!verifiedClient);
   if($("#drawerMine"))$("#drawerMine").classList.toggle("hide",!verifiedClient);
   if($("#drawerStudio"))$("#drawerStudio").classList.toggle("hide",!(staff&&isEmailVerified(user)));
   $("#bookForm").classList.toggle("hide",!verifiedClient);
