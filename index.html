@@ -4750,9 +4750,20 @@ function buildStudio(){
   $("#kpiTotalCard").onclick=()=>{tab="all";switchStTab("bookings");drawStudio()};
   $("#kpiPhotosCard").onclick=()=>switchStTab("gallery");
   $("#stRefresh").onclick=async()=>{
-    const b=$("#stRefresh");b.disabled=true;
-    await Promise.all([loadStudio(),loadStudioClients(),loadGallery(),loadSettings()]);
-    b.disabled=false;
+    const b=$("#stRefresh");
+    if(!b||b.disabled)return;
+    const idleHtml=b.innerHTML;
+    const label=b.querySelector("span");
+    b.disabled=true;
+    b.setAttribute("aria-busy","true");
+    if(label)label.textContent="Refreshing…";
+    try{
+      await Promise.allSettled([loadStudio(),loadStudioClients(),loadGallery(),loadSettings()]);
+    }finally{
+      b.innerHTML=idleHtml;
+      b.disabled=false;
+      b.removeAttribute("aria-busy");
+    }
   };
   $("#stSearch").oninput=e=>{stQuery=e.target.value.trim().toLowerCase();drawStudioList()};
   $("#stSort").onchange=e=>{stSort=e.target.value;drawStudioList()};
