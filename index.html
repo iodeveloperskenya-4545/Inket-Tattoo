@@ -3081,14 +3081,16 @@ function route(){
   const view=styleSlug?"style":(h==="profile"?"account":(["account","mine","studio","privacy","terms"].includes(h)?h:"home"));
   const pageMeta={
     home:{title:"Inket Tattoo Studio | Custom Tattoos & Appointments",description:"Discover custom tattoo art at Inket Tattoo Studio. Explore tattoo styles, view our work and request a personal appointment."},
-    style:{title:STYLES_DATA[styleSlug].title+" Tattoos | Inket Tattoo Studio",description:"Explore "+STYLES_DATA[styleSlug].title+" tattoo inspiration and request a custom appointment with Inket Tattoo Studio."},
     account:{title:"Client Account | Inket Tattoo Studio",description:"Access your Inket Tattoo Studio client account."},
     mine:{title:"My Bookings | Inket Tattoo Studio",description:"View your Inket Tattoo Studio appointment requests and booking updates."},
     studio:{title:"Studio Console | Inket Tattoo Studio",description:"Private studio management area."},
     privacy:{title:"Privacy Policy | Inket Tattoo Studio",description:"Read how Inket Tattoo Studio collects, uses and protects personal information."},
     terms:{title:"Terms & Conditions | Inket Tattoo Studio",description:"Read the terms for using the Inket Tattoo Studio website and booking service."}
   };
-  const meta=pageMeta[view]||pageMeta.home;
+  const meta=view==="style"?{
+    title:STYLES_DATA[styleSlug].title+" Tattoos | Inket Tattoo Studio",
+    description:"Explore "+STYLES_DATA[styleSlug].title+" tattoo inspiration and request a custom appointment with Inket Tattoo Studio."
+  }:(pageMeta[view]||pageMeta.home);
   document.title=meta.title;
   const descriptionTag=document.querySelector('meta[name="description"]');
   if(descriptionTag)descriptionTag.setAttribute("content",meta.description);
