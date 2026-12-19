@@ -5683,7 +5683,7 @@ function buildSiteAdmin(){
   };
   const contactFields=FIELDS.filter(([k])=>contactKeys.has(k)).map(fieldHtml).join("");
   const priceFields=FIELDS.filter(([k])=>!contactKeys.has(k)).map(fieldHtml).join("");
-  $("#stSite").innerHTML='<div class="st-panel"><h2>Site details</h2><p class="st-panel-sub">Fill in the information you want visitors to see. Leave a box empty to keep the original site default wherever one exists.</p>'
+  $("#stSite").innerHTML='<div class="st-panel"><h2>Site details</h2><p class="st-panel-sub">Enter the details you want to change. Blank fields are left unchanged. After a successful save, the fields clear while the saved details remain visible on the public site.</p>'
     +'<form id="siteForm" class="st-site-form">'
     +'<div class="st-fieldset"><div class="st-fieldset-head"><h3>Contact &amp; studio hours</h3><p>Shown in the Visit &amp; hours section and booking contact links.</p></div><div class="st-fields">'+contactFields+'</div></div>'
     +'<div class="st-fieldset"><div class="st-fieldset-head"><h3>Tattoo pricing</h3><p>Prices shown on public size cards, style guides and session briefs.</p></div><div class="st-fields">'+priceFields+'</div></div>'
@@ -5701,15 +5701,16 @@ function buildSiteAdmin(){
     if(siteValues.phone&&!phonePattern.test(siteValues.phone))return msg("#sMsg","Please enter a valid studio phone number.",1);
     const whatsappDigits=String(siteValues.whatsapp||"").replace(/\D/g,"");
     if(siteValues.whatsapp&&(whatsappDigits.length<8||whatsappDigits.length>15))return msg("#sMsg","WhatsApp must include a country code and contain 8–15 digits.",1);
-    const rows=[],empty=[];
-    document.querySelectorAll("#siteForm input").forEach(i=>{const v=i.value.trim();(v?rows:empty).push(v?{key:i.dataset.k,value:v}:i.dataset.k)});
+    const rows=[];
+    document.querySelectorAll("#siteForm input").forEach(i=>{const v=i.value.trim();if(v)rows.push({key:i.dataset.k,value:v})});
     const saveBtn=$("#siteForm button[type=submit]");saveBtn.disabled=true;
     try{
-      if(rows.length){const r=await sb.from("site_settings").upsert(rows,{onConflict:"key"});if(r.error)throw r.error}
-      if(empty.length){const r=await sb.from("site_settings").delete().in("key",empty);if(r.error)throw r.error}
+      if(!rows.length)return msg("#sMsg","Enter at least one detail to save.",1);
+      const r=await sb.from("site_settings").upsert(rows,{onConflict:"key"});if(r.error)throw r.error;
       const refreshed=await loadSettings();
       if(!refreshed)throw new Error("Your changes were saved, but the latest settings could not be reloaded. Refresh the page and check the public site.");
-      msg("#sMsg","Saved successfully. Refresh the public site to see the updated details.");
+      document.querySelectorAll("#siteForm input").forEach(i=>{i.value="";i.dispatchEvent(new Event("change",{bubbles:true}))});
+      msg("#sMsg","Saved successfully. The fields have been cleared; your updated details are now live on the public site.");
     }catch(err){
       console.error("Site details save failed:",err);
       msg("#sMsg","Save failed: "+(err.message||err.code||"Unknown database error"),1);
