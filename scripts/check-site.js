@@ -42,7 +42,7 @@ for (const match of html.matchAll(/\bsrcset=["']([^"']+)["']/g)) {
 }
 
 let inlineScriptCount = 0;
-for (const match of html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)) {
+for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
   const attrs = match[1];
   const source = match[2];
   if (/\bsrc\s*=/.test(attrs)) continue;
