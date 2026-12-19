@@ -1400,6 +1400,253 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---- Client portal refresh: editorial dashboard, frontend only ---- */
+.portal-shell{max-width:1120px;gap:clamp(20px,2.8vw,30px)}
+.portal-head{align-items:center;padding:clamp(8px,1.4vw,14px) 0 clamp(20px,2.8vw,28px)}
+.portal-id{gap:16px}
+.portal-id .auth-crest{width:58px;height:58px}
+.portal-id .auth-crest .mk{width:44px;height:44px}
+.portal-name{font-size:clamp(30px,4vw,46px);letter-spacing:.005em}
+.portal-actions{gap:8px}
+.portal-welcome{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,42px);overflow:hidden;border:1px solid rgba(169,138,77,.42);border-radius:var(--r-md);background:linear-gradient(118deg,#242321 0%,#171614 62%,#30291f 100%);color:#F7F3E9;box-shadow:0 16px 36px rgba(36,35,33,.12)}
+.portal-welcome::after{content:"";position:absolute;right:-54px;top:-104px;width:300px;height:300px;border:1px solid rgba(217,199,158,.16);border-radius:50%;box-shadow:0 0 0 22px rgba(217,199,158,.035),0 0 0 48px rgba(217,199,158,.025);pointer-events:none}
+.portal-welcome-copy{position:relative;z-index:1;max-width:620px}
+.portal-welcome-kicker{margin:0 0 12px;color:#D9C79E;font-size:10px;font-weight:700;letter-spacing:.19em}
+.portal-welcome h2{margin:0;color:#F7F3E9;font:400 clamp(30px,4vw,46px)/1.04 var(--fd);letter-spacing:.01em}
+.portal-welcome-copy>p:last-child{max-width:48ch;margin:12px 0 0;color:rgba(247,243,233,.76);font-size:14px;line-height:1.6}
+.portal-welcome-actions{position:relative;z-index:1;display:flex;align-items:center;gap:9px;flex-wrap:wrap;flex:none}
+.portal-welcome .btn{background:#D9C79E;border-color:#D9C79E;color:#171614}
+.portal-welcome .btn.ghost{background:transparent;border-color:rgba(247,243,233,.38);color:#F7F3E9}
+.portal-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.portal-overview-item{min-width:0;display:grid;gap:6px;padding:17px 19px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);box-shadow:var(--shadow-card)}
+.portal-overview-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--mute)}
+.portal-overview-item strong{font:400 clamp(18px,2vw,22px)/1.15 var(--fd);color:var(--ink);overflow-wrap:anywhere}
+.portal-overview-note{font-size:12px;line-height:1.4;color:var(--mute)}
+.portal-grid{grid-template-columns:minmax(0,1.42fr) minmax(270px,.78fr);gap:clamp(16px,2.4vw,26px)}
+.portal-folio,.portal-card{padding:clamp(19px,2.8vw,28px);border-radius:var(--r-md)}
+.portal-profile-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.portal-profile-heading .prof-kicker{margin-bottom:5px}
+.portal-profile-heading h3{margin:0;font:400 25px/1.08 var(--fd);color:var(--ink)}
+.portal-profile-heading p:last-child{margin:5px 0 0;color:var(--mute);font-size:13px;line-height:1.45}
+.portal-edit-inline{flex:none}
+.portal-card{align-content:start;gap:22px}
+.portal-rail-sec{padding:2px 0 18px;border-bottom:1px solid var(--line)}
+.portal-rail-sec h3{font-size:23px}
+.portal-rail-copy{line-height:1.6}
+.portal-points{gap:11px}
+:root[data-theme="dark"] .portal-overview-item{background:#242321;border-color:#514735}
+:root[data-theme="dark"] .portal-overview-item strong,:root[data-theme="dark"] .portal-profile-heading h3{color:#F7F3E9}
+:root[data-theme="dark"] .portal-overview-label,:root[data-theme="dark"] .portal-overview-note,:root[data-theme="dark"] .portal-profile-heading p:last-child{color:#D9C79E}
+:root[data-theme="dark"] .portal-profile-heading{border-color:#514735}
+@media(max-width:760px){
+ .portal-welcome{align-items:flex-start;flex-direction:column;padding:25px 22px}
+ .portal-welcome-actions{width:100%}
+ .portal-welcome-actions .btn{flex:1 1 auto;justify-content:center}
+ .portal-overview{grid-template-columns:1fr 1fr}
+ .portal-overview-item:last-child{grid-column:1/-1}
+ .portal-grid{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ .portal-head{align-items:flex-start}
+ .portal-id{flex-basis:100%}
+ .portal-actions{width:100%}
+ .portal-actions .btn{flex:1 1 auto;justify-content:center}
+ .portal-overview{grid-template-columns:1fr}
+ .portal-overview-item:last-child{grid-column:auto}
+ .portal-profile-heading{align-items:flex-start;flex-direction:column}
+ .portal-edit-inline{width:100%}
+ .portal-welcome-actions{display:grid;grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .portal-welcome,.portal-overview-item{animation:none!important;transition:none!important}
+}
+
+
+/* ---- Client booking and appointment experience ---- */
+.mine-head{align-items:center;padding:clamp(22px,3.5vw,34px);margin:0 0 22px;border:1px solid var(--line);border-radius:var(--r-md);background:linear-gradient(120deg,var(--card),var(--bg-elev));box-shadow:var(--shadow-card)}
+.mine-heading-copy{min-width:0}
+.mine-heading-copy h2{margin:4px 0 7px;font:400 clamp(30px,4vw,42px)/1.02 var(--fd);color:var(--ink)}
+.mine-lead{max-width:52ch}
+.mine-head-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.mine-row{grid-template-columns:minmax(145px,180px) minmax(0,1fr) auto;gap:18px 22px;padding:20px 22px;border-radius:var(--r-md)}
+.mine-when{display:grid;gap:6px}
+.mine-when .st-date{font:400 23px/1.05 var(--fd);color:var(--ink)}
+.mine-when .st-time{font-size:13px;font-weight:600;color:var(--mute)}
+.mine-meta{gap:6px}
+.mine-title{font-size:21px}
+.mine-row .act{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.mine-row .act .btn{min-height:38px}
+.mine-row .tag{padding:6px 11px;border-radius:var(--r-pill);font-size:11px;letter-spacing:.035em}
+.mine-list>.msg{padding:28px;border:1px dashed var(--line-hi);border-radius:var(--r-md);background:var(--card);text-align:center;line-height:1.6}
+.cr-section{margin-top:30px;padding-top:26px}
+.cr-sec-head{padding:0 0 14px;border-bottom:1px solid var(--line)}
+.cr-sec-head h3{font:400 clamp(25px,3vw,32px)/1.08 var(--fd)}
+.cr-card{padding:clamp(17px,2.4vw,24px);gap:17px}
+.cr-card.is-pending{box-shadow:0 10px 28px rgba(169,138,77,.08)}
+.cr-compare{gap:10px}
+.cr-col{padding:16px;border-radius:12px}
+.cr-foot{gap:14px}
+.cr-foot-act .btn{min-height:42px}
+:root[data-theme="dark"] .mine-head{background:linear-gradient(120deg,#242321,#171614);border-color:#514735}
+:root[data-theme="dark"] .mine-heading-copy h2,:root[data-theme="dark"] .mine-when .st-date{color:#F7F3E9}
+:root[data-theme="dark"] .mine-list>.msg{background:#171614;border-color:#514735}
+:root[data-theme="dark"] .cr-sec-head{border-color:#514735}
+.booking-form-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.booking-form-top h3{margin:3px 0 6px;font:400 clamp(25px,3vw,32px)/1.05 var(--fd);color:var(--ink)}
+.booking-form-top p:last-child{max-width:48ch;margin:0;color:var(--mute);font-size:13px;line-height:1.5}
+.booking-client-chip{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:var(--bg);color:var(--mute);font-size:12px}
+.booking-client-chip b{color:var(--ink)}
+.booking-section-heading{display:flex;align-items:center;gap:12px;margin:22px 0 12px;padding-top:4px}
+.booking-section-heading>span{width:34px;height:34px;display:grid;place-items:center;flex:none;border:1px solid rgba(169,138,77,.52);border-radius:50%;color:var(--acc);font:400 16px/1 var(--fd)}
+.booking-section-heading>div{display:grid;gap:3px}
+.booking-section-heading b{font:400 20px/1.1 var(--fd);color:var(--ink)}
+.booking-section-heading small{font-size:12px;line-height:1.4;color:var(--mute)}
+#bookForm{gap:14px}
+#bookForm>.two{gap:14px 16px}
+#bookForm>label,#bookForm>.two label{gap:7px}
+#bookForm input:not([type=file]),#bookForm select,#bookForm textarea{border-radius:10px;min-height:46px}
+#bookForm textarea{min-height:104px;resize:vertical}
+#bookForm .b-upload-field{margin-top:2px;padding:17px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg)}
+#bookForm .b-upload-desc{max-width:58ch;line-height:1.55}
+#bookForm .b-upload-drop{min-height:164px;border-radius:12px;background:var(--card);transition:border-color .2s ease,background .2s ease,transform .2s ease}
+#bookForm .b-upload-drop:hover{transform:translateY(-1px)}
+#bookForm .b-upload-cta{font-size:14px}
+#bookForm #bGo{width:100%;min-height:50px;margin-top:4px}
+:root[data-theme="dark"] .booking-form-top{border-color:#514735}
+:root[data-theme="dark"] .booking-form-top h3,:root[data-theme="dark"] .booking-section-heading b,:root[data-theme="dark"] .booking-client-chip b{color:#F7F3E9}
+:root[data-theme="dark"] .booking-client-chip{background:#171614;border-color:#514735}
+:root[data-theme="dark"] #bookForm .b-upload-field{background:#171614;border-color:#514735}
+:root[data-theme="dark"] #bookForm .b-upload-drop{background:#242321;border-color:#6c5b3c}
+@media(max-width:680px){
+ .mine-head{align-items:flex-start;flex-direction:column}
+ .mine-head-actions{width:100%}
+ .mine-head-actions .btn{flex:1 1 auto;justify-content:center}
+ .mine-row{grid-template-columns:1fr;gap:12px}
+ .mine-when{padding:0 0 10px;border-right:0;border-bottom:1px solid var(--line)}
+ .mine-row .act{justify-content:flex-start}
+ .cr-compare{grid-template-columns:1fr}
+ .cr-foot{align-items:flex-start;flex-direction:column}
+ .cr-foot-act{width:100%;margin-left:0}
+ .cr-foot-act .btn{flex:1 1 auto}
+}
+@media(max-width:480px){
+ #bookForm>.two{grid-template-columns:1fr}
+ .booking-form-top{align-items:flex-start;flex-direction:column}
+ .booking-client-chip{max-width:100%;overflow-wrap:anywhere}
+ #bookForm .b-upload-field{padding:13px}
+}
+
+
+/* ---- Client authentication and profile forms: responsive polish ---- */
+.auth-shell{gap:clamp(16px,2.4vw,26px)}
+.auth-panel{min-width:0}
+.auth-single.is-wide{max-width:780px}
+.auth-single.is-wide .auth-panel{padding:clamp(20px,3.2vw,34px)}
+.auth-single.is-wide .auth-form{gap:16px}
+.auth-single.is-wide .auth-form>label,.auth-single.is-wide .auth-form>.two label,.auth-single.is-wide .auth-form>.reg-three label{gap:7px}
+.auth-single.is-wide .auth-form input:not([type=checkbox]):not([type=radio]),.auth-single.is-wide .auth-form select{min-height:46px;border-radius:10px}
+.auth-single.is-wide .reg-sec{gap:13px;padding-top:20px}
+.auth-single.is-wide .reg-sec-title{font-size:23px}
+.auth-single.is-wide .reg-sec-sub{font-size:13px}
+.auth-single.is-wide .reg-choice{min-height:46px;padding:10px 12px}
+.auth-single.is-wide .auth-submit{min-height:50px}
+.reg-verified-box{border-radius:12px;padding:14px 16px}
+.reg-steps{row-gap:9px}
+.auth-form input:focus-visible,.auth-form select:focus-visible,.auth-form textarea:focus-visible,#bookForm input:focus-visible,#bookForm select:focus-visible,#bookForm textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.portal-actions .btn:focus-visible,.portal-welcome-actions .btn:focus-visible,.mine-head-actions .btn:focus-visible,.mine-row .btn:focus-visible,.cr-foot-act .btn:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+#bookForm input:not([type=file]),#bookForm select,#bookForm textarea{font-size:16px}
+@media(max-width:760px){
+ .auth-shell{grid-template-columns:minmax(0,1fr);max-width:580px}
+ .auth-aside{min-height:300px}
+ .auth-stage{min-height:145px}
+ .auth-canvas,.auth-logo-video{max-height:160px;width:auto;max-width:100%}
+ .auth-single.is-wide{max-width:100%}
+ .auth-single.is-wide .reg-three{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){
+ .auth-aside{min-height:245px;padding:19px}
+ .auth-stage{min-height:105px}
+ .auth-canvas,.auth-logo-video{max-height:118px}
+ .auth-aside h3{font-size:22px}
+ .auth-points{gap:6px}
+ .auth-pt{font-size:12px}
+ .auth-panel{padding:22px 18px}
+ .auth-single.is-wide .auth-panel{padding:22px 17px}
+ .auth-single.is-wide .reg-three{grid-template-columns:1fr}
+ .auth-single.is-wide .auth-foot{align-items:flex-start}
+ .auth-single.is-wide .auth-foot-right{width:100%;justify-content:space-between}
+ .reg-choice-grid{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
+ .reg-choice{min-height:44px}
+}
+@media(max-width:360px){
+ .auth-tabs button{padding:8px 10px;font-size:12px}
+ .reg-choice-grid{grid-template-columns:1fr}
+ .auth-foot{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+ .auth-shell,.auth-panel,.auth-aside,.auth-stagger-1,.auth-stagger-2,.auth-stagger-3,.auth-stagger-4{animation:none!important}
+}
+
+
+.mine-status-note{margin:2px 0 0;color:var(--mute);font-size:12.5px;line-height:1.45}
+.mine-row[data-status="confirmed"]{border-left:3px solid var(--ok)}
+.mine-row[data-status="declined"]{border-left:3px solid var(--acc)}
+.mine-row[data-status="pending"]{border-left:3px solid var(--line-hi)}
+:root[data-theme="dark"] .mine-status-note{color:#D9C79E}
+@media(max-width:680px){.mine-row[data-status]{border-left-width:3px}}
+
+
+/* ---- Profile setup progression and clearer information groups ---- */
+.profile-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.profile-progress span{display:inline-flex;align-items:center;gap:7px;color:var(--mute);font-size:12px;font-weight:600}
+.profile-progress span b{display:grid;place-items:center;width:23px;height:23px;border:1px solid var(--line-hi);border-radius:50%;font-size:10px;font-variant-numeric:tabular-nums}
+.profile-progress span.is-done{color:var(--ok)}
+.profile-progress span.is-done b{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.profile-progress span.is-active{color:var(--ink)}
+.profile-progress span.is-active b{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.profile-progress>i{width:clamp(14px,5vw,42px);height:1px;background:var(--line-hi)}
+.profile-form-intro{margin:0 0 5px!important;max-width:62ch}
+.auth-single.is-wide .auth-form>.reg-sec{padding:19px 0 0;margin-top:3px;border-top:1px solid var(--line)}
+.auth-single.is-wide .auth-form>.reg-sec:first-of-type{padding-top:0;border-top:0}
+.auth-single.is-wide .reg-sec-title{font-size:24px;letter-spacing:.01em}
+.auth-single.is-wide .reg-sec-sub{margin:-5px 0 1px;max-width:58ch;line-height:1.55}
+.auth-single.is-wide .reg-three{gap:12px}
+.auth-single.is-wide .reg-choice-grid{gap:9px}
+.auth-single.is-wide .reg-choice{border-radius:10px;transition:border-color .18s ease,background .18s ease}
+.auth-single.is-wide .auth-form>.chk{padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+:root[data-theme="dark"] .profile-progress{background:#171614;border-color:#514735}
+:root[data-theme="dark"] .profile-progress span.is-active{color:#F7F3E9}
+:root[data-theme="dark"] .profile-progress span.is-done b{background:rgba(112,155,120,.12)}
+:root[data-theme="dark"] .auth-single.is-wide .auth-form>.chk{background:#171614;border-color:#514735}
+/* ---- Booking progress and change-request attention states ---- */
+.mine-progress{display:flex;align-items:center;gap:7px;max-width:520px;margin:7px 0 3px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.mine-progress-step{font-size:10px;font-weight:600;line-height:1.3;color:var(--mute);white-space:nowrap}
+.mine-progress-step.is-done{color:var(--ok)}
+.mine-progress-step.is-current{color:var(--ink)}
+.mine-progress>i{display:block;flex:1 1 18px;min-width:12px;height:2px;background:var(--line-hi);border-radius:2px}
+.mine-progress>i.is-done{background:var(--ok)}
+.mine-progress.is-declined{display:inline-flex;min-height:34px;padding:8px 11px;border-color:rgba(169,138,77,.4);background:rgba(169,138,77,.06)}
+.mine-progress.is-declined .mine-progress-step{color:var(--acc)}
+.cr-status.is-pending{max-width:100%;padding:7px 11px;line-height:1.35}
+.cr-foot-note{max-width:55ch;line-height:1.55}
+.cr-foot-act{gap:9px}
+.cr-foot-act .btn{min-height:42px}
+.cr-card.is-pending{border-color:rgba(169,138,77,.42)}
+:root[data-theme="dark"] .mine-progress{background:#171614;border-color:#514735}
+:root[data-theme="dark"] .mine-progress-step.is-current{color:#F7F3E9}
+:root[data-theme="dark"] .mine-progress.is-declined{background:rgba(217,199,158,.07);border-color:#6c5b3c}
+@media(max-width:520px){
+ .profile-progress{align-items:flex-start;gap:7px;padding:10px}
+ .profile-progress span{font-size:11px}
+ .profile-progress>i{flex:1;min-width:8px;margin-top:11px}
+ .mine-progress{gap:5px;padding:9px 8px}
+ .mine-progress-step{font-size:9px;white-space:normal}
+ .mine-progress>i{min-width:7px}
+ .cr-foot-act{display:grid;grid-template-columns:1fr;width:100%}
+ .cr-foot-act .btn{width:100%;justify-content:center}
+}
+
 </style>
 </head>
 <body>
@@ -1669,17 +1916,21 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 <div class="book-main">
 <div id="bookGate"></div>
 <form id="bookForm" class="hide">
-<p style="margin:0;color:var(--mute)">Booking as <b id="hiName"></b> · <a href="#account" style="color:var(--acc)">My account</a></p>
+<div class="booking-form-top"><div><p class="prof-kicker">YOUR SESSION REQUEST</p><h3>Let's bring your idea to life.</h3><p>Share a few details so the studio can review your design and find the right appointment.</p></div><span class="booking-client-chip">Booking as <b id="hiName"></b></span></div>
+<div class="booking-section-heading"><span>01</span><div><b>Your tattoo</b><small>Choose the style and approximate size of your design.</small></div></div>
 <div class="two">
 <label>Tattoo type<span class="reg-req" aria-hidden="true">*</span><select id="bType" required><option value="">Choose…</option><option>Fine line</option><option>Blackwork</option><option>Realism</option><option>Traditional</option><option>Lettering</option><option>Cover-up</option><option>Minimalist</option><option>Japanese</option><option>Tribal</option><option>Watercolour</option><option>Custom / not sure</option></select></label>
 <label>Size<span class="reg-req" aria-hidden="true">*</span><select id="bSize" required><option value="">Choose…</option><option>Small (up to 5 cm)</option><option>Medium (5–12 cm)</option><option>Large (12–25 cm)</option><option>Extra large (sleeve / back)</option></select></label>
 </div>
+<div class="booking-section-heading"><span>02</span><div><b>Placement & location</b><small>Tell us where you would like your tattoo and where you are based.</small></div></div>
 <div class="two">
 <label>Body placement<span class="reg-req" aria-hidden="true">*</span><input id="bPlace" required maxlength="60" placeholder="e.g. left forearm"></label>
 <label>Your location (town / area)<span class="reg-req" aria-hidden="true">*</span><input id="bTown" required maxlength="60"></label>
 </div>
+<div class="booking-section-heading"><span>03</span><div><b>Choose an appointment</b><small>Select your preferred date and an available time slot.</small></div></div>
 <label>Preferred date<span class="reg-req" aria-hidden="true">*</span><input id="bDate" type="date" required></label>
 <div><div style="font-size:13px;color:var(--mute);margin-bottom:6px">Time slot<span class="reg-req" aria-hidden="true">*</span></div><div class="slots" id="slots"><span class="msg">Pick a date first.</span></div></div>
+<div class="booking-section-heading"><span>04</span><div><b>Additional details</b><small>Add any helpful notes, references or allergies the studio should know about.</small></div></div>
 <label>Ideas, references, allergies (optional)<textarea id="bNotes" rows="3" maxlength="500"></textarea></label>
 <div class="b-upload-field" id="bDesignField">
   <div class="b-upload-head">
@@ -1716,7 +1967,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 <div class="card" style="margin-bottom:14px"><h3>What we collect</h3><ul><li><b>Account:</b> your full name, phone number, country, city/town, area/neighbourhood, verified email address, 18+ confirmation, tattoo history (whether you have had a tattoo, types, and count), and preferred styles and placements. Passwords are handled securely by our sign-in provider and we never see them.</li><li><b>Bookings:</b> tattoo type, size, body placement, your town, date, time and any notes you write. Please share health details such as allergies only as far as needed for your safety.</li><li><b>Reviews:</b> your first name and last initial, rating, text and date.</li><li><b>Your cookie choice,</b> saved in your browser.</li></ul></div>
 <div class="card" style="margin-bottom:14px"><h3>Why we use it</h3><p>To manage and confirm appointments, contact you about them and arrange your deposit, prepare safely for your session, and show your review if you post one.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>Who can see it</h3><p>Only the studio owner sees your name, phone number, email and booking details. Other clients cannot see your bookings. Reviews are visible to everyone. We do not sell your data or use it for advertising. The site is hosted on GitHub Pages and its data is stored with Supabase.</p></div>
-<div class="card" style="margin-bottom:14px"><h3>Cookies and similar technologies</h3><p>We use no advertising or analytics cookies. Essential browser storage remembers your cookie choice, and keeps you signed in. With “Accept all”, your browser loads our studio web fonts (Playfair Display and Plus Jakarta Sans) from Google Fonts. With “Essential only”, external font loading is disabled and your device’s standard fonts are used instead. You can change your choice any time with “Cookie settings” in the footer.</p></div>
+<div class="card" style="margin-bottom:14px"><h3>Cookies and similar technologies</h3><p>We use no advertising or analytics cookies. Essential browser storage remembers your cookie choice, and keeps you signed in. With “Accept all”, your browser loads our studio web fonts (Bebas Neue and DM Sans) from Google Fonts. With “Essential only”, external font loading is disabled and your device’s standard fonts are used instead. You can change your choice any time with “Cookie settings” in the footer.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>How long we keep it</h3><p>While your account is active and as needed to run appointments and meet legal obligations. You can delete your data yourself at any time.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>Your rights</h3><p>You can access, correct or delete your information. Edit your details or use “Delete my account &amp; data” on your account page, which also cancels upcoming bookings and removes your review and your sign-in. You may also object to how we use your data or complain to your local data protection authority.</p></div>
 <div class="card" style="margin-bottom:14px"><h3>Age</h3><p>Our services are for people aged 18 and over.</p></div>
@@ -1730,7 +1981,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 <div role="main" class="view hide" data-v="account"><div class="wrap"><section style="border:0"><div id="accountView"></div></section></div></div>
 
 <!-- CLIENT BOOKINGS -->
-<div role="main" class="view hide" data-v="mine"><div class="wrap"><section style="border:0"><div class="mine-head"><div><p class="prof-kicker">Client portal</p><h2>My bookings</h2><p class="mine-lead">The studio will contact you to arrange your deposit (at least 60% of the design price) before confirming a booking.</p></div><div class="sub-nav" style="margin:0"><a class="btn ghost sm" href="#home">Home</a><a class="btn ghost sm" href="#account">Client portal</a><a class="btn sm" href="#book">Book a session</a></div></div><div id="mineActionMsg" class="mine-banner" role="status" aria-live="polite"></div><div id="mineGate"></div><div id="mineList" class="mine-list"></div><div id="mineChangesSec" class="cr-section hide"><div class="cr-sec-head"><div><p class="prof-kicker">Studio proposals</p><h3>Booking Change Requests</h3><p class="mine-lead">Review any schedule or session updates proposed by the studio. Your confirmed booking keeps its original details until you accept a request.</p></div></div><div id="mineChangesList" class="cr-list"></div></div></section></div></div>
+<div role="main" class="view hide" data-v="mine"><div class="wrap"><section style="border:0"><div class="mine-head"><div class="mine-heading-copy"><p class="prof-kicker">YOUR APPOINTMENTS</p><h2>My bookings</h2><p class="mine-lead">Follow your session requests, review studio updates and keep your appointment details close.</p></div><div class="mine-head-actions"><a class="btn ghost sm" href="#account">Client portal</a><a class="btn sm" href="#book">Book a session</a></div></div><div id="mineActionMsg" class="mine-banner" role="status" aria-live="polite"></div><div id="mineGate"></div><div id="mineList" class="mine-list"></div><div id="mineChangesSec" class="cr-section hide"><div class="cr-sec-head"><div><p class="prof-kicker">Studio proposals</p><h3>Booking Change Requests</h3><p class="mine-lead">Review any schedule or session updates proposed by the studio. Your confirmed booking keeps its original details until you accept a request.</p></div></div><div id="mineChangesList" class="cr-list"></div></div></section></div></div>
 
 <!-- STUDIO CONSOLE WAIT SCREEN (shown while verifying session & admin access) -->
 <div role="main" class="view hide" data-v="studio-wait" id="studioWait" aria-busy="true" aria-label="Loading studio console">
@@ -3211,6 +3462,7 @@ function renderAccount(){
   const complete=isProfileComplete(profile);
   if(complete&&!editing){
     const emailShown=profile.email||user.email||"";
+    const portalFirstName=String(profile.full_name||"").trim().split(/\s+/)[0]||"there";
     const joinedDate=profile.created_at?new Date(profile.created_at).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
     const leadParts=["Email confirmed",profile.is_adult?"18+ verified · Bring valid ID":"Age confirmation pending",joinedDate?("Member since "+joinedDate):""].filter(Boolean);
     const hasPrev=profile.has_previous_tattoo===true;
@@ -3231,14 +3483,23 @@ function renderAccount(){
             +'<p class="prof-lead-meta">'+esc(leadParts.join(" · "))+'</p>'
           +'</div>'
         +'</div>'
-        +'<div class="portal-actions">'
-          +'<a class="btn sm" href="#book">Book a session</a>'
-          +'<a class="btn ghost sm" href="#mine">My bookings</a>'
-          +'<button type="button" class="btn ghost sm" id="ed">Edit details</button>'
-        +'</div>'
       +'</header>'
+      +'<section class="portal-welcome" aria-label="Welcome back">'
+        +'<div class="portal-welcome-copy">'
+          +'<p class="portal-welcome-kicker">YOUR PRIVATE CLIENT SPACE</p>'
+          +'<h2>Welcome back, '+esc(portalFirstName)+'</h2>'
+          +'<p>Keep your ideas close, follow your appointments, and prepare for your next piece of custom ink.</p>'
+        +'</div>'
+        +'<div class="portal-welcome-actions"><a class="btn" href="#book">Start a booking</a><a class="btn ghost" href="#mine">View my bookings</a></div>'
+      +'</section>'
+      +'<div class="portal-overview" aria-label="Account overview">'
+        +'<article class="portal-overview-item"><span class="portal-overview-label">ACCOUNT</span><strong>Email verified</strong><span class="portal-overview-note">Your client access is active</span></article>'
+        +'<article class="portal-overview-item"><span class="portal-overview-label">YOUR JOURNEY</span><strong>'+(hasPrev?"Returning collector":"First tattoo journey")+'</strong><span class="portal-overview-note">Your experience, your design</span></article>'
+        +'<article class="portal-overview-item"><span class="portal-overview-label">MEMBER SINCE</span><strong>'+esc(joinedDate||"Welcome to Inket")+'</strong><span class="portal-overview-note">Part of the Inket community</span></article>'
+      +'</div>'
       +'<div class="portal-grid">'
         +'<div class="portal-folio">'
+          +'<div class="portal-profile-heading"><div><p class="prof-kicker">YOUR DETAILS</p><h3>Your profile</h3><p>Keep your contact information and tattoo preferences up to date.</p></div><button type="button" class="btn ghost sm portal-edit-inline" id="ed">Edit profile</button></div>'
           +'<div class="prof-dossier">'
             +'<section class="prof-sec" aria-label="Contact and residence">'
               +'<div class="prof-sec-head"><h3>Contact &amp; residence</h3></div>'
@@ -3305,13 +3566,15 @@ function renderAccount(){
   const lastName=String(profile&&profile.last_name||nameParts.join(" ")).trim();
   const reqMark='<span class="reg-req" aria-hidden="true">*</span>';
   v.innerHTML='<div class="auth-single is-wide"><div class="card gate auth-panel"><div class="auth-crest" aria-hidden="true"><svg class="auth-ring" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="6 4"/></svg><img class="mk" src="/public/assets/aistudio/INKET_85ac222f.png" alt="" width="48" height="48" decoding="async"></div><h2>'+(complete?"Edit account":"Complete your registration")+'</h2><svg class="auth-wave" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C42 2 84 13 128 7S176 3 198 8"/></svg>'
-    +'<p class="auth-sub" style="margin-bottom:14px">'+(complete?"Update your client details saved with Inket. Fields marked * are mandatory.":"All fields marked * are mandatory and saved to your client profile before booking or reviewing.")+'</p>'
+    +'<div class="profile-progress" aria-label="Profile setup progress"><span class="is-done"><b>01</b> Email verified</span><i></i><span class="'+(complete?"is-done":"is-active")+'"><b>02</b> '+(complete?"Profile saved":"Complete your profile")+'</span></div>'
+    +'<p class="auth-sub profile-form-intro">'+(complete?"Keep your contact details and tattoo preferences up to date. Fields marked * are mandatory.":"Your email is verified. Add the details below to finish setting up your client profile before booking.")+'</p>'
     +(!complete?'<div class="reg-verified-box"><div><span class="reg-verified-lbl">Verified email address</span><span class="reg-verified-val">'+esc(user.email||"")+'</span></div><span class="tag confirmed">Verified</span></div>':'')
     +'<form id="acctForm" class="auth-form" style="padding:0;border:0;background:transparent" novalidate>'
+    +'<div class="reg-sec"><h3 class="reg-sec-title">Contact &amp; residence</h3><p class="reg-sec-sub">How the studio can reach you and where you are based.</p>'
     +'<div class="two"><label>First name'+reqMark+'<input id="aFirstName" required maxlength="40" autocomplete="given-name"></label><label>Last name'+reqMark+'<input id="aLastName" required maxlength="40" autocomplete="family-name"></label></div>'
     +'<label>Phone / WhatsApp'+reqMark+'<input id="aPhone" required minlength="5" maxlength="30" autocomplete="tel" inputmode="tel"></label>'
     +'<label>Contact email'+reqMark+'<input id="aEmail" type="email" required maxlength="80" autocomplete="email"></label>'
-    +'<div class="reg-three"><label>Country'+reqMark+'<input id="aCountry" required maxlength="80"></label><label>City / Town'+reqMark+'<input id="aCity" required maxlength="80"></label><label>Area / Neighbourhood'+reqMark+'<input id="aArea" required maxlength="80"></label></div>'
+    +'<div class="reg-three"><label>Country'+reqMark+'<input id="aCountry" required maxlength="80"></label><label>City / Town'+reqMark+'<input id="aCity" required maxlength="80"></label><label>Area / Neighbourhood'+reqMark+'<input id="aArea" required maxlength="80"></label></div></div>'
     +'<div class="reg-sec"><h3 class="reg-sec-title">Tattoo experience</h3><p class="reg-sec-sub">Have you ever had a tattoo before?'+reqMark+'</p><div class="reg-radio-row"><label class="reg-choice'+(pf.has_previous_tattoo===true?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="yes"'+(pf.has_previous_tattoo===true?' checked':'')+'><span>Yes</span></label><label class="reg-choice'+(pf.has_previous_tattoo===false?' is-checked':'')+'"><input type="radio" name="aHasTattoo" value="no"'+(pf.has_previous_tattoo===false?' checked':'')+'><span>No</span></label></div>'
     +'<div id="aPrevWrap" class="'+(pf.has_previous_tattoo===true?'':'hide')+'" style="display:grid;gap:12px"><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Previous tattoo types'+reqMark+'</div>'+regChoiceGridHtml("aPrevTypes",REG_TATTOO_TYPES,pf.previous_tattoo_types)+'</div><div id="aPrevOtherWrap" class="reg-other-box'+(pf.previous_tattoo_types.includes("Other")?'':' hide')+'"><label>Other tattoo type'+reqMark+'<input id="aPrevOtherDesc" type="text" maxlength="120"></label></div><label style="max-width:240px">How many tattoos?'+reqMark+'<input id="aPrevCount" type="number" min="1" max="500" step="1"></label></div></div>'
     +'<div class="reg-sec"><h3 class="reg-sec-title">Tattoo preferences</h3><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Preferred tattoo styles'+reqMark+'</div>'+regChoiceGridHtml("aPrefStyles",REG_STYLE_PREFS,pf.preferred_styles)+'</div><div id="aStyleOtherWrap" class="reg-other-box'+(pf.preferred_styles.includes("Other")?'':' hide')+'"><label>Other preferred style'+reqMark+'<input id="aStyleOtherDesc" type="text" maxlength="120"></label></div><div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink)">Preferred body placement'+reqMark+'</div>'+regChoiceGridHtml("aPrefPlace",REG_PLACEMENTS,pf.preferred_placement)+'</div><div id="aPlaceOtherWrap" class="reg-other-box'+(pf.preferred_placement.includes("Other")?'':' hide')+'"><label>Other preferred placement'+reqMark+'<input id="aPlaceOtherDesc" type="text" maxlength="120"></label></div></div>'
@@ -3867,12 +4130,17 @@ function renderMineBookings(){
   activeBookings.forEach(it=>{
     const row=document.createElement("div");row.className="mine-row";
     row.dataset.bookingId=it.id;
-    const statusTxt=it.status==="confirmed"?"Confirmed":it.status==="declined"?"Declined":"Pending review";
+    const statusTxt=it.status==="confirmed"?"Confirmed":it.status==="declined"?"Declined":"Awaiting review";
+    const statusNote=it.status==="confirmed"?"Your appointment is confirmed. Check below for any studio updates.":it.status==="declined"?"This request was not accepted. Review the studio's note below.":"Your request has been received and is waiting for studio review.";
     const noteHtml=it.notes?'<p class="mine-note">Your note: '+esc(it.notes)+'</p>':"";
     const declineHtml=(it.status==="declined"&&it.decline_reason)?'<p class="mine-note is-decline">Studio note: '+esc(it.decline_reason)+'</p>':"";
+    const progressHtml=it.status==="declined"
+      ?'<div class="mine-progress is-declined" role="status" aria-label="Booking request declined"><span class="mine-progress-step is-current">Request closed</span></div>'
+      :'<div class="mine-progress" role="img" aria-label="'+(it.status==="confirmed"?"Booking progress: request received, studio review completed, appointment confirmed":"Booking progress: request received and under studio review")+'"><span class="mine-progress-step is-done">Request received</span><i class="'+(it.status==="confirmed"?"is-done":"is-current")+'"></i><span class="mine-progress-step '+(it.status==="confirmed"?"is-done":"is-current")+'">Studio review</span><i class="'+(it.status==="confirmed"?"is-done":"")+'"></i><span class="mine-progress-step '+(it.status==="confirmed"?"is-done":"")+'">Confirmed</span></div>';
+    row.dataset.status=it.status||"pending";
     row.innerHTML='<div class="mine-when"><span class="st-date">'+esc(fmt(it.booking_date))+'</span><span class="st-time">'+esc(it.booking_time)+'</span></div>'
-      +'<div class="mine-meta"><b class="mine-title">'+esc(it.tattoo_type)+' · '+esc(it.size)+'</b><span class="mine-sub">'+esc(it.placement)+' · '+esc(it.town)+' · Ref '+esc(shortBookingRef(it.id))+'</span>'+noteHtml+declineHtml+'</div>'
-      +'<div class="act"><span class="tag '+esc(it.status)+'">'+esc(statusTxt)+'</span></div>';
+      +'<div class="mine-meta"><b class="mine-title">'+esc(it.tattoo_type)+' · '+esc(it.size)+'</b><span class="mine-sub">'+esc(it.placement)+' · '+esc(it.town)+' · Ref '+esc(shortBookingRef(it.id))+'</span><p class="mine-status-note">'+esc(statusNote)+'</p>'+progressHtml+noteHtml+declineHtml+'</div>'
+      +'<div class="act"><span class="tag '+esc(it.status)+'" aria-label="Booking status: '+esc(statusTxt)+'">'+esc(statusTxt)+'</span></div>';
     if(it.design_image_path){
       const dNode=buildDesignRefNode(it.design_image_path,{
         label:"Your tattoo design",
@@ -3883,7 +4151,7 @@ function renderMineBookings(){
       });
       if(dNode)row.querySelector(".mine-meta").appendChild(dNode);
     }
-    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel";c.onclick=async()=>{if(!user||!isEmailVerified(user)||c.disabled)return;c.disabled=true;c.textContent="Removing…";try{const u=await sb.from("bookings").delete().eq("id",it.id).eq("client_id",user.id).select("id").maybeSingle();if(u.error)throw u.error;if(!u.data)throw new Error("This booking could not be found or removed.");setMineBanner("Booking removed. Please contact the studio at inkettattooo@gmail.com with your preferred date and time or tattoo plan.");loadMine()}catch(err){setMineBanner(err.message||"Could not remove booking. Please try again.",1);c.disabled=false;c.textContent="Cancel"}};row.lastChild.appendChild(c)}
+    if(it.status==="pending"||it.status==="confirmed"){const c=document.createElement("button");c.className="btn ghost sm";c.textContent="Cancel booking";c.setAttribute("aria-label","Cancel booking "+shortBookingRef(it.id));c.onclick=async()=>{if(!user||!isEmailVerified(user)||c.disabled)return;c.disabled=true;c.textContent="Removing…";try{const u=await sb.from("bookings").delete().eq("id",it.id).eq("client_id",user.id).select("id").maybeSingle();if(u.error)throw u.error;if(!u.data)throw new Error("This booking could not be found or removed.");setMineBanner("Booking removed. Please contact the studio at inkettattooo@gmail.com with your preferred date and time or tattoo plan.");loadMine()}catch(err){setMineBanner(err.message||"Could not remove booking. Please try again.",1);c.disabled=false;c.textContent="Cancel booking"}};row.lastChild.appendChild(c)}
     box.appendChild(row);
   });
 }
@@ -3948,7 +4216,7 @@ function renderMineChangeRequests(){
       const changedKeys=BOOKING_CHANGE_FIELDS.filter(f=>Object.prototype.hasOwnProperty.call(pc,f.key)).map(f=>f.key);
       const card=document.createElement("article");
       card.className="cr-card "+(isPend?"is-pending":isAcc?"is-accepted":"");
-      const statusBadge=isPend?'<span class="cr-status is-pending">Pending your response</span>':isAcc?'<span class="cr-status is-accepted">Accepted</span>':'<span class="cr-status">'+esc(st)+'</span>';
+      const statusBadge=isPend?'<span class="cr-status is-pending">Action required · Awaiting your response</span>':isAcc?'<span class="cr-status is-accepted">Accepted</span>':'<span class="cr-status">'+esc(st)+'</span>';
       const createdLbl=fmtStamp(req.created_at);
       const resolvedLbl=isAcc&&(req.accepted_at||req.updated_at)?(' · Accepted '+fmtStamp(req.accepted_at||req.updated_at)):"";
       const bTitle=booking?(booking.tattoo_type+" · "+booking.size):"Booking session";
@@ -4006,7 +4274,7 @@ function renderMineChangeRequests(){
         }
         btn.onclick=()=>openAcceptChangeDialog(req,booking);
         decBtn.onclick=()=>declineClientChangeRequest(req,decBtn,btn,errEl);
-        acts.append(decBtn,btn);
+        acts.append(btn,decBtn);
         foot.append(note,acts);
         card.appendChild(foot);
         card.appendChild(errEl);
