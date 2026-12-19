@@ -5401,9 +5401,10 @@ async function submitUpdateDialog(e){
   if(!bSize||bSize.length>60)return msg("#stUpdateErr","Please choose a valid size.",1);
   if(!bPlace||bPlace.length>60)return msg("#stUpdateErr","Please enter a body placement (1–60 characters).",1);
   if(!bTown||bTown.length>60)return msg("#stUpdateErr","Please enter a town (1–60 characters).",1);
-  if(!bDate||!/^\d{4}-\d{2}-\d{2}$/.test(bDate))return msg("#stUpdateErr","Please choose a valid booking date.",1);
-  if(!bTime)return msg("#stUpdateErr","Please choose a booking time.",1);
+  if(!bDate||! /^\d{4}-\d{2}-\d{2}$/.test(bDate)||bDate<=localDateKey(new Date()))return msg("#stUpdateErr","Please choose a future booking date.",1);
+  if(!TIMES.includes(bTime))return msg("#stUpdateErr","Please choose a valid booking time.",1);
   if(bNotes.length>500)return msg("#stUpdateErr","Additional notes must be 500 characters or fewer.",1);
+  if(adminMsg.length>1000)return msg("#stUpdateErr","The message to the client must be 1,000 characters or fewer.",1);
 
   const proposedChanges=getUpdateProposedChanges(item);
   if(!Object.keys(proposedChanges).length){
@@ -5544,7 +5545,20 @@ function buildGalleryAdmin(){
     $("#gFileTitle").textContent=n?(n+" photo"+(n>1?"s":"")+" selected"):"Choose up to 10 photos";
   };
   $("#gForm").onsubmit=async e=>{
-    e.preventDefault();if(!staff||!user||!isEmailVerified(user))return;const files=[...$("#gFile").files].slice(0,10),cap=$("#gCap").value.trim();let done=0;$("#gGo").disabled=true;
+    e.preventDefault();
+    if(!staff||!user||!isEmailVerified(user))return;
+    const files=[...$("#gFile").files],cap=$("#gCap").value.trim();
+    if(!files.length)return msg("#gMsg","Choose at least one photo to upload.",1);
+    if(files.length>10)return msg("#gMsg","Please choose no more than 10 photos at a time.",1);
+    const invalidFile=files.find(file=>{
+      const mime=String(file.type||"").toLowerCase();
+      const ext=(String(file.name||"").toLowerCase().match(/\.([a-z0-9]+)$/)||[])[1]||"";
+      const allowedMimes=["image/jpeg","image/png","image/webp"];
+      const allowedExts=["jpg","jpeg","png","webp"];
+      return (mime&&!allowedMimes.includes(mime))||(ext&&!allowedExts.includes(ext))||(!mime&&!ext)||!file.size||file.size>20*1024*1024;
+    });
+    if(invalidFile)return msg("#gMsg","Each photo must be a valid JPG, PNG or WebP image no larger than 20 MB.",1);
+    let done=0;$("#gGo").disabled=true;
     for(const f of files){
       msg("#gMsg","Uploading "+(done+1)+" of "+files.length+"…");
       try{
@@ -5581,7 +5595,11 @@ function drawGalAdmin(){
 }
 function buildSiteAdmin(){
   const contactKeys=new Set(["address","hours","phone","whatsapp","email","note"]);
-  const fieldHtml=([k,l])=>'<label>'+esc(l)+'<input data-k="'+k+'" maxlength="400"></label>';
+  const fieldHtml=([k,l])=>{
+    const type=k==="email"?"email":(["phone","whatsapp"].includes(k)?"tel":"text");
+    const autocomplete=k==="email"?' autocomplete="email"':(["phone","whatsapp"].includes(k)?' autocomplete="tel" inputmode="tel"':"");
+    return '<label>'+esc(l)+'<input type="'+type+'" data-k="'+k+'" maxlength="400"'+autocomplete+'></label>';
+  };
   const contactFields=FIELDS.filter(([k])=>contactKeys.has(k)).map(fieldHtml).join("");
   const priceFields=FIELDS.filter(([k])=>!contactKeys.has(k)).map(fieldHtml).join("");
   $("#stSite").innerHTML='<div class="st-panel"><h2>Site details</h2><p class="st-panel-sub">Fill in the information you want visitors to see. Leave a box empty to keep the original site default wherever one exists.</p>'
@@ -5595,6 +5613,13 @@ function buildSiteAdmin(){
     if(!user)return msg("#sMsg","Your session has expired. Please sign in again.",1);
     if(!staff)return msg("#sMsg","Admin access was not detected. Please sign out and sign in again.",1);
     if(!isEmailVerified(user))return msg("#sMsg","Your admin email is not verified. Please verify it before saving.",1);
+    const siteValues={};
+    document.querySelectorAll("#siteForm input").forEach(i=>siteValues[i.dataset.k]=i.value.trim());
+    if(siteValues.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(siteValues.email))return msg("#sMsg","Please enter a valid public contact email.",1);
+    const phonePattern=/^\+?[0-9\s()-]{7,24}$/;
+    if(siteValues.phone&&!phonePattern.test(siteValues.phone))return msg("#sMsg","Please enter a valid studio phone number.",1);
+    const whatsappDigits=String(siteValues.whatsapp||"").replace(/\D/g,"");
+    if(siteValues.whatsapp&&(whatsappDigits.length<8||whatsappDigits.length>15))return msg("#sMsg","WhatsApp must include a country code and contain 8–15 digits.",1);
     const rows=[],empty=[];
     document.querySelectorAll("#siteForm input").forEach(i=>{const v=i.value.trim();(v?rows:empty).push(v?{key:i.dataset.k,value:v}:i.dataset.k)});
     const saveBtn=$("#siteForm button[type=submit]");saveBtn.disabled=true;
