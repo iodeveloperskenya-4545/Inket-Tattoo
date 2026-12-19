@@ -1881,6 +1881,10 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
   #accountView .auth-form#acctForm .reg-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* Keep the client profile form centred in the available page width. */
+#accountView{width:100%;display:flex;justify-content:center;align-items:flex-start}
+#accountView>.auth-single.is-wide{width:min(100%,960px);max-width:960px;margin-inline:auto}
 </style>
 </head>
 <body>
