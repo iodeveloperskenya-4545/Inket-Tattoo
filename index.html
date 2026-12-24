@@ -2515,6 +2515,9 @@ async function silentSignOut(){
 const SESSION_IDLE_LIMIT_MS=10*60*1000;
 let idleSessionUserId="",idleSessionTimer=null,idleSessionLastWrite=0,idleSessionExpired=false;
 const idleActivityKey=userId=>"inket-session-activity:"+userId;
+function readSessionActivity(userId){
+  try{return Math.max(idleSessionLastWrite,Number(localStorage.getItem(idleActivityKey(userId)))||0)}catch(e){return idleSessionLastWrite}
+}
 function writeSessionActivity(userId,force){
   if(!userId)return;
   const now=Date.now();
@@ -2525,50 +2528,52 @@ function writeSessionActivity(userId,force){
 function stopSessionInactivity(){
   if(idleSessionTimer){clearInterval(idleSessionTimer);idleSessionTimer=null}
   idleSessionUserId="";
-  idleSessionExpired=false;
 }
 function checkSessionInactivity(){
   if(!idleSessionUserId||!user||user.id!==idleSessionUserId||idleSessionExpired)return;
-  let last=0;
-  try{last=Number(localStorage.getItem(idleActivityKey(idleSessionUserId))||0)}catch(e){}
-  if(!last)last=idleSessionLastWrite||Date.now();
-  if(Date.now()-last>=SESSION_IDLE_LIMIT_MS)expireInactiveSession();
+  const last=readSessionActivity(idleSessionUserId);
+  if(last&&Date.now()-last>=SESSION_IDLE_LIMIT_MS)void expireInactiveSession();
 }
 function startSessionInactivity(userId){
-  if(!userId)return;
+  if(!userId||idleSessionExpired)return;
   if(idleSessionUserId===userId&&idleSessionTimer)return;
   stopSessionInactivity();
   idleSessionUserId=userId;
   let last=0;
-  try{last=Number(localStorage.getItem(idleActivityKey(userId))||0)}catch(e){}
-  if(!last){
-    writeSessionActivity(userId,true);
-  }else if(Date.now()-last>=SESSION_IDLE_LIMIT_MS){
-    expireInactiveSession();
-    return;
-  }
+  try{last=Number(localStorage.getItem(idleActivityKey(userId)))||0}catch(e){}
+  idleSessionLastWrite=last;
+  if(!last)writeSessionActivity(userId,true);
+  else if(Date.now()-last>=SESSION_IDLE_LIMIT_MS){void expireInactiveSession();return}
   idleSessionTimer=setInterval(checkSessionInactivity,1000);
 }
 async function expireInactiveSession(){
   if(idleSessionExpired||!idleSessionUserId)return;
   idleSessionExpired=true;
   const expiredUserId=idleSessionUserId;
+  ++loadSeq;
   stopSessionInactivity();
   try{localStorage.removeItem(idleActivityKey(expiredUserId))}catch(e){}
+  idleSessionLastWrite=0;
   clearAuthState("Your session expired after 10 minutes of inactivity. Please sign in again.");
   location.hash="account";
-  await silentSignOut();
   refresh();
+  try{await silentSignOut()}finally{idleSessionExpired=false}
 }
 function recordSessionActivity(){
   if(!idleSessionUserId||!user||user.id!==idleSessionUserId||idleSessionExpired)return;
-  writeSessionActivity(idleSessionUserId,false);
+  checkSessionInactivity();
+  if(!idleSessionExpired)writeSessionActivity(idleSessionUserId,false);
 }
-["pointerdown","pointermove","keydown","touchstart","scroll","wheel","click","input","change"].forEach(eventName=>{
+["pointerdown","keydown","touchstart","wheel","click","input","change"].forEach(eventName=>{
   window.addEventListener(eventName,recordSessionActivity,{passive:true});
 });
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible")checkSessionInactivity();
+});
+window.addEventListener("pageshow",checkSessionInactivity);
+window.addEventListener("focus",checkSessionInactivity);
+window.addEventListener("storage",event=>{
+  if(idleSessionUserId&&event.key===idleActivityKey(idleSessionUserId))checkSessionInactivity();
 });
 function clearAuthState(nextNotice,pendingEmail){
   stopSessionInactivity();
