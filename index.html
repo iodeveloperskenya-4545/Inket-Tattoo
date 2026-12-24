@@ -2513,8 +2513,19 @@ async function silentSignOut(){
 }
 
 const SESSION_IDLE_LIMIT_MS=10*60*1000;
-let idleSessionUserId="",idleSessionTimer=null,idleSessionLastWrite=0,idleSessionExpired=false;
+let idleSessionUserId="",idleSessionTimer=null,idleSessionLastWrite=0,idleSessionExpired=false,idleSessionStorageGuard=false;
+const SESSION_STORAGE_MARKER="inket-auth-session-marker";
+function sessionMarkerStatus(){
+  try{return localStorage.getItem(SESSION_STORAGE_MARKER)}catch(e){return null}
+}
+function setSessionMarker(userId){
+  idleSessionStorageGuard=false;
+  try{localStorage.setItem(SESSION_STORAGE_MARKER,userId);idleSessionStorageGuard=localStorage.getItem(SESSION_STORAGE_MARKER)===userId}catch(e){}
+}
 const idleActivityKey=userId=>"inket-session-activity:"+userId;
+function readSessionActivity(userId){
+  try{return Math.max(idleSessionLastWrite,Number(localStorage.getItem(idleActivityKey(userId)))||0)}catch(e){return idleSessionLastWrite}
+}
 function writeSessionActivity(userId,force){
   if(!userId)return;
   const now=Date.now();
@@ -2525,50 +2536,55 @@ function writeSessionActivity(userId,force){
 function stopSessionInactivity(){
   if(idleSessionTimer){clearInterval(idleSessionTimer);idleSessionTimer=null}
   idleSessionUserId="";
-  idleSessionExpired=false;
 }
 function checkSessionInactivity(){
   if(!idleSessionUserId||!user||user.id!==idleSessionUserId||idleSessionExpired)return;
-  let last=0;
-  try{last=Number(localStorage.getItem(idleActivityKey(idleSessionUserId))||0)}catch(e){}
-  if(!last)last=idleSessionLastWrite||Date.now();
-  if(Date.now()-last>=SESSION_IDLE_LIMIT_MS)expireInactiveSession();
+  if(idleSessionStorageGuard&&sessionMarkerStatus()!==idleSessionUserId){void expireInactiveSession("Your browser session data was cleared. Please sign in again.");return}
+  const last=readSessionActivity(idleSessionUserId);
+  if(last&&Date.now()-last>=SESSION_IDLE_LIMIT_MS)void expireInactiveSession();
 }
 function startSessionInactivity(userId){
-  if(!userId)return;
+  if(!userId||idleSessionExpired)return;
   if(idleSessionUserId===userId&&idleSessionTimer)return;
   stopSessionInactivity();
   idleSessionUserId=userId;
+  if(!idleSessionStorageGuard)setSessionMarker(userId);
   let last=0;
-  try{last=Number(localStorage.getItem(idleActivityKey(userId))||0)}catch(e){}
-  if(!last){
-    writeSessionActivity(userId,true);
-  }else if(Date.now()-last>=SESSION_IDLE_LIMIT_MS){
-    expireInactiveSession();
-    return;
-  }
+  try{last=Number(localStorage.getItem(idleActivityKey(userId)))||0}catch(e){}
+  idleSessionLastWrite=last;
+  if(!last)writeSessionActivity(userId,true);
+  else if(Date.now()-last>=SESSION_IDLE_LIMIT_MS){void expireInactiveSession();return}
   idleSessionTimer=setInterval(checkSessionInactivity,1000);
 }
-async function expireInactiveSession(){
+async function expireInactiveSession(reason="Your session expired after 10 minutes of inactivity. Please sign in again."){
   if(idleSessionExpired||!idleSessionUserId)return;
   idleSessionExpired=true;
   const expiredUserId=idleSessionUserId;
+  ++loadSeq;
   stopSessionInactivity();
-  try{localStorage.removeItem(idleActivityKey(expiredUserId))}catch(e){}
-  clearAuthState("Your session expired after 10 minutes of inactivity. Please sign in again.");
+  try{localStorage.removeItem(idleActivityKey(expiredUserId));localStorage.removeItem(SESSION_STORAGE_MARKER)}catch(e){}
+  idleSessionStorageGuard=false;
+  idleSessionLastWrite=0;
+  clearAuthState(reason);
   location.hash="account";
-  await silentSignOut();
   refresh();
+  try{await silentSignOut()}finally{idleSessionExpired=false}
 }
 function recordSessionActivity(){
   if(!idleSessionUserId||!user||user.id!==idleSessionUserId||idleSessionExpired)return;
-  writeSessionActivity(idleSessionUserId,false);
+  checkSessionInactivity();
+  if(!idleSessionExpired)writeSessionActivity(idleSessionUserId,false);
 }
-["pointerdown","pointermove","keydown","touchstart","scroll","wheel","click","input","change"].forEach(eventName=>{
+["pointerdown","keydown","touchstart","wheel","click","input","change"].forEach(eventName=>{
   window.addEventListener(eventName,recordSessionActivity,{passive:true});
 });
 document.addEventListener("visibilitychange",()=>{
   if(document.visibilityState==="visible")checkSessionInactivity();
+});
+window.addEventListener("pageshow",checkSessionInactivity);
+window.addEventListener("focus",checkSessionInactivity);
+window.addEventListener("storage",event=>{
+  if(idleSessionUserId&&(event.key===null||event.key===SESSION_STORAGE_MARKER||event.key===idleActivityKey(idleSessionUserId)))checkSessionInactivity();
 });
 function clearAuthState(nextNotice,pendingEmail){
   stopSessionInactivity();
@@ -3220,7 +3236,7 @@ function route(){
   }
   if(["work","styles","sizes","reviews","visit","book"].includes(h)){const e=document.getElementById(h);e&&e.scrollIntoView()}else window.scrollTo(0,0);
 }
-if(sb){loadPublic();route();load();sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_OUT"&&skipNextSignOut>0){skipNextSignOut--;return}if(ev==="PASSWORD_RECOVERY")recovering=true;if(ev==="SIGNED_IN"&&session&&session.user){writeSessionActivity(session.user.id,true);idleSessionExpired=false}if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="PASSWORD_RECOVERY"||ev==="USER_UPDATED"||ev==="TOKEN_REFRESHED")setTimeout(()=>load(session&&session.user?session.user:null),0)})}else{state="guest";route()}
+if(sb){loadPublic();route();load();sb.auth.onAuthStateChange((ev,session)=>{if(ev==="SIGNED_OUT"&&skipNextSignOut>0){skipNextSignOut--;return}if(ev==="PASSWORD_RECOVERY")recovering=true;if(ev==="SIGNED_IN"&&session&&session.user){setSessionMarker(session.user.id);writeSessionActivity(session.user.id,true);idleSessionExpired=false}if(ev==="SIGNED_IN"||ev==="SIGNED_OUT"||ev==="PASSWORD_RECOVERY"||ev==="USER_UPDATED"||ev==="TOKEN_REFRESHED")setTimeout(()=>load(session&&session.user?session.user:null),0)})}else{state="guest";route()}
 window.addEventListener("hashchange",route);
 
 const THEME_KEY="inket-theme";
