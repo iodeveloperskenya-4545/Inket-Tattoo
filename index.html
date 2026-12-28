@@ -1984,6 +1984,13 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 .onboard-nav #onboardBack:disabled{visibility:hidden}
 :root[data-theme="dark"] .onboard-page>.reg-sec{background:rgba(255,255,255,.018);border-color:#514735}
 @media(max-width:680px){.onboard-step-label{font-size:10px;white-space:normal;flex-direction:column;gap:4px}.onboard-page>.reg-sec{padding:19px 16px}.onboard-page .reg-three{grid-template-columns:1fr}.onboard-nav .btn{min-width:0;flex:1}}
+
+/* Phase 1: make the most useful destinations discoverable without searching. */
+.discovery-links{display:flex;flex-wrap:wrap;gap:8px 16px;width:100%;margin-top:8px;font-size:13px;line-height:1.4}
+.discovery-links a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--acc-text);padding:5px 0}
+.discovery-links a:hover,.discovery-links a:focus-visible{color:var(--acc-text);outline-offset:4px}
+.discovery-links a:focus-visible,.nav-links a:focus-visible,.nav-drawer-links a:focus-visible{outline:2px solid var(--acc-text);outline-offset:3px}
+@media(max-width:559px){.discovery-links{gap:6px 14px;font-size:12px}.discovery-links a{padding:6px 0}}
 </style>
 </head>
 <body>
@@ -2005,10 +2012,11 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
         <canvas id="canvas" aria-hidden="true"></canvas>
         <ul class="list nav-links" id="list">
           <li><a href="#home" id="navHome">Home</a></li>
-          <li><a class="opt" href="#work">Work</a></li>
+          <li><a class="opt" href="#work">Gallery</a></li>
           <li><a class="opt" href="#styles">Styles</a></li>
           <li><a class="opt" href="#sizes">Sizes</a></li>
           <li><a class="opt" href="#reviews">Reviews</a></li>
+          <li><a class="opt" href="#visit">Contact</a></li>
           <li><a href="#book">Book</a></li>
           <li id="navDashboardWrap" class="hide"><a id="navDashboard" class="hide" href="#account">Dashboard</a></li>
           <li id="navMineWrap" class="hide"><a id="navMine" class="hide" href="#mine">My bookings</a></li>
@@ -2032,16 +2040,17 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
       <span><b>INKET</b><small>Tattoo &amp; Piercing</small></span>
     </div>
     <div class="nav-drawer-head-act">
-      <button type="button" id="drawerSearchBtn" class="nav-drawer-search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button type="button" id="drawerSearchBtn" class="nav-drawer-search" aria-label="Search Inket" aria-haspopup="dialog" aria-expanded="false" aria-controls="searchPanelBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
       <button type="button" class="nav-drawer-close" id="navDrawerClose" aria-label="Close menu">✕</button>
     </div>
   </div>
   <nav class="nav-drawer-links" aria-label="Mobile menu">
     <a href="#home"><span>Home</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
-    <a href="#work"><span>Work</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
+    <a href="#work"><span>Gallery</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a href="#styles"><span>Styles</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
-    <a href="#sizes"><span>Sizes</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
+    <a href="#sizes"><span>Sizes &amp; prices</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a href="#reviews"><span>Reviews</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
+    <a href="#visit"><span>Contact &amp; hours</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerDashboard" class="hide" href="#account"><span>Dashboard</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerMine" class="hide" href="#mine"><span>My bookings</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
     <a id="drawerStudio" class="hide" href="#studio"><span>Studio admin</span><span class="drawer-link-arrow" aria-hidden="true">→</span></a>
@@ -2062,10 +2071,11 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
   <div class="hero-copy" id="heroCopy">
     <p class="hero-eyebrow"><img class="mk" src="/assets/aistudio/INKET_85ac222f.png" alt="" aria-hidden="true" width="34" height="34" decoding="async"><span>Custom Tattoo Atelier · By Appointment</span></p>
     <h1>Ink that<br>outlasts trends.<svg class="needle" id="needleSvg" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path id="needlePath" d="M0 22C120 4 230 38 380 20S640 4 760 21 900 32 985 19"/></svg></h1>
-    <p class="hero-lead" id="heroLead">Custom tattoos at Inket Tattoo Studio, drawn for your skin and confirmed personally. Choose a style and size, pick your date, and step into a calm, sterile session.</p>
+    <p class="hero-lead" id="heroLead">Custom tattoos drawn for your skin. Explore styles, compare sizes and prices, then request an appointment personally confirmed by our studio.</p>
     <div class="hero-actions">
       <a class="btn" href="#book">Book a session</a>
       <a class="btn ghost" href="#work">Explore our work</a>
+      <nav class="discovery-links" aria-label="Explore Inket"><a href="#styles">Tattoo styles</a><a href="#sizes">Sizes &amp; prices</a><a href="#visit">Location &amp; hours</a></nav>
     </div>
     <svg class="tattoo-pen" id="tattooPen" viewBox="0 0 60 90" aria-hidden="true">
       <path d="M45.4 20.3 Q52 10 58 6" fill="none" stroke="var(--mute)" stroke-width="1.3" stroke-linecap="round"/>
@@ -2138,7 +2148,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 </div>
 </section>
 <section id="sizes">
-<div class="sec-head"><h2>Sizes &amp; session length</h2><p class="sec-sub">Hover or tap any piece to view exact pricing, placement suitability, house-call eligibility, and session preparation.</p></div>
+<div class="sec-head"><h2>Sizes &amp; session length</h2><p class="sec-sub">Compare sizes and starting prices below. Hover or tap a piece for placement and session details.</p></div>
 <div class="grid">
   <article class="card size-card" data-size="small" tabindex="0" aria-label="Small tattoo size details">
     <div class="size-shot is-loading"><picture><source srcset="/assets/images/size_small_wrist_tattoo_1797238873562.webp" type="image/webp"><img src="/assets/images/size_small_wrist_tattoo_1797238873562.jpg" alt="Small 4 cm fine-line botanical sprig tattoo on inner wrist" width="800" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.size-shot').classList.add('img-err')"></picture></div>
@@ -2404,7 +2414,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
   </div>
 </footer>
 
-<button type="button" id="glassSearchBtn" class="glass-search-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
+<button type="button" id="glassSearchBtn" class="glass-search-btn" aria-label="Search Inket" aria-haspopup="dialog" aria-expanded="false" aria-controls="searchPanelBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Search</span></button>
 <div id="searchPanelBackdrop" class="search-panel-backdrop" aria-hidden="true">
   <section class="search-panel" role="dialog" aria-modal="true" aria-labelledby="searchPanelTitle">
     <button type="button" id="searchPanelClose" class="search-panel-close" aria-label="Close search">×</button>
@@ -2415,13 +2425,13 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
     </label>
     <p class="search-panel-hint" id="searchPanelHint">Popular searches</p>
     <div class="search-panel-suggestions" aria-label="Popular search suggestions">
-      <button type="button" data-search-suggestion="Tribal Tattoos">Tribal Tattoos</button>
+      <button type="button" data-search-target="#work">Tattoo gallery</button>
       <button type="button" data-search-suggestion="Realism">Realism</button>
-      <button type="button" data-search-suggestion="Sleeve">Sleeve</button>
-      <button type="button" data-search-suggestion="Minimalist">Minimalist</button>
-      <button type="button" data-search-suggestion="Black &amp; Grey">Black &amp; Grey</button>
+      <button type="button" data-search-target="#sizes">Sizes &amp; prices</button>
+      <button type="button" data-search-target="#visit">Location &amp; hours</button>
+      <button type="button" data-search-target="#book">Book a session</button>
     </div>
-    <div id="searchPanelResults" class="search-panel-results" role="listbox" aria-label="Search results" aria-live="polite"></div>
+    <div id="searchPanelResults" class="search-panel-results" aria-label="Search results" aria-live="polite"></div>
   </section>
 </div>
 
@@ -6907,7 +6917,7 @@ $("#revForm").onsubmit=async e=>{
   }
   function renderResults(rows){
     if(!rows.length){
-      results.innerHTML='<p class="search-panel-empty">No matching information found. Try another search.</p>';
+      results.innerHTML='<p class="search-panel-empty">No matching information found. Try another search or use the popular links above.</p>';
       return;
     }
     results.innerHTML=rows.map(row=>{
@@ -6923,7 +6933,7 @@ $("#revForm").onsubmit=async e=>{
     const token=++requestToken;
     window.clearTimeout(searchTimer);
     if(query.length<2){showPopular();return}
-    suggestions.hidden=true;
+    suggestions.hidden=false;
     hint.textContent="Searching Inket…";
     results.innerHTML="";
     searchTimer=window.setTimeout(async()=>{
@@ -6948,6 +6958,8 @@ $("#revForm").onsubmit=async e=>{
     previousFocus=openedFromDrawer?(document.getElementById("navToggle")||trigger):document.activeElement;
     if(openedFromDrawer&&typeof closeDrawer==="function")closeDrawer(false);
     trigger.classList.add("search-panel-open");
+    trigger.setAttribute("aria-expanded","true");
+    if(drawerTrigger)drawerTrigger.setAttribute("aria-expanded","true");
     backdrop.classList.remove("is-closing");
     backdrop.classList.add("is-open");
     backdrop.setAttribute("aria-hidden","false");
@@ -6961,6 +6973,8 @@ $("#revForm").onsubmit=async e=>{
     backdrop.classList.remove("is-open");
     backdrop.setAttribute("aria-hidden","true");
     trigger.classList.remove("search-panel-open");
+    trigger.setAttribute("aria-expanded","false");
+    if(drawerTrigger)drawerTrigger.setAttribute("aria-expanded","false");
     if(window.setBgScrollLock)window.setBgScrollLock("searchPanel",false);
     window.clearTimeout(closeTimer);
     closeTimer=window.setTimeout(()=>{
