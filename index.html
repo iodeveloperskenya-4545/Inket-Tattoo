@@ -1991,6 +1991,18 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 .discovery-links a:hover,.discovery-links a:focus-visible{color:var(--acc-text);outline-offset:4px}
 .discovery-links a:focus-visible,.nav-links a:focus-visible,.nav-drawer-links a:focus-visible{outline:2px solid var(--acc-text);outline-offset:3px}
 @media(max-width:559px){.discovery-links{gap:6px 14px;font-size:12px}.discovery-links a{padding:6px 0}}
+
+/* Mobile discovery and touch targets; no backend or data changes. */
+.gallery-next{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 0;font-size:14px;line-height:1.5}
+.gallery-next a{color:var(--ink);text-decoration:underline;text-underline-offset:4px;padding:5px 0}
+.gallery-next a:hover{color:var(--acc-text)}
+.gallery-next a:focus-visible,.work figure.has-img:focus-visible,.size-card:focus-visible{outline:2px solid var(--acc-text);outline-offset:4px}
+.work figure.has-img:focus-visible{border-color:var(--acc-text)}
+.search-panel-close{min-width:44px;min-height:44px}
+.search-panel-suggestions button{min-height:44px}
+.search-panel-close:focus-visible,.search-panel-suggestions button:focus-visible{outline:2px solid #D9C79E;outline-offset:3px}
+@media(max-width:600px){.search-panel-close{width:44px;height:44px;top:9px;right:9px}.search-panel-suggestions button{min-height:44px}.gallery-next{font-size:13px;gap:4px 9px}}
+@media(prefers-reduced-motion:reduce){.work figure.has-img:focus-visible{transition:none}}
 </style>
 </head>
 <body>
@@ -2103,7 +2115,7 @@ a:not(.btn):not(.pill){text-underline-offset:3px}
 </div>
 </header>
 <section id="work">
-<div class="sec-head"><h2>Our work</h2><p class="sec-sub">Recent healed and studio pieces across fine line, blackwork, realism, and classic colour.</p></div>
+<div class="sec-head"><h2>Our work</h2><p class="sec-sub">Explore fine line, blackwork, realism and classic colour. Select any photo to view it larger.</p><p class="gallery-next"><a href="#styles">Explore tattoo styles</a> <span aria-hidden="true">·</span> <a href="#sizes">Compare sizes &amp; prices</a></p></div>
 <div class="work">
   <figure class="has-img is-loading" tabindex="0" role="button" aria-label="View tattoo photo: Fine-line botanical wildflowers"><picture><source srcset="/assets/images/work_fineline_botanical_1797236989003.webp" type="image/webp"><img src="/assets/images/work_fineline_botanical_1797236989003.jpg" alt="Delicate fine-line botanical wildflower and olive branch tattoo on forearm" width="800" height="1000" loading="lazy" decoding="async" referrerpolicy="no-referrer"></picture><figcaption>Fine-line botanicals</figcaption></figure>
   <figure class="has-img is-loading" tabindex="0" role="button" aria-label="View tattoo photo: Geometric blackwork mandala"><picture><source srcset="/assets/images/work_blackwork_geometric_1797236988906.webp" type="image/webp"><img src="/assets/images/work_blackwork_geometric_1797236988906.jpg" alt="Precision geometric blackwork and dotwork mandala tattoo on forearm" width="800" height="1000" loading="lazy" decoding="async" referrerpolicy="no-referrer"></picture><figcaption>Geometric dotwork</figcaption></figure>
